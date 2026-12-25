@@ -14,6 +14,8 @@ for plan in plans:
     if os.path.exists(log): os.remove(log)
     pr = subprocess.Popen([exe], env={**os.environ, 'HE_PLAN': plan}, stdout=open(os.path.join(out, 'program.log'), 'a'), stderr=subprocess.STDOUT)
     seen, t0, end = 0, time.time(), None; print('#', plan, flush=True)
+    if sys.platform == 'darwin' and 'reminder' in plan: # the Mac asks the person; a script answers
+        subprocess.Popen(['sh', '-c', f'sleep 9; screencapture -x "{out}/question.png"; for i in 1 2 3 4 5 6; do osascript tools/test/mac_allow.applescript 2>&1 | tail -c 1500 | tee /tmp/allow.txt; grep -q "ed Allow" /tmp/allow.txt && break; sleep 4; done; sleep 2; screencapture -x "{out}/answered.png"'])
     while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
         lines = open(log, encoding='utf-8', errors='replace').read().split('\n')[:-1] if os.path.exists(log) else []
         for l in lines[seen:]:

@@ -2,7 +2,7 @@
 usage: server.py <folder with the website> <port> [address of a local copy of the website's Worker for /api]
 faults: /__set?cut=BYTES (break the next video after that many bytes), corrupt=1 (next video has wrong bytes), down=1/0 (no answers at all),
         lost=1 (the next /api POST is carried out, but its answer never arrives), slow=BYTES_PER_SECOND"""
-import base64, http.server, json, os, sys, threading, time, urllib.parse, urllib.request
+import socketserver, base64, http.server, json, os, sys, threading, time, urllib.parse, urllib.request
 ROOT, PORT, API = sys.argv[1], int(sys.argv[2]), (sys.argv[3] if len(sys.argv) > 3 else '')
 F, LOG, TAGS = {}, [], {}
 def tag(p):
@@ -58,4 +58,6 @@ class H(http.server.BaseHTTPRequestHandler):
             if F.get('slow') and kind == 'video/mp4': time.sleep(65536 / F['slow'])
         if cut: self.wfile.flush(); return self.drop()
 http.server.ThreadingHTTPServer.daemon_threads = True
-http.server.ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
+class Server(http.server.ThreadingHTTPServer): # without looking up the computer's name, so the Mac does not ask about the local network
+    def server_bind(self): socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = 'test', PORT
+Server(('127.0.0.1', PORT), H).serve_forever()
