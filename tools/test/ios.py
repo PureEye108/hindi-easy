@@ -1,11 +1,21 @@
 """Runs the test build in the iPhone/iPad simulator and takes pictures. usage: ios.py <Hindi Easy.app> <output folder> <device name> <plan> ..."""
-import json, os, subprocess, sys, time
+import hashlib, json, os, subprocess, sys, time
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 app, out, dev, plans = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]; P = 'art.pureeye.hindieasy'; os.makedirs(out, exist_ok=True); total = [0, 0]
-def sim(*a, **k): return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=k.pop('timeout', 300), **k)
+def sim(*a, **k):
+    try: return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=k.pop('timeout', 300), **k)
+    except subprocess.TimeoutExpired as e: print('note: the simulator did not answer:', *a[:1], flush=True); return subprocess.CompletedProcess(e.cmd, 1, '', 'timeout')
+last = ''
+def picture(p): # a slow simulator still shows the page before; then it is taken again
+    global last
+    for _ in range(12):
+        sim('io', u, 'screenshot', p); h = hashlib.md5(open(p, 'rb').read()).hexdigest() if os.path.exists(p) else ''
+        if h != last: break
+        time.sleep(1.5)
+    last = h
 all_ = [d | dict(rt=rt) for rt, l in json.loads(sim('list', 'devices', 'available', '-j').stdout)['devices'].items() if 'iOS' in rt for d in l]; pick = [d for d in all_ if dev in d['name']]
 if not pick: print('no', dev, [d['name'] for d in all_]); sys.exit(2)
-u = pick[-1]['udid']; print(pick[-1]['name'], pick[-1]['rt']); sim('boot', u); sim('bootstatus', u, '-b', timeout=900); print(sim('install', u, app, timeout=600)); sim('privacy', u, 'grant', 'microphone', P)
+u = pick[-1]['udid']; sim('shutdown', 'all'); print(pick[-1]['name'], pick[-1]['rt']); sim('boot', u); sim('bootstatus', u, '-b', timeout=900); print(sim('install', u, app, timeout=600)); sim('privacy', u, 'grant', 'microphone', P)
 sim('status_bar', u, 'override', '--time', '9:30', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3', '--cellularBars', '4')
 data = sim('get_app_container', u, P, 'data').stdout.strip()
 for plan in plans: # "turn:" = the phone lies on its side
@@ -20,7 +30,7 @@ for plan in plans: # "turn:" = the phone lies on its side
                 if 'test.log' in f: log = os.path.join(r, 'test.log')
         lines = open(log, encoding='utf-8', errors='replace').read().split('\n')[:-1] if log and os.path.exists(log) else []
         for l in lines[seen:]:
-            if l.startswith('SHOT '): sim('io', u, 'screenshot', os.path.join(out, ('turn-' if turn else '') + l[5:].strip() + '.png')); open(os.path.join(os.path.dirname(log), 'ack'), 'w').write(l[5:].strip())
+            if l.startswith('SHOT '): picture(os.path.join(out, ('turn-' if turn else '') + l[5:].strip() + '.png')); open(os.path.join(os.path.dirname(log), 'ack'), 'w').write(l[5:].strip())
             else: print(l, flush=True)
             if l == 'NOTIFY': # another app comes to the front; the reminder must appear there
                 n0 = time.time(); sim('launch', u, 'com.apple.Preferences')
