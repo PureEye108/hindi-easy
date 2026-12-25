@@ -1,7 +1,7 @@
 /* Hindi Easy: additions for the app. The look stays that of the website. */
 html.he { -webkit-tap-highlight-color: transparent; }
 .he body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overscroll-behavior-y: none; }
-.he header#top { top: 0; }
+.he header#top { top: env(safe-area-inset-top); } .he .brand { white-space: nowrap; flex: none; }
 .he-android body, .he-ios body { -webkit-user-select: none; user-select: none; } .he-android input, .he-ios input, .he-android .hi, .he-ios .hi { -webkit-user-select: text; user-select: text; }
 .he .btn { min-height: 44px; } .he .btn.sm { min-height: 40px; } .he button.say { min-height: 42px; min-width: 42px; }
 .he [hidden] { display: none !important; }
@@ -31,3 +31,6 @@ html.he { -webkit-tap-highlight-color: transparent; }
 /* iPhone: scrolled text must not run into the clock */
 html.he::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top); background: var(--paper); z-index: 60; }
 .card.center .stat { text-align: center; }
+.he .cal { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+/* tablets: the whole menu fits, also with the number of cards behind Review */
+@media (min-width: 641px) and (max-width: 900px) { .he nav a { padding: 8px 6px; font-size: .86rem; } .he nav a .n { padding: 1px 5px; font-size: .7rem; margin-left: 3px; } .he .brand { font-size: 1.02rem; gap: 8px; } }

@@ -46,6 +46,12 @@ Yes, this is possible. People open hindi.pureeye.art in Safari, press Share, the
 What stays worse than a real app: Apple may delete the saved files when the iPhone is short of space, there is no daily reminder without internet (only push messages sent by a server), and the first loading takes a few minutes with the page open.
 WebKit's own description says that Home Screen web apps are not subject to the deletion after 7 days that applies to normal websites in Safari.
 
-## 6. A card for the app on the website
+## 6. Three small display faults, already corrected in the app
+
+- Progress, "Last 8 weeks": on phones the squares run out of the card. `.cal { grid-template-columns: repeat(14, minmax(0, 1fr)); }`
+- End of a lesson: "100%" stands on the left under a centred title. `.card.center .stat { text-align: center; }`
+- Tablets held upright (about 800 pixels wide): with the number behind "Review" the menu is wider than the screen and "Settings" is cut.
+
+## 7. A card for the app on the website
 
 When you are happy with the app: a line on the front page and on About with links to the downloads. The app is not published anywhere yet.

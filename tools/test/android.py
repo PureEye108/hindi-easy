@@ -30,7 +30,7 @@ def run(plan):
     if 're' in mode.split('+'): print('installed again over the old one:', adb('install', '-r', '-g', apk, timeout=600).stdout.decode().strip()[-60:])
     sh('cmd connectivity airplane-mode ' + ('enable' if 'off' in mode else 'disable') + '; settings put global hide_error_dialogs 1'); time.sleep(8)
     if 'off' in mode: r = sh('ping -c 2 -W 2 8.8.8.8 2>&1'); good = 'unreachable' in r or '0 received' in r; print('PASS' if good else 'FAIL', 'the phone has no internet'); total[not good] += 1
-    sh('settings put system accelerometer_rotation 0; settings put system user_rotation ' + ('1' if 'turn' in mode else '0')); sh('wm size 1600x2560; wm density 320' if 'tab' in mode else 'wm size 1080x1920; wm density 420' if 'play' in mode else 'wm size reset; wm density reset')
+    sh('wm user-rotation lock ' + ('1' if 'turn' in mode else '0') + '; settings put system accelerometer_rotation 0; settings put system user_rotation ' + ('1' if 'turn' in mode else '0')); sh('wm size 1600x2560; wm density 320' if 'tab' in mode else 'wm size 1080x1920; wm density 420' if 'play' in mode else 'wm size reset; wm density reset')
     cfg = dict(HE_PLAN=p, HE_SITE=os.environ.get('HE_SITE', 'http://10.0.2.2:8788')); adb('shell', f'run-as {P} sh -c "cat > {D}/hindieasy.json; rm -f {D}/test.log"', input=json.dumps(cfg).encode())
     sh(f'am force-stop {P}'); sh(f'am start -n {P}/.MainActivity'); print('#', plan, flush=True); seen, t0, done, ok_at = 0, time.time(), False, time.time()
     while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
@@ -42,7 +42,7 @@ def run(plan):
             if l.startswith('SHOT '): shot((mode + '-' if mode else '') + l[5:].strip())
             else: print(l, flush=True)
             total[0] += l.startswith('PASS'); total[1] += l.startswith('FAIL'); done |= l.startswith('END ')
-            if l == 'NOTIFY': time.sleep(22); sh('cmd statusbar expand-notifications'); time.sleep(3); shot('notification-list'); sh('cmd statusbar collapse')
+            if l == 'NOTIFY': time.sleep(45); sh('cmd statusbar expand-notifications'); time.sleep(3); shot('notification-list'); sh('cmd statusbar collapse')
             if l.startswith('BACK'): sh('input keyevent 4')
         seen = max(seen, len(lines))
         if done or (seen and not sh(f'pidof {P}').strip()): break
