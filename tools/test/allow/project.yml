@@ -1,0 +1,14 @@
+# A tiny helper for the simulator: presses "Allow" when the iPhone asks about notifications. Only for tests.
+name: Allow
+options: { bundleIdPrefix: art.pureeye.test }
+targets:
+  AllowUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [AllowTests.swift]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: art.pureeye.test.allow, SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-" } }
+schemes:
+  Allow:
+    build: { targets: { AllowUITests: [test] } }
+    test: { targets: [AllowUITests] }

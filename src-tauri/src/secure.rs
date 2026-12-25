@@ -19,7 +19,7 @@ mod os {
     struct Arg<'a> { value: &'a str }
     #[derive(Deserialize, Default)]
     #[serde(default)]
-    struct Out { value: Option<String>, metered: Option<bool> }
+    struct Out { value: Option<String>, metered: Option<bool>, ok: Option<bool> }
     pub fn plugin() -> TauriPlugin<Wry> {
         Builder::new("native").setup(|app, api| { app.manage(Native(api.register_android_plugin("art.pureeye.hindieasy", "NativePlugin")?)); Ok(()) }).build()
     }
@@ -28,6 +28,8 @@ mod os {
     pub fn set(app: &AppHandle, t: &str) -> Result<(), String> { call(app, "keySet", t).map(|_| ()) }
     pub fn delete(app: &AppHandle) { let _ = call(app, "keyDelete", ""); }
     pub fn android_metered(app: &AppHandle) -> Option<bool> { call(app, "metered", "").ok()?.metered }
+    pub fn notes_allowed(app: &AppHandle, ask: bool) -> bool { call(app, "notesAllowed", if ask { "ask" } else { "" }).inspect_err(|e| log::error!("reminders: {e}")).is_ok_and(|o| o.ok == Some(true)) }
+    pub fn notes_plan(app: &AppHandle, json: &str) -> Result<(), String> { call(app, "notesPlan", json).map(|_| ()) }
 }
 /// Linux is only used to test the app while it is being written
 #[cfg(target_os = "linux")]

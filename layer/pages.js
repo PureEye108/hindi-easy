@@ -109,7 +109,7 @@
     if (HE.has(id)) { if (old || v.hidden) { if (old) old.remove(); v.hidden = false; v.src = m[0]; } return; }
     if (v.src.startsWith("https://hindi.pureeye.art")) return;
     const it = HE.video(id), q = it && (it.queued || (HE.videos.now && HE.videos.now.file === it.file)); if (v.hasAttribute("src")) { v.removeAttribute("src"); v.load(); } v.hidden = true;
-    const html = `<img src="${esc(v.getAttribute("poster") || "")}" alt=""><div><p><b>${t("notHere")}</b> ${q ? t("coming") : ""}</p><div class="row">${it ? `<button class="btn primary" data-v="one" data-id="${id}">${esc(t("getThis", size(it.size)))}</button>` : ""}${navigator.onLine ? `<button class="btn" data-v="online" data-id="${id}">${t("online")}</button>` : ""}</div>${navigator.onLine ? "" : `<p class="small muted">${t("noNet")}</p>`}</div>`;
+    const html = `<img src="${esc(v.getAttribute("poster") || "")}" alt=""><div><p><b>${t("notHere")}</b> ${q ? { working: t("coming"), waiting: t("comingLater") }[HE.videos.state] || "" : ""}</p><div class="row">${it ? `<button class="btn primary" data-v="one" data-id="${id}">${esc(t("getThis", size(it.size)))}</button>` : ""}${navigator.onLine ? `<button class="btn" data-v="online" data-id="${id}">${t("online")}</button>` : ""}</div>${navigator.onLine ? "" : `<p class="small muted">${t("noNet")}</p>`}</div>`;
     if (old) return put(old, html); const d = document.createElement("div"); d.className = "he-novid"; put(d, html); v.after(d); const i = $("img", d); i.onerror = () => i.remove();
   }
   // some web views cannot play from the app's own address: then the whole file is handed over

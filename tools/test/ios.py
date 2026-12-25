@@ -6,23 +6,27 @@ def sim(*a, **k): return subprocess.run(['xcrun', 'simctl', *a], capture_output=
 all_ = [d | dict(rt=rt) for rt, l in json.loads(sim('list', 'devices', 'available', '-j').stdout)['devices'].items() if 'iOS' in rt for d in l]; pick = [d for d in all_ if dev in d['name']]
 if not pick: print('no', dev, [d['name'] for d in all_]); sys.exit(2)
 u = pick[-1]['udid']; print(pick[-1]['name'], pick[-1]['rt']); sim('boot', u); sim('bootstatus', u, '-b', timeout=900); print(sim('install', u, app, timeout=600)); sim('privacy', u, 'grant', 'microphone', P)
-try: print(subprocess.run(['applesimutils', '--byId', u, '--bundle', P, '--setPermissions', 'notifications=YES,microphone=YES'], capture_output=True, text=True, timeout=120))
-except Exception as e: print('no applesimutils', e)
 sim('status_bar', u, 'override', '--time', '9:30', '--batteryState', 'charged', '--batteryLevel', '100', '--wifiBars', '3', '--cellularBars', '4')
 data = sim('get_app_container', u, P, 'data').stdout.strip()
 for plan in plans:
     log = None
     for r, _, f in os.walk(data):
         if 'test.log' in f: os.remove(os.path.join(r, 'test.log'))
-    sim('terminate', u, P); env = {**os.environ, 'SIMCTL_CHILD_HE_PLAN': plan, 'SIMCTL_CHILD_HE_SITE': os.environ.get('HE_SITE', 'http://127.0.0.1:8788')}; print('#', plan, sim('launch', u, P, env=env).stdout.strip(), flush=True); seen, t0, done = 0, time.time(), False
+    sim('terminate', u, P); env = {**os.environ, 'SIMCTL_CHILD_HE_PLAN': plan, 'SIMCTL_CHILD_HE_SITE': os.environ.get('HE_SITE', 'http://127.0.0.1:8788')}; print('#', plan, sim('launch', u, P, env=env).stdout.strip(), flush=True); tap = subprocess.Popen(['xcodebuild', 'test-without-building', '-project', 'tools/test/allow/Allow.xcodeproj', '-scheme', 'Allow', '-destination', 'id=' + u, '-derivedDataPath', '/tmp/allow'], stdout=open(os.path.join(out, 'allow.log'), 'w'), stderr=subprocess.STDOUT) if 'reminder' in plan else None; seen, t0, done = 0, time.time(), False
     while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
         if not log:
             for r, _, f in os.walk(data):
                 if 'test.log' in f: log = os.path.join(r, 'test.log')
         lines = open(log, encoding='utf-8', errors='replace').read().split('\n')[:-1] if log and os.path.exists(log) else []
         for l in lines[seen:]:
-            if l.startswith('SHOT '): sim('io', u, 'screenshot', os.path.join(out, l[5:].strip() + '.png'))
+            if l.startswith('SHOT '): sim('io', u, 'screenshot', os.path.join(out, l[5:].strip() + '.png')); open(os.path.join(os.path.dirname(log), 'ack'), 'w').write(l[5:].strip())
             else: print(l, flush=True)
+            if l == 'NOTIFY': # another app comes to the front; the reminder must appear there
+                n0 = time.time(); sim('launch', u, 'com.apple.Preferences')
+                while time.time() - n0 < 24:
+                    if time.time() - n0 > 11: sim('io', u, 'screenshot', os.path.join(out, f'notification-after-{time.time() - n0:.0f}s.png'))
+                    time.sleep(1)
+                sim('launch', u, P)
             total[0] += l.startswith('PASS'); total[1] += l.startswith('FAIL'); done |= l.startswith('END ') or l.startswith('the app is ended')
         seen = len(lines)
         if done: time.sleep(2); break

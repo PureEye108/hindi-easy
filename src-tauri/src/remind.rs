@@ -1,29 +1,17 @@
 //! Daily reminders that need no internet. The page sends the next days' times and texts; the system shows them, also when the app is closed.
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Serialize, Clone, Debug)]
 pub struct Note { pub at: i64, pub title: String, pub body: String }
 
 pub fn now_ms() -> i64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) }
 
-#[cfg(mobile)]
+#[cfg(target_os = "android")]
 mod os {
     use super::*;
-    use tauri_plugin_notification::{NotificationExt, PermissionState, Schedule};
-    pub fn allowed(app: &AppHandle, ask: bool) -> bool {
-        let n = app.notification();
-        match n.permission_state() { Ok(PermissionState::Granted) => true, Ok(PermissionState::Denied) if !ask => false, _ if ask => matches!(n.request_permission(), Ok(PermissionState::Granted)), _ => false }
-    }
-    pub fn plan(app: &AppHandle, notes: &[Note]) -> Result<(), String> {
-        let n = app.notification();
-        n.cancel_all().map_err(|e| e.to_string())?;
-        for (i, x) in notes.iter().enumerate() {
-            let date = time::OffsetDateTime::from_unix_timestamp_nanos(x.at as i128 * 1_000_000).map_err(|e| e.to_string())?;
-            n.builder().id(100 + i as i32).title(&x.title).body(&x.body).schedule(Schedule::At { date, repeating: false, allow_while_idle: true }).show().map_err(|e| e.to_string())?;
-        }
-        Ok(())
-    }
+    pub fn allowed(app: &AppHandle, ask: bool) -> bool { crate::secure::notes_allowed(app, ask) }
+    pub fn plan(app: &AppHandle, notes: &[Note]) -> Result<(), String> { crate::secure::notes_plan(app, &serde_json::to_string(notes).map_err(|e| e.to_string())?) }
 }
 #[cfg(windows)]
 mod os {
@@ -64,7 +52,7 @@ mod os {
         run().map_err(|e| e.to_string())
     }
 }
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod os {
     use super::*;
     pub fn allowed(_: &AppHandle, ask: bool) -> bool { crate::apple::notify_allowed(ask) }

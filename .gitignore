@@ -12,3 +12,4 @@ password*.txt
 src-tauri/gen/apple/
 src-tauri/gen/schemas/
 .DS_Store
+tools/test/allow/Allow.xcodeproj/

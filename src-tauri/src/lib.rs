@@ -74,7 +74,7 @@ pub fn run() {
         b = b.plugin(tauri_plugin_single_instance::init(|app, _, _| { if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); } }));
         if !cfg!(feature = "selftest") { b = b.plugin(tauri_plugin_window_state::Builder::default().build()); }
     }
-    b = b.plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init());
+    b = b.plugin(tauri_plugin_opener::init());
     #[cfg(target_os = "android")]
     { b = b.plugin(secure::plugin()); }
     b = b.invoke_handler(tauri::generate_handler![
@@ -117,9 +117,10 @@ pub fn run() {
             .initialization_script(script)
             .on_navigation(move |u| { if ours(u) { return true; } let _ = hh.opener().open_url(u.as_str(), None::<&str>); false })
             .on_new_window(move |u, _| { if matches!(u.scheme(), "http" | "https") && !ours(&u) { let _ = h.opener().open_url(u.as_str(), None::<&str>); } tauri::webview::NewWindowResponse::Deny });
+        w = w.background_color(tauri::window::Color(247, 241, 229, 255)); // also below short pages on the iPad
         #[cfg(desktop)]
         {
-            w = w.title("Hindi Easy").inner_size(1080.0, 820.0).min_inner_size(360.0, 480.0).zoom_hotkeys_enabled(true).background_color(tauri::window::Color(247, 241, 229, 255));
+            w = w.title("Hindi Easy").inner_size(1080.0, 820.0).min_inner_size(360.0, 480.0).zoom_hotkeys_enabled(true);
             #[cfg(feature = "selftest")]
             if let Some((x, y)) = selftest::size() { w = w.inner_size(x, y); }
             if own.is_some() || cfg!(feature = "selftest") { w = w.data_directory(dir.join("web")); }

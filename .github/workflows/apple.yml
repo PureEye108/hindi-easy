@@ -83,7 +83,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri, key: ios }
       - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim && npm i -g @tauri-apps/cli@2 && pip3 install --break-system-packages blake3; which xcodegen || brew install xcodegen
-      - run: sh tools/ios-project.sh; (brew tap wix/brew && brew install applesimutils) || true
+      - run: sh tools/ios-project.sh; cd tools/test/allow && xcodegen && xcodebuild build-for-testing -project Allow.xcodeproj -scheme Allow -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/allow 2>&1 | tail -3
       - name: simulator build
         working-directory: src-tauri
         run: tauri ios build --target aarch64-sim --features selftest && find gen/apple/build -maxdepth 3 && mkdir -p ../release && ditto "$(find gen/apple/build -name 'Hindi Easy.app' | head -1)" "../testapp/Hindi Easy.app"
@@ -95,8 +95,8 @@ jobs:
         if: inputs.what != 'store'
         run: |
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_LIMIT=600; xcrun simctl list devices available | head -40
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages reminder,soon shots faults crash revive,kept longvideo,record && A=0 || A=$?
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages reminder,soon faults || A=$((A + $?)); exit $A
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages shots faults crash revive,kept longvideo,record reminder,soon && A=0 || A=$?
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages faults reminder,soon || A=$((A + $?)); exit $A
       - run: cd testapp && ditto -c -k --keepParent "Hindi Easy.app" "../release/Hindi Easy simulator.app.zip"
         if: always()
       - uses: actions/upload-artifact@v4

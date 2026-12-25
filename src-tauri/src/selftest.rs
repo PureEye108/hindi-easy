@@ -44,6 +44,7 @@ pub async fn control(app: AppHandle, what: String, value: Value) -> Result<Value
         }
         "files" => return Ok(std::fs::read_dir(dir.join("videos")).map(|d| d.flatten().map(|e| serde_json::json!([e.file_name().to_string_lossy(), e.metadata().map_or(0, |m| m.len())])).collect()).unwrap_or_default()),
         "get" => { let t = crate::net::agent().get(format!("{}{}", crate::net::site(), value.as_str().unwrap_or(""))).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?; return serde_json::from_str(&t).map_err(|e| e.to_string()); }
+        "ack" => return Ok(std::fs::read_to_string(dir.join("ack")).unwrap_or_default().into()),
         "exit" => app.exit(value.as_i64().unwrap_or(0) as i32),
         _ => return Err("?".into()),
     }

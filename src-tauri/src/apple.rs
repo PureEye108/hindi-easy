@@ -1,4 +1,4 @@
-//! Small pieces for Mac, iPhone and iPad: is the connection expensive, no iCloud backup for videos, reminders on the Mac.
+//! Small pieces for Mac, iPhone and iPad: is the connection expensive, no iCloud backup for videos, the daily reminders.
 use std::{ffi::c_void, sync::atomic::{AtomicU8, Ordering}, sync::Once};
 
 type Path = *mut c_void;
@@ -32,8 +32,7 @@ pub fn no_backup(dir: &std::path::Path) {
     extern "C" { fn setxattr(path: *const i8, name: *const i8, value: *const c_void, size: usize, pos: u32, options: i32) -> i32; }
     if let Ok(p) = std::ffi::CString::new(dir.as_os_str().as_bytes()) { let one = 1u8; unsafe { setxattr(p.as_ptr() as _, c"com.apple.MobileBackup".as_ptr() as _, &one as *const u8 as _, 1, 0, 0); } }
 }
-#[cfg(target_os = "macos")]
-mod mac {
+mod notes {
     use crate::remind::{now_ms, Note};
     use block2::RcBlock;
     use objc2::runtime::Bool;
@@ -49,7 +48,7 @@ mod mac {
         if ask {
             let b = RcBlock::new(move |ok: Bool, _e: *mut NSError| { let _ = tx.send(ok.as_bool()); });
             c.requestAuthorizationWithOptions_completionHandler(UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound, &b);
-            return rx.recv_timeout(Duration::from_secs(60)).unwrap_or(false);
+            return rx.recv_timeout(Duration::from_secs(180)).unwrap_or(false);
         }
         let b = RcBlock::new(move |s: NonNull<UNNotificationSettings>| { let _ = tx.send(unsafe { s.as_ref() }.authorizationStatus() == UNAuthorizationStatus::Authorized); });
         c.getNotificationSettingsWithCompletionHandler(&b);
@@ -73,5 +72,4 @@ mod mac {
         Ok(())
     }
 }
-#[cfg(target_os = "macos")]
-pub use mac::*;
+pub use notes::*;

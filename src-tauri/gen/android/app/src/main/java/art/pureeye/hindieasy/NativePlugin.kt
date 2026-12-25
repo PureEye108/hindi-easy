@@ -1,13 +1,20 @@
 package art.pureeye.hindieasy
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -21,8 +28,8 @@ import javax.crypto.spec.GCMParameterSpec
 @InvokeArg
 class ValueArg { var value: String = "" }
 
-/** The log-in, locked with a key that never leaves the phone's Keystore, and the question "does this connection cost money?" */
-@TauriPlugin
+/** The log-in, locked with a key that never leaves the phone's Keystore, the question "does this connection cost money?" and the daily reminders */
+@TauriPlugin(permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notes")])
 class NativePlugin(private val activity: Activity) : Plugin(activity) {
   private val store get() = activity.getSharedPreferences("session", Context.MODE_PRIVATE)
 
@@ -64,5 +71,21 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
   fun metered(invoke: Invoke) {
     val cm = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     invoke.resolve(JSObject().apply { put("metered", cm.activeNetwork != null && cm.isActiveNetworkMetered) })
+  }
+
+  /** May the app show reminders? With "ask" the phone asks the person first. */
+  @Command
+  fun notesAllowed(invoke: Invoke) {
+    val ask = invoke.parseArgs(ValueArg::class.java).value == "ask"
+    if (ask && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissionForAlias("notes", invoke, "notesAnswer")
+    else notesAnswer(invoke)
+  }
+
+  @PermissionCallback
+  fun notesAnswer(invoke: Invoke) { invoke.resolve(JSObject().apply { put("ok", NotificationManagerCompat.from(activity).areNotificationsEnabled()) }) }
+
+  @Command
+  fun notesPlan(invoke: Invoke) {
+    try { Reminders.save(activity.applicationContext, invoke.parseArgs(ValueArg::class.java).value); invoke.resolve(JSObject()) } catch (e: Exception) { invoke.reject(e.message ?: "reminders") }
   }
 }
