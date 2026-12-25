@@ -1,0 +1,58 @@
+name: android
+on:
+  workflow_dispatch:
+    inputs: { what: { default: "all", description: "all, test or release" } }
+permissions: { contents: read }
+jobs:
+  release:
+    if: inputs.what != 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: yes | sdkmanager --licenses > /dev/null || true; sdkmanager "platforms;android-37.0" "ndk;28.2.13676358" > /dev/null; echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> $GITHUB_ENV
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi && npm i -g @tauri-apps/cli@2
+        env: { SDKMANAGER: "1" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: tauri android build --apk --aab --target aarch64 armv7
+        working-directory: src-tauri
+      - name: collect (not signed here; the key stays on Hung's PC)
+        run: |
+          mkdir out; cp $(find src-tauri/gen/android/app/build/outputs/apk -name '*release*unsigned.apk' | head -1) "out/Hindi Easy.apk"; cp $(find src-tauri/gen/android/app/build/outputs/bundle -name '*release.aab' | head -1) "out/Hindi Easy for Google Play.aab"; ls -la out
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1)/zipalign -c -P 16 -v 4 "out/Hindi Easy.apk" | tail -1
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1)/aapt2 dump badging "out/Hindi Easy.apk" | head -40
+      - uses: actions/upload-artifact@v4
+        with: { name: android-release, path: out, retention-days: 7 }
+  test:
+    if: inputs.what != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: yes | sdkmanager --licenses > /dev/null || true; sdkmanager "platforms;android-37.0" "ndk;28.2.13676358" > /dev/null; echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> $GITHUB_ENV
+      - run: rustup target add x86_64-linux-android && npm i -g @tauri-apps/cli@2 && pip install --break-system-packages blake3 && sudo apt-get update -q && sudo apt-get install -yq ffmpeg && python3 tools/test/make_site.py testsite
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: tauri android build --debug --apk --target x86_64 --features selftest && cp $(find gen/android/app/build/outputs/apk -name '*debug.apk' | head -1) ../test.apk
+        working-directory: src-tauri
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; (nohup python3 tools/test/server.py testsite 8788 > server.log 2>&1 &)
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { HE_LIMIT: "600" }
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 tools/test/android.py test.apk shots first lessons sound,video review pages reminder,soon shots faults crash revive,kept off:kept,sound,video,review off:lessons turn:shots,video tab:pages
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-shots, path: shots, retention-days: 5 }

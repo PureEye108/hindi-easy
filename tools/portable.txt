@@ -1,0 +1,13 @@
+HINDI EASY, portable version
+
+Start "Hindi Easy.exe". Nothing is installed. Your progress and the videos are kept in the folder
+"Hindi Easy data" beside the program, so keep both together, for example on a USB stick.
+The log-in, if you use an account, stays in the key store of each computer.
+Needs Windows 10 or 11.
+
+HINDI EASY, bản không cần cài đặt
+
+Mở "Hindi Easy.exe". Không cần cài gì. Tiến độ và video nằm trong thư mục "Hindi Easy data"
+cạnh chương trình, vì vậy hãy giữ hai thứ này cùng nhau, ví dụ trên USB.
+Nếu bạn dùng tài khoản, thông tin đăng nhập nằm trong kho khóa của từng máy.
+Cần Windows 10 hoặc 11.

@@ -1,0 +1,77 @@
+name: windows
+on:
+  workflow_dispatch:
+    inputs: { what: { default: "all", description: "all, test or release" } }
+permissions: { contents: read }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && python3 tools/test/make_site.py testsite
+      - uses: actions/upload-artifact@v4
+        with: { name: testsite, path: testsite, retention-days: 1 }
+  windows:
+    needs: site
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testsite, path: testsite }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm i -g @tauri-apps/cli@2 && pip install blake3
+      - name: unit tests
+        working-directory: src-tauri
+        run: cargo test --release
+      - name: test build
+        working-directory: src-tauri
+        run: |
+          tauri build --no-bundle --features selftest
+          New-Item -ItemType Directory ..\testexe | Out-Null; Copy-Item "target\release\hindi-easy.exe" ..\testexe\hindi-easy-test.exe
+      - name: release build
+        working-directory: src-tauri
+        run: |
+          tauri build --bundles nsis
+          $o = "..\release"; New-Item -ItemType Directory $o | Out-Null
+          Copy-Item target\release\bundle\nsis\*.exe "$o\Hindi Easy Setup.exe"
+          $p = "$env:RUNNER_TEMP\Hindi Easy portable"; New-Item -ItemType Directory "$p\Hindi Easy data" -Force | Out-Null
+          Copy-Item target\release\hindi-easy.exe "$p\Hindi Easy.exe"; Copy-Item ..\tools\portable.txt "$p\READ ME.txt"; Copy-Item ..\tools\portable.txt "$p\Hindi Easy data\do not delete this folder.txt"
+          Compress-Archive "$p" "$o\Hindi Easy portable.zip"; Get-ChildItem $o
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-release, path: release, retention-days: 7 }
+      - name: use the app like a person
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1280 -Height 960 -Force
+          Start-Process python -ArgumentList 'tools/test/server.py testsite 8788' -WindowStyle Hidden; Start-Sleep 3
+          $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_LIMIT = '420'
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review pages reminder,links,soon faults crash revive,kept
+          $a = $LASTEXITCODE
+          # the internet completely off for the app: Windows blocks it, and the real website is its address
+          New-NetFirewallRule -DisplayName off1 -Direction Outbound -Program (Resolve-Path testexe/hindi-easy-test.exe) -Action Block | Out-Null
+          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Recurse -Filter msedgewebview2.exe | ForEach-Object { New-NetFirewallRule -DisplayName off2 -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
+          Remove-Item Env:HE_SITE; $env:HE_TAG = 'offline-'; $env:HE_DIR = "$pwd\offdata"
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first,lessons,sound review,pages
+          if ($a -or $LASTEXITCODE) { exit 1 }
+      - name: install, start, update without losing progress, remove
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          function Shot($n) { Add-Type -A System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\shots\$n.png") }
+          $d = "$env:LOCALAPPDATA\art.pureeye.hindieasy"; New-Item -ItemType Directory $d -Force | Out-Null
+          Copy-Item shots\data\progress.json $d\progress.json # progress of an earlier version
+          Start-Process "release\Hindi Easy Setup.exe" -ArgumentList '/S' -Wait
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Hindi Easy", "$env:LOCALAPPDATA\Programs\Hindi Easy" -Filter *.exe -ErrorAction SilentlyContinue | Where-Object Name -notmatch 'uninstall' | Select-Object -First 1).FullName; "installed: $exe"
+          Start-Process $exe; Start-Sleep 14; Shot 'installed'; Get-Process hindi-easy -ErrorAction SilentlyContinue | Format-Table Name, WS
+          Stop-Process -Name hindi-easy; Start-Sleep 2
+          Start-Process "release\Hindi Easy Setup.exe" -ArgumentList '/S' -Wait; Start-Process $exe; Start-Sleep 12; Shot 'after-update'; Stop-Process -Name hindi-easy; Start-Sleep 2
+          $n = ((Get-Content $d\progress.json -Raw | ConvertFrom-Json).ls.hp_guest | ConvertFrom-Json).lessons.PSObject.Properties.Name.Count; "lessons after the update: $n"
+          Expand-Archive "release\Hindi Easy portable.zip" portable; Start-Process "portable\Hindi Easy portable\Hindi Easy.exe"; Start-Sleep 12; Shot 'portable'; Stop-Process -Name 'Hindi Easy'; Get-ChildItem "portable\Hindi Easy portable\Hindi Easy data"
+          if ($n -ne 84) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-shots, path: "shots/*.*", retention-days: 5 }

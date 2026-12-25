@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hindi Easy",
+  "version": "1.0.0",
+  "identifier": "art.pureeye.hindieasy",
+  "build": { "frontendDist": "../layer" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Phung Quang Hung",
+    "homepage": "https://hindi.pureeye.art",
+    "copyright": "© 2026 Phùng Quang Hưng. Free, non-commercial.",
+    "category": "Education",
+    "shortDescription": "Learn Hindi offline, in English and Vietnamese",
+    "longDescription": "Hindi Easy teaches Hindi step by step: real sentences from the first minute, the Devanagari script, everyday conversation, talks and bhajans. Everything works without internet. Free, no ads, no tracking.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": { "webviewInstallMode": { "type": "embedBootstrapper" }, "nsis": { "installMode": "currentUser", "languages": ["English", "Vietnamese"], "displayLanguageSelector": false, "installerIcon": "icons/icon.ico" } },
+    "macOS": { "minimumSystemVersion": "11.0", "entitlements": "Entitlements.plist", "signingIdentity": "-" },
+    "iOS": { "minimumSystemVersion": "15.0" },
+    "android": { "minSdkVersion": 26 }
+  }
+}

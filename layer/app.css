@@ -1,0 +1,28 @@
+/* Hindi Easy: additions for the app. The look stays that of the website. */
+html.he { -webkit-tap-highlight-color: transparent; }
+.he body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overscroll-behavior-y: none; }
+.he header#top { top: 0; }
+.he-android body, .he-ios body { -webkit-user-select: none; user-select: none; } .he-android input, .he-ios input, .he-android .hi, .he-ios .hi { -webkit-user-select: text; user-select: text; }
+.he .btn { min-height: 44px; } .he .btn.sm { min-height: 40px; } .he button.say { min-height: 42px; min-width: 42px; }
+.he [hidden] { display: none !important; }
+.he-i { display: none; } .he-more { display: none; }
+.he-page h1 { margin-top: 6px; }
+.he-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; } .he-facts div { display: flex; flex-direction: column; } .he-facts b { font-family: var(--head); font-size: 1.35rem; } .he-facts span { color: var(--soft); font-size: .88rem; }
+.he-bar { height: 12px; } .he-bar i { transition: width .4s; } .he-line { margin: 10px 0 12px; min-height: 1.5em; font-variant-numeric: tabular-nums; }
+.he-group { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; } .he-group:first-child { border-top: 0; } .he-group > div:first-child { display: flex; flex-direction: column; flex: 1 1 190px; }
+.he-novid { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 16px; align-items: center; } .he-novid img { width: 100%; border-radius: 10px; display: block; } .he-novid:not(:has(img)) { grid-template-columns: 1fr; } .he-novid p { margin-bottom: .6em; }
+#he-welcome { position: fixed; inset: 0; z-index: 50; background: var(--paper); overflow: auto; padding: calc(18px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(18px + env(safe-area-inset-bottom)) env(safe-area-inset-left); } #he-welcome .wrap { max-width: 620px; } #he-welcome .langs { justify-content: flex-end; }
+.he-logo { font-family: "Tiro Devanagari Hindi", var(--deva); font-size: clamp(3.4rem, 14vw, 5.4rem); line-height: 1.25; color: var(--accent); margin: 0; } #he-welcome .big-btn { width: 100%; justify-content: center; font-size: 1.15rem; min-height: 54px; } body.he-open { overflow: hidden; }
+#he-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 6; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 99px; overflow: hidden; font-size: .88rem; padding: 10px 18px; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 92vw; } #he-pill i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); opacity: .75; } #he-pill span { position: relative; }
+.he-ask { position: fixed; inset: 0; z-index: 60; background: rgba(37, 28, 20, .5); display: grid; place-items: center; padding: 18px; } .he-ask .card { max-width: 440px; width: 100%; margin: 0; } .he-ask .row { justify-content: flex-end; margin-top: 16px; }
+.he input[type=time] { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-height: 46px; }
+@media (max-width: 640px) {
+  .he-novid { grid-template-columns: 1fr; } .he-facts b { font-size: 1.15rem; }
+  /* phones: the main pages at the bottom, within reach of the thumb */
+  .he header#top { backdrop-filter: none; background: var(--paper); } .he header#top:has(.he-tab) { position: static; } .he header#top:has(.he-tab) .bar { height: 50px; } .he .bar:has(.he-tab) .brand span { display: inline; }
+  .he nav:has(.he-tab) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--card); border-top: 1px solid var(--line); padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); display: flex; gap: 0; overflow: visible; }
+  .he nav:has(.he-tab) a { display: none; } .he nav a.he-tab { display: flex !important; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 4px 2px; font-size: .78rem; line-height: 1.1; border-radius: 12px; position: relative; }
+  .he nav a.he-tab[aria-current="page"] { background: var(--hi); color: var(--accent); font-weight: 700; } .he-i { display: block; height: 24px; } .he-i svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; } .he-more .he-i svg { stroke-width: 4; }
+  .he nav a.he-tab .n { position: absolute; top: 2px; left: 54%; margin: 0; font-size: .7rem; } .he body:has(.he-tab) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } #he-pill { bottom: calc(74px + env(safe-area-inset-bottom)); } #toast { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-height: 480px) and (min-width: 641px) { .he .bar { height: 46px; } .he header#top { position: static; } }

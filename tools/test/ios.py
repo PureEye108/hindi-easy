@@ -1,0 +1,27 @@
+"""Runs the test build in the iPhone/iPad simulator and takes pictures. usage: ios.py <Hindi Easy.app> <output folder> <device name> <plan> ..."""
+import json, os, subprocess, sys, time
+app, out, dev, plans = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]; P = 'art.pureeye.hindieasy'; os.makedirs(out, exist_ok=True); total = [0, 0]
+def sim(*a, **k): return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=k.pop('timeout', 300), **k)
+all_ = [d | dict(rt=rt) for rt, l in json.loads(sim('list', 'devices', 'available', '-j').stdout)['devices'].items() if 'iOS' in rt for d in l]; pick = [d for d in all_ if dev in d['name']]
+if not pick: print('no', dev, [d['name'] for d in all_]); sys.exit(2)
+u = pick[-1]['udid']; print(pick[-1]['name'], pick[-1]['rt']); sim('boot', u); sim('bootstatus', u, '-b', timeout=900); print(sim('install', u, app, timeout=600)); sim('privacy', u, 'grant', 'microphone', P)
+data = sim('get_app_container', u, P, 'data').stdout.strip()
+for plan in plans:
+    log = None
+    for r, _, f in os.walk(data):
+        if 'test.log' in f: os.remove(os.path.join(r, 'test.log'))
+    sim('terminate', u, P); env = {**os.environ, 'SIMCTL_CHILD_HE_PLAN': plan, 'SIMCTL_CHILD_HE_SITE': os.environ.get('HE_SITE', 'http://127.0.0.1:8788')}; print('#', plan, sim('launch', u, P, env=env).stdout.strip(), flush=True); seen, t0, done = 0, time.time(), False
+    while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
+        if not log:
+            for r, _, f in os.walk(data):
+                if 'test.log' in f: log = os.path.join(r, 'test.log')
+        lines = open(log, encoding='utf-8', errors='replace').read().split('\n')[:-1] if log and os.path.exists(log) else []
+        for l in lines[seen:]:
+            if l.startswith('SHOT '): sim('io', u, 'screenshot', os.path.join(out, l[5:].strip() + '.png'))
+            else: print(l, flush=True)
+            total[0] += l.startswith('PASS'); total[1] += l.startswith('FAIL'); done |= l.startswith('END ') or l.startswith('the app is ended')
+        seen = len(lines)
+        if done: time.sleep(2); break
+        time.sleep(.3)
+    else: print('FAIL', plan, 'took too long'); total[1] += 1; sim('io', u, 'screenshot', os.path.join(out, 'stuck-' + plan.split(',')[0] + '.png'))
+print(f'TOTAL good {total[0]} bad {total[1]}'); sys.exit(1 if total[1] else 0)

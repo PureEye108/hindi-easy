@@ -1,0 +1,14 @@
+target/
+node_modules/
+__pycache__/
+/testsite/
+/shots/
+/release/
+/keys/
+*.jks
+*.keystore
+*.p12
+password*.txt
+src-tauri/gen/apple/
+src-tauri/gen/schemas/
+.DS_Store

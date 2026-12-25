@@ -1,0 +1,128 @@
+/* Uses the app like a person and reports what works. Only in test builds. HE_PLAN (comma list) says which parts run; each start of the app does one part. */
+(async () => {
+  const HE = window.HE, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const say = (l) => HE.invoke("report", { line: l }), ctl = (what, value = null) => HE.invoke("control", { what, value });
+  let bad = 0, good = 0; const ok = (name, c, more = "") => { c ? good++ : bad++; return say(`${c ? "PASS" : "FAIL"} ${name}${more !== "" ? "  (" + more + ")" : ""}`); };
+  const until = async (f, ms = 8000, step = 40) => { const t = performance.now(); for (;;) { let v; try { v = await f(); } catch {} if (v) return v; if (performance.now() - t > ms) return null; await sleep(step); } };
+  const shot = async (n) => { await sleep(500); await say("SHOT " + n); await sleep(HE.boot.platform === "linux" || HE.boot.platform === "windows" ? 1300 : 3500); };
+  const go = async (h, f = () => true) => { if (location.hash === h) dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = h; await sleep(60); return until(f, 5000); };
+  const txt = (s = "#main") => ($(s) ? $(s).innerText : ""), click = (s) => { const e = typeof s === "string" ? $(s) : s; if (!e) throw new Error("no " + s); e.click(); };
+  const realDate = Date; const travel = (days) => { const add = days * 86400000; window.Date = class extends realDate { constructor(...a) { if (a.length) super(...a); else super(realDate.now() + add); } static now() { return realDate.now() + add; } }; };
+  const T0 = Number(localStorage.getItem("he_test_days") || 0); if (T0) travel(T0);
+  const errors = []; addEventListener("error", (e) => { if (e.message) errors.push(e.message + " " + (e.filename || "").split("/").pop() + ":" + e.lineno); }); addEventListener("unhandledrejection", (e) => errors.push("promise " + (e.reason && e.reason.message || e.reason)));
+  const all = [...HP.start, ...HP.script, ...HP.course, ...HP.talks, ...HP.more, ...HP.read, ...HP.conv];
+  const net = (q) => ctl("get", q);
+  const vids = () => HE.videos.items, have = () => vids().filter((v) => v.have).length;
+
+  // one lesson from the first page to the result
+  async function lesson(id, { wrong = 0, shots = false } = {}) {
+    await go("#/lesson/" + id, () => $("#main h1") && HE_L() && HE_L().l.id === id); const L = HE_L(), seen = [];
+    for (let n = 0; n < 40 && L.steps[L.step] !== "practice"; n++) {
+      const s = L.steps[L.step]; if (!seen.includes(s)) { seen.push(s); if (txt().length < 60) throw new Error(id + " empty step " + s); if (shots) await shot(`lesson-${id}-${s}`); }
+      if ($("[data-act]") && !seen.includes("act")) { seen.push("act"); click("[data-act]"); for (let k = 0; k < 60 && !$("[data-chat='again']"); k++) click($("[data-chat='show']") || $("[data-chat='next']")); if (!$("[data-chat='again']")) throw new Error(id + " chat has no end"); }
+      if (s === "chat" && !seen.includes("chatted")) { seen.push("chatted"); for (let k = 0; k < 60 && !$("[data-chat='again']"); k++) click($("[data-chat='show']") || $("[data-chat='next']")); if (shots) await shot(`lesson-${id}-chat-end`); }
+      click($("[data-letter='1']") || $("[data-step='1']")); await sleep(5);
+    }
+    let q = 0; while (HE_L() === L && L.qs && L.qs[L.qi] && q++ < 60) {
+      const x = L.qs[L.qi], miss = wrong-- > 0; if (shots && q <= 3) await shot(`practice-${id}-${x.type}-${q}`);
+      if (x.type === "mc") click($$(".opt")[x.options.findIndex((o) => o.ok !== miss)]);
+      else { const words = x.answer.split(" "); if (miss) words.reverse(); for (const w of words) click($$("#bank .tile").find((b) => b.textContent === w)); click("[data-check]"); }
+      const right = $("#fb .good"); if (!!right === miss && !(miss && x.type === "build")) throw new Error(`${id} question ${q}: ${x.prompt}`); click("[data-nextq]"); await sleep(2);
+    }
+    if (!(await until(() => $("[data-again]"), 6000))) throw new Error(id + " no result page"); return { seen, text: txt() };
+  }
+  const play = (path) => new Promise((done) => { const a = new Audio(path); a.muted = false; const t = setTimeout(() => done("no sound event"), 6000); a.onplaying = () => { clearTimeout(t); a.pause(); done(""); }; a.onerror = () => { clearTimeout(t); done("error " + (a.error && a.error.code)); }; a.play().catch((e) => { clearTimeout(t); done(e.name); }); });
+
+  const parts = {
+    async first() { // the very first start
+      ok("welcome page is shown", await until(() => $("#he-welcome h1"))); ok("free space is shown", HE.videos.free > 0, HE.videos.free); await shot("welcome-en");
+      click("#he-welcome [data-lang='vi']"); ok("Vietnamese welcome", await until(() => /Chào mừng/.test($("#he-welcome").innerText))); await shot("welcome-vi"); click("#he-welcome [data-lang='en']"); await until(() => /Welcome/.test($("#he-welcome").innerText));
+      click("[data-go]"); ok("welcome page closes", !$("#he-welcome")); await shot("front");
+      click("[data-guest]"); ok("learning starts without an account", await until(() => location.hash === "#/home" && /Namaste/.test(txt()))); await shot("home-new");
+      if (HE.boot.site) { ok("all videos come down", await until(() => HE.videos.state === "idle" && have() === vids().length, 240000, 300), `${have()} of ${vids().length}`); }
+    },
+    async lessons() {
+      if (!HPGuest.exists() && !HE.account()) { if ($("[data-go]")) click("[data-go]"); await go("#/"); click("[data-guest]"); await until(() => location.hash === "#/home"); }
+      let n = 0, t = performance.now(); const types = new Set();
+      for (const l of all) { try { const r = await lesson(l.id); r.seen.forEach((s) => types.add(s)); if (!/100%/.test(r.text)) throw new Error(l.id + ": " + r.text.slice(0, 60)); n++; } catch (e) { await say("  problem " + e.message); } }
+      ok("every lesson from start to result", n === all.length, `${n} of ${all.length}, ${Math.round((performance.now() - t) / 1000)} s`); ok("all kinds of steps were seen", ["intro", "letters", "words", "say", "chat", "peek", "read", "grammar", "act"].every((x) => types.has(x)), [...types].join(" "));
+      await go("#/home", () => /84/.test(txt())); ok("Today shows 84 finished lessons", new RegExp(`^${all.length}\\s*/\\s*${all.length}`, "m").test(txt())); await shot("home-done");
+      const r = await lesson("q1", { wrong: 6 }); ok("too many mistakes: not finished", /Almost there/.test(r.text)); 
+    },
+    async shots() { for (const id of ["q1", "s02", "c03", "a03", "r01", "k01"]) { try { await lesson(id, { shots: true }); } catch (e) { ok("pictures of " + id, false, e.message); } } await shot("result"); },
+    async sound() {
+      const man = await (await fetch("/audio/manifest.json")).json(), files = Object.values(man.clips).flatMap((c) => ["n", "f", "m"].filter((v) => c[v]).map((v) => `/audio/${v}/${c.id}.mp3`)); let miss = 0;
+      for (let i = 0; i < files.length; i += 40) (await Promise.all(files.slice(i, i + 40).map((f) => fetch(f).then(async (r) => r.ok && (await r.arrayBuffer()).byteLength > 500).catch(() => false)))).forEach((x) => { if (!x) miss++; });
+      ok("every recorded voice is inside the app", miss === 0, `${files.length} recordings, ${miss} missing`);
+      let e = []; for (const f of [files[0], files[500], files[1500], files[files.length - 1]]) { const r = await play(f); if (r) e.push(r); } ok("recordings play", !e.length, e.join(", "));
+      let none = new Set(), some = 0; for (const l of all) for (const x of (l.raw.dialogue || l.raw.lines || [])) { const d = HP.sayText(x.split("|")[1]); man.clips[d] ? some++ : none.add(d); } ok("sentences of the lessons have a voice", some > 300, `${some} with, ${none.size} without a recording`);
+      await go("#/lesson/c01", () => $("[data-say]")); click("[data-say]"); await sleep(300); click("[data-say][data-slow]"); await sleep(300); ok("listen buttons", !errors.length, errors.join("; "));
+      await go("#/sounds", () => $("[data-pair]")); click("[data-pair]"); await until(() => $("[data-hear]")); click("[data-hear='0']"); ok("sounds page", await until(() => $("[data-hearnext]"))); await shot("sounds");
+    },
+    async video() {
+      const id = have() ? vids().find((v) => v.have && !v.long).id : null; if (!id) return ok("a video is on the device", false);
+      const pick = HE.has("q1") ? "q1" : id; await go("#/lesson/" + pick, () => $(".film video")); const v = $(".film video"); v.muted = true;
+      ok("video opens", await until(() => v.readyState >= 1, 10000), `${pick} ${v.videoWidth}x${v.videoHeight}, ${Math.round(v.duration)} s${v.error ? ", error " + v.error.code : ""}${HE.blobVideo ? ", whole file" : ""}`);
+      await v.play().catch((e) => say("  play: " + e.name)); ok("video plays", await until(() => v.currentTime > 0.5, 10000), v.currentTime.toFixed(1)); 
+      for (const [i, tr] of [...v.textTracks].entries()) { tr.mode = "showing"; ok(`subtitles ${tr.language}`, await until(() => tr.cues && tr.cues.length > 3, 6000), tr.cues ? tr.cues.length + " lines: " + tr.cues[0].text.slice(0, 40) : "none"); if (i < v.textTracks.length - 1) tr.mode = "disabled"; }
+      const to = Math.min(20, v.duration * 0.6); v.currentTime = to; ok("jump inside the video", await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 8000), v.currentTime.toFixed(1)); await sleep(700); v.pause(); await shot("video");
+    },
+    async review() {
+      await go("#/review", () => /Nothing due|\d+ left/.test(txt())); travel(1); const s = HE.sum(); ok("cards are due the next day", s.due > 20, s.due); await go("#/review", () => $("[data-show]")); await shot("review-front");
+      for (let i = 0; i < 8; i++) { click("[data-show]"); if (i === 0) { await until(() => $("[data-grade]")); await shot("review-back"); } const g = [2, 0, 1, 3, 2, 2, 2, 2][i]; click(`[data-grade='${g}']`); await sleep(30); }
+      const s2 = HE.sum(); ok("answers move the cards", s2.due < s.due && s2.week.reviews >= s.week.reviews + 8, `${s.due} -> ${s2.due}`); travel(T0);
+    },
+    async pages() {
+      for (const [h, re] of [["#/learn", /Lessons/], ["#/talk", /Surprise me/], ["#/write", /Write by hand/], ["#/progress", /What you have learned/], ["#/videos", /Video lessons/], ["#/settings", /Daily reminder/], ["#/about", /About this app/], ["#/app/more", /Videos on this device/], ["#/app/videos", /Check all files/]]) { await go(h, () => re.test(txt())); ok("page " + h, re.test(txt())); await shot("page-" + h.slice(2).replace("/", "-")); }
+      ok("links to both websites", $$("#main a").length > 0 && (await go("#/about", () => $("a[href='https://hindi.pureeye.art/']"))) && $("a[href='https://pureeye.art/']")); ok("credits of the voices", /Wikimedia Commons/.test(txt()) && /OmniVoice/.test(txt()) && /CC BY-NC/.test(txt()));
+      await go("#/settings", () => $("#lang")); $("#lang").value = "vi"; $("#prefs").requestSubmit(); ok("change to Vietnamese", await until(() => /Cài đặt/.test(txt()) && document.documentElement.lang === "vi"));
+      for (const [h, re] of [["#/home", /Hôm nay|Ôn/], ["#/learn", /Bài/], ["#/lesson/c03", /[ăâđêôơư]/], ["#/app/more", /Thêm/], ["#/app/videos", /Kiểm tra tất cả tệp/], ["#/settings", /Nhắc học mỗi ngày/], ["#/about", /Về ứng dụng này/]]) { await go(h, () => re.test(txt())); ok("Vietnamese " + h, re.test(txt())); await shot("vi-" + h.slice(2).replace("/", "-")); }
+      const m = [...(window.__miss || [])].filter((x) => x.length > 2 && !/^(Hindi Easy|English|Tiếng Việt|pureeye|\d)/.test(x)); await say("  texts without Vietnamese: " + JSON.stringify(m.slice(0, 40)));
+      $("#lang") || (await go("#/settings", () => $("#lang"))); $("#lang").value = "en"; $("#prefs").requestSubmit(); ok("back to English", await until(() => /Settings/.test(txt()) && document.documentElement.lang === "en"));
+    },
+    async reminder() {
+      await go("#/settings", () => $("#he-on")); $("#he-time").value = "19:30"; $("#he-on").checked = true; $("#he-on").dispatchEvent(new Event("change", { bubbles: true }));
+      const r = await until(() => $("[data-remmsg]").textContent, 70000), n = HE.notes(); ok("reminder can be switched on", /19:30/.test(r || ""), r); ok("reminders for the next two weeks", n.length >= 13 && n.every((x) => x.at > Date.now()), n.length + ", first " + new Date(n[0].at).toString().slice(0, 21)); await say("  texts: " + n[0].title + " / " + n[0].body); await shot("reminder");
+    },
+    async soon() { const ok1 = await HE.invoke("remind", { notes: [{ at: Date.now() + 15000, title: "Time for a little Hindi", body: "Ten minutes today are enough." }], ask: true }); ok("a reminder in 15 seconds is accepted", ok1); await say("NOTIFY"); await sleep(28000); await shot("notification"); },
+    async links() { ok("another website is refused inside the app", !(await HE.invoke("open_link", { url: "file:///etc/passwd" }).then(() => true, () => false))); },
+    async faults() { // downloads that go wrong
+      const start = (ids) => HE.invoke("videos_start", { ids, mobile: false }), del = (ids) => HE.invoke("videos_delete", { ids }), size = vids().find((v) => v.id === "q1").size;
+      await del(["q1"]); ok("a video can be deleted", await until(() => !HE.has("q1"))); await go("#/lesson/q1", () => $(".he-novid")); ok("lesson shows a friendly box instead", !!$(".he-novid [data-v='one']")); await shot("video-missing");
+      await ctl("slow", 2500000); await start(["q1"]); await until(() => HE.videos.now && HE.videos.now.got > 1500000, 15000); await go("#/app/videos", () => $("[data-v='pause']")); await shot("downloading"); click("[data-v='pause']"); await until(() => HE.videos.state === "paused"); await sleep(700);
+      const p = (await ctl("files")).find((f) => f[0] === "q1.mp4.part"); ok("pause keeps the piece", p && p[1] > 1000000, p && p[1]); await shot("paused"); await net("/__log"); const before = p ? p[1] : 0; await ctl("slow", 0); click("[data-v='start']"); ok("goes on and finishes", await until(() => HE.has("q1"), 30000));
+      const log = (await net("/__log")).filter((l) => l[1] === "/video/q1.mp4"), last = log[log.length - 1]; ok("only the missing part was fetched", Number(/bytes=(\d+)-/.exec(last[2])?.[1]) >= before && before > 0, last[2]);
+      await del(["q1"]); await net("/__set?cut=4000000"); await start(["q1"]); ok("connection lost half-way: finishes by itself", await until(() => HE.has("q1"), 40000)); const l2 = (await net("/__log")).filter((l) => l[1] === "/video/q1.mp4").slice(-1)[0]; ok("and went on from the same place", /bytes=\d{6,}-/.test(l2[2]), l2[2]);
+      await del(["q1"]); await net("/__set?slow=3000000"); await start(["q1"]); await until(() => HE.videos.now && HE.videos.now.got > 1000000, 15000); await net("/__set?down=1&slow=0").catch(() => {}); ok("internet gone: the app waits", await until(() => HE.videos.state === "waiting", 40000)); await go("#/app/videos"); await shot("waiting"); await net("/__set?down=0"); ok("internet back: finishes by itself", await until(() => HE.has("q1"), 60000));
+      await del(["q1"]); await net("/__set?corrupt=2"); await start(["q1"]); ok("wrong bytes are noticed and fetched again", await until(() => HE.has("q1"), 60000)); await net("/__set?corrupt=9"); await del(["q2"]); await start(["q2"]); ok("a file that stays wrong is not accepted", await until(() => (HE.video("q2").failed || "") === "damaged", 30000)); await net("/__set?corrupt=0"); await start([]); ok("and can be fetched later", await until(() => HE.has("q2"), 30000));
+      await ctl("damage", "q1.mp4"); await go("#/app/videos", () => $("[data-v='check']")); click("[data-v='check']"); ok("a damaged file is found", await until(() => /damaged/.test($("[data-msg]").textContent), 30000), $("[data-msg]").textContent); ok("and repaired", await until(() => HE.has("q1"), 30000));
+      await del(["q1"]); await ctl("free", 100000000); await start(["q1"]); ok("no space left: says so", await until(() => HE.videos.state === "full" && /not enough free space/.test(txt()), 15000)); await shot("no-space"); await ctl("free", null); click("[data-v='start']"); ok("after making space it goes on", await until(() => HE.has("q1"), 30000));
+      ok("no unfinished pieces are left", !(await ctl("files")).some((f) => /part|tag/.test(f[0]))); await HE.invoke("videos_later"); await del(["k01"]); await sleep(300); ok("deleted videos do not come back by themselves", !HE.has("k01")); await start([]); await until(() => HE.has("k01"));
+    },
+    async crash() { await HE.invoke("videos_delete", { ids: ["q1"] }); await ctl("slow", 2000000); HE.invoke("videos_start", { ids: [], mobile: false }); await until(() => HE.videos.now && HE.videos.now.file === "q1.mp4" && HE.videos.now.got > 2000000, 20000); await say("the app is ended in the middle of a download"); await HE.saveNow(); await ctl("exit", 7); await sleep(9999); },
+    async revive() { ok("after a sudden end the download goes on by itself", await until(() => HE.has("q1"), 40000)); const l = (await net("/__log")).filter((x) => x[1] === "/video/q1.mp4").slice(-1)[0]; ok("from where it was", /bytes=\d{6,}-/.test(l[2]), l[2]); },
+    async kept() { const s = HE.sum(); ok("progress is still there", s && s.lessons.length === all.length, s && s.lessons.length + " lessons, " + s.cards.reduce((a, c) => a + c.n, 0) + " cards"); ok("no welcome page again", !$("#he-welcome")); },
+    async signup() {
+      const g = HE.sum(), mail = "t" + Date.now() + "@example.com"; localStorage.setItem("he_test_mail", mail); await go("#/signup", () => $("#auth")); await shot("signup"); $("#email").value = mail; $("#pw").value = "test-password-1"; $("#name").value = "Meena"; $("#auth").requestSubmit();
+      ok("account is made", await until(() => /recovery code/i.test(txt()), 20000)); await go("#/home", () => /Meena/.test(txt())); ok("progress came along", HE.sum().lessons.length === g.lessons.length, HE.sum().lessons.length); ok("sent to the website", await until(() => HE.syncState().waiting === 0, 20000)); await go("#/settings", () => $(".he-sync")); await shot("settings-account");
+      const s = (await HE.invoke("api", { path: "/state", body: null })).json.summary; ok("the website has the same lessons and cards", s.lessons.length === g.lessons.length && s.cards.reduce((a, c) => a + c.n, 0) === g.cards.reduce((a, c) => a + c.n, 0), `${s.lessons.length}, ${s.cards.reduce((a, c) => a + c.n, 0)}`); ok("answers were counted once", s.week.reviews === g.week.reviews, `${s.week.reviews} / ${g.week.reviews}`);
+    },
+    async offline() { // learn while the website cannot be reached, on two days, then connect
+      await net("/__set?down=1").catch(() => {}); const a = HE.sum(); await lesson("k02"); await HE.sync(); const due0 = (travel(T0 + 1), HE.sum().due); await go("#/review", () => $("[data-show]")); for (let i = 0; i < 5; i++) { click("[data-show]"); click("[data-grade='2']"); await sleep(20); }
+      const b = HE.sum(); ok("learning works offline with an account", b.due === due0 - 5, `${due0} -> ${b.due}`); ok("changes wait on the device", HE.syncState().waiting >= 6, HE.syncState().waiting); await go("#/settings", () => $(".he-sync")); await shot("sync-waiting"); travel(T0); localStorage.setItem("he_test_reviews", b.week.reviews);
+      await HE.saveNow(); await net("/__set?down=0"); await HE.sync(); ok("everything is sent when the internet is back", await until(() => HE.syncState().waiting === 0, 15000), HE.syncState().waiting);
+    },
+    async lost() { // the website gets a change, but its answer never arrives
+      const st = async () => (await HE.invoke("api", { path: "/state", body: null })).json.summary, a = await st(); await net("/__set?lost=1"); await fetch("/api/practice", { method: "POST", body: JSON.stringify({ n: 7, correct: 5 }) }); await HE.sync(); await HE.sync(); const b = await st(); ok("a change is never counted twice", b.week.reviews === a.week.reviews + 7, `${a.week.reviews} + 7 = ${b.week.reviews}`); ok("nothing waits any more", HE.syncState().waiting === 0);
+    },
+    async relog() { // log out, learn as guest, log in again
+      await go("#/settings", () => $("[data-logout]")); const n = HE.sum().lessons.length; click("[data-logout]"); ok("log out", await until(() => !HE.account(), 15000)); ok("the key is gone", (await HE.invoke("api", { path: "/me", body: null })).json.user === null);
+      await go("#/"); await until(() => $("[data-guest]")); click("[data-guest]"); await until(() => location.hash === "#/home"); await lesson("q1"); await go("#/login", () => $("#auth")); $("#email").value = localStorage.getItem("he_test_mail"); $("#pw").value = "wrong-password"; $("#auth").requestSubmit(); await until(() => $(".he-ask .primary")); await shot("question"); click(".he-ask .primary"); ok("wrong password is explained", await until(() => $("#autherr .err"), 15000), txt("#autherr"));
+      $("#pw").value = "test-password-1"; $("#auth").requestSubmit(); await until(() => $(".he-ask .primary")); click(".he-ask .primary"); ok("log in again", await until(() => HE.account() && location.hash === "#/home", 25000)); await until(() => HE.sum().lessons.length >= n && !HE.syncState().waiting, 15000); ok("all lessons are back from the website", HE.sum().lessons.length === n, `${HE.sum().lessons.length} / ${n}`); ok("cards are back", HE.sum().cards.reduce((a, c) => a + c.n, 0) > 500, HE.sum().cards.reduce((a, c) => a + c.n, 0)); ok("guest progress has moved", !HPGuest.exists());
+    },
+  };
+  await until(() => document.readyState === "complete"); await sleep(600);
+  const plan = (HE.boot.plan || "first").split(","); await say("START " + plan.join(",") + " on " + HE.boot.platform + " " + navigator.userAgent);
+  for (const p of plan) { await say("== " + p); try { await parts[p](); } catch (e) { bad++; await say(`FAIL ${p} stopped: ${e.message}`); } }
+  ok("no script errors", !errors.length, errors.slice(0, 5).join(" | ")); await HE.saveNow(); await sleep(300); await say(`END good ${good} bad ${bad}`); await sleep(500); if (!HE.boot.stay) ctl("exit", bad ? 1 : 0);
+})();

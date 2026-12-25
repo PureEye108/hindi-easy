@@ -1,0 +1,10 @@
+* text=auto
+*.mp3 binary
+*.woff2 binary
+*.jpg binary
+*.png binary
+*.icns binary
+*.ico binary
+gradlew text eol=lf
+*.sh text eol=lf
+web/** -text

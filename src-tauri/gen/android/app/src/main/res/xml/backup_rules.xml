@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- only the progress is backed up; videos can be downloaded again, and the log-in stays on the phone -->
+<data-extraction-rules>
+    <cloud-backup><include domain="root" path="progress.json" /></cloud-backup>
+    <device-transfer><include domain="root" path="progress.json" /></device-transfer>
+</data-extraction-rules>

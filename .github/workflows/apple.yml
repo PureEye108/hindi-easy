@@ -1,0 +1,100 @@
+name: apple
+on:
+  workflow_dispatch:
+    inputs: { what: { default: "all", description: "all, mac or ios" } }
+permissions: { contents: read }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && python3 tools/test/make_site.py testsite
+      - uses: actions/upload-artifact@v4
+        with: { name: testsite, path: testsite, retention-days: 1 }
+  mac:
+    if: inputs.what != 'ios'
+    needs: site
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testsite, path: testsite }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin && npm i -g @tauri-apps/cli@2 && pip3 install --break-system-packages blake3
+      - run: cargo test --release
+        working-directory: src-tauri
+      - name: test build
+        working-directory: src-tauri
+        run: tauri build --target universal-apple-darwin --bundles app --features selftest && mkdir -p ../testapp && ditto "target/universal-apple-darwin/release/bundle/macos/Hindi Easy.app" "../testapp/Hindi Easy.app" && cd ../testapp && ditto -c -k --keepParent "Hindi Easy.app" test.zip
+      - name: release build
+        working-directory: src-tauri
+        run: tauri build --target universal-apple-darwin --bundles dmg && mkdir -p ../release && cp target/universal-apple-darwin/release/bundle/dmg/*.dmg "../release/Hindi Easy.dmg" && lipo -archs target/universal-apple-darwin/release/hindi-easy && ls -la ../release
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-release, path: release, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-testapp, path: testapp/test.zip, retention-days: 1 }
+      - name: use the app like a person
+        run: |
+          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review pages links faults crash revive,kept reminder,soon
+      - name: open the finished disk image
+        if: always()
+        run: |
+          hdiutil attach "release/Hindi Easy.dmg" -mountpoint /tmp/dmg -nobrowse; ls -la /tmp/dmg; ditto "/tmp/dmg/Hindi Easy.app" "/Applications/Hindi Easy.app"; codesign -dv "/Applications/Hindi Easy.app" 2>&1 | head; open "/Applications/Hindi Easy.app"; sleep 12; screencapture -x shots/installed.png; pgrep -l hindi-easy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: "shots/*.*", retention-days: 5 }
+  intel:
+    if: inputs.what != 'ios'
+    needs: [site, mac]
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testsite, path: testsite }
+      - uses: actions/download-artifact@v4
+        with: { name: mac-testapp, path: testapp }
+      - run: |
+          uname -m; cd testapp && ditto -x -k test.zip . && cd ..; pip3 install --break-system-packages blake3
+          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review faults
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: intel-shots, path: "shots/*.*", retention-days: 5 }
+  ios:
+    if: inputs.what != 'mac'
+    needs: site
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testsite, path: testsite }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri, key: ios }
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim && npm i -g @tauri-apps/cli@2 && pip3 install --break-system-packages blake3; which xcodegen || brew install xcodegen
+      - run: sh tools/ios-project.sh
+      - name: simulator build
+        working-directory: src-tauri
+        run: tauri ios build --debug --target aarch64-sim --features selftest && find gen/apple/build -maxdepth 3 && mkdir -p ../release && ditto "$(find gen/apple/build -name 'Hindi Easy.app' | head -1)" "../testapp/Hindi Easy.app"
+      - name: build for real devices, without signing
+        working-directory: src-tauri
+        run: tauri ios build --help | grep -iE 'sign|export|archive'; tauri ios build --target aarch64 --no-sign 2>&1 | tail -40; find gen/apple/build -maxdepth 3; X=$(find gen/apple/build -name '*.xcarchive' | head -1); [ -n "$X" ] && ditto -c -k --keepParent "$X" "../release/Hindi Easy iPhone unsigned.xcarchive.zip" || true
+        continue-on-error: true
+      - name: use the app like a person
+        run: |
+          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_LIMIT=600; xcrun simctl list devices available | head -40
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages reminder,soon shots faults crash revive,kept; A=$?
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages; exit $((A + $?))
+      - run: cd testapp && ditto -c -k --keepParent "Hindi Easy.app" "../release/Hindi Easy simulator.app.zip"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-release, path: release, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-shots, path: shots, retention-days: 5 }
