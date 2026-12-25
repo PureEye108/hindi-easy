@@ -10,11 +10,12 @@
 
 Nói những câu tiếng Hindi đầu tiên chỉ trong năm phút. Sau đó học chữ, học giao tiếp hằng ngày, rồi nghe hiểu các bài nói và bhajan.
 
-Hindi Easy dùng được khi không có mạng. Cả 84 bài học và hơn 3.000 bản ghi âm nằm sẵn trong ứng dụng. Video bài học được lưu vào máy, nên bạn học được trên máy bay, trên núi hay khi mạng yếu.
+Hindi Easy dùng được khi không có mạng. Cả 84 bài học và hơn 4.000 bản ghi âm nằm sẵn trong ứng dụng. Video bài học được lưu vào máy, nên bạn học được trên máy bay, trên núi hay khi mạng yếu.
 
 BẠN SẼ HỌC
-• Nói trước đã: sáu bài ngắn với câu nói thật
+• Nói trước đã: hai bài ngắn với những câu đơn giản
 • Chữ viết: mười bốn bài ngắn để đọc và viết chữ Devanagari, có bảng tô chữ
+• Chuyện trò đơn giản: bốn cuộc trò chuyện dễ về trà, giá cả, hỏi đường và một người bạn mới
 • Tiếng Hindi hằng ngày: mười chín bài, từ "namaste" đến quá khứ và tương lai
 • Bài nói và bhajan: từ ngữ của lời cầu nguyện, bài hát và bài nói tâm linh
 • Tiến xa hơn: câu điều kiện, thành ngữ, số lớn
@@ -26,7 +27,7 @@ CÁCH HỌC
 • Mũi tên cho thấy từ Hindi nào ứng với từ nào trong mỗi câu
 • Thẻ ôn quay lại đúng lúc bạn sắp quên
 • Luyện những âm dễ nhầm: thu giọng của bạn rồi so sánh
-• Video bài học có phụ đề tiếng Anh và tiếng Việt
+• Video bài học có phụ đề tiếng Anh và tiếng Việt. Các bài video dài được thêm dần
 • Nhắc học mỗi ngày, không cần mạng
 
 TOÀN BỘ BẰNG TIẾNG VIỆT VÀ TIẾNG ANH
@@ -36,4 +37,4 @@ Không quảng cáo, không thu tiền, không theo dõi. Bạn không cần tà
 
 Giọng đọc của khóa học do máy tính tạo ra. Nhiều từ thông dụng còn có giọng người Hindi thật từ Wikimedia Commons. Nguồn được ghi đầy đủ trong ứng dụng.
 
-**Có gì mới (1.0.0):** Phiên bản đầu tiên.
+**Có gì mới (phiên bản đầu tiên):** Phiên bản đầu tiên.

@@ -67,7 +67,7 @@
       const pick = HE.has("q1") ? "q1" : id; await go("#/lesson/" + pick, () => $(".film video")); const v = $(".film video"); v.muted = true;
       ok("video opens", await until(() => v.readyState >= 1, 10000), `${pick} ${v.videoWidth}x${v.videoHeight}, ${Math.round(v.duration)} s${v.error ? ", error " + v.error.code : ""}${HE.blobVideo ? ", whole file" : ""}`);
       await v.play().catch((e) => say("  play: " + e.name)); ok("video plays", await until(() => v.currentTime > 0.5, 10000), v.currentTime.toFixed(1)); 
-      for (const [i, tr] of [...v.textTracks].entries()) { tr.mode = "showing"; ok(`subtitles ${tr.language}`, await until(() => tr.cues && tr.cues.length > 3, 6000), tr.cues ? tr.cues.length + " lines: " + tr.cues[0].text.slice(0, 40) : "none"); if (i < v.textTracks.length - 1) tr.mode = "disabled"; }
+      ok("both subtitles are in the player", await until(() => v.textTracks.length >= 2, 6000), v.textTracks.length); await sleep(900); for (const [i, tr] of [...v.textTracks].entries()) { tr.mode = "showing"; ok(`subtitles ${tr.language}`, await until(() => tr.cues && tr.cues.length > 3, 6000), tr.cues ? tr.cues.length + " lines: " + tr.cues[0].text.slice(0, 40) : "none"); if (i < v.textTracks.length - 1) tr.mode = "disabled"; }
       const jumps = []; let okj = true; for (const f of [0.6, 0.15, 0.85, 0.4]) { const to = v.duration * f, t0 = performance.now(); v.currentTime = to; okj = !!(await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 25000)) && okj; jumps.push(((performance.now() - t0) / 1000).toFixed(1) + " s"); await sleep(400); } ok("jump inside the video, four times", okj, jumps.join(", ") + (v.error ? ", error " + v.error.code : "")); await sleep(700); v.pause(); await shot("video");
     },
     async store() { // pictures for the stores, in both languages, after two weeks of learning
@@ -106,9 +106,9 @@
     },
     async reminder() {
       await go("#/settings", () => $("#he-on")); $("#he-time").value = "19:30"; $("#he-on").checked = true; $("#he-on").dispatchEvent(new Event("change", { bubbles: true }));
-      const r = await until(() => $("[data-remmsg]").textContent, 170000), n = HE.notes(); ok("reminder can be switched on", /19:30/.test(r || ""), r); ok("reminders for the next two weeks", n.length >= 13 && n.every((x) => x.at > Date.now()), n.length + ", first " + new Date(n[0].at).toString().slice(0, 21)); await say("  texts: " + n[0].title + " / " + n[0].body); await shot("reminder");
+      const r = await until(() => /press Allow/.test($("[data-remmsg]").textContent) ? "" : $("[data-remmsg]").textContent, 170000), n = HE.notes(); ok("reminder can be switched on", /19:30/.test(r || ""), r); ok("reminders for the next two weeks", n.length >= 13 && n.every((x) => x.at > Date.now()), n.length + ", first " + new Date(n[0].at).toString().slice(0, 21)); await say("  texts: " + n[0].title + " / " + n[0].body); await shot("reminder");
     },
-    async soon() { const ok1 = await HE.invoke("remind", { notes: [{ at: Date.now() + 15000, title: "Time for a little Hindi", body: "Ten minutes today are enough." }], ask: true }); ok("a reminder in 15 seconds is accepted", ok1); await say("NOTIFY"); await sleep(28000); await shot("notification"); },
+    async soon() { const ok1 = await HE.invoke("remind", { notes: [{ at: Date.now() + 15000, title: "Time for a little Hindi", body: "Ten minutes today are enough." }], ask: true }); ok("a reminder in 15 seconds is accepted", ok1); await say("NOTIFY"); await sleep(28000); await shot("notification"); if (HE.boot.platform === "macos") { const n = await ctl("notes"); ok("the Mac has shown the reminder", n.shown >= 1, JSON.stringify(n)); } },
     async links() { ok("another website is refused inside the app", !(await HE.invoke("open_link", { url: "file:///etc/passwd" }).then(() => true, () => false))); },
     async faults() { // downloads that go wrong
       const start = (ids) => HE.invoke("videos_start", { ids, mobile: !!HE.videos.mobile }), del = (ids) => HE.invoke("videos_delete", { ids }), size = vids().find((v) => v.id === "q1").size;
@@ -148,5 +148,7 @@
   await until(() => document.readyState === "complete"); await sleep(600);
   const plan = (HE.boot.plan || "first").split(","); await say("START " + plan.join(",") + " on " + HE.boot.platform + " " + navigator.userAgent);
   for (const p of plan) { await say("== " + p); try { await parts[p](); } catch (e) { bad++; await say(`FAIL ${p} stopped: ${e.message}`); } }
-  ok("no script errors", !errors.length, errors.slice(0, 5).join(" | ") + " " + (HE.errors || []).slice(0, 3).join(" || ")); await HE.saveNow(); await sleep(300); await say(`END good ${good} bad ${bad}`); await sleep(500); if (!HE.boot.stay) ctl("exit", bad ? 1 : 0);
+  if (HE.get("he_welcomed", 0) && $("#he-welcome")) ok("the welcome page stays closed", false);
+  const dumb = errors.filter((e) => /^Script error\. :0/.test(e)), real = errors.filter((e) => !dumb.includes(e)); // the iPhone's own player sometimes reports an error without any details when pages change faster than a person can press; every function of the app is watched (HE.errors)
+  if (dumb.length) await say(`  note: ${dumb.length} messages without details, first ${dumb[0]}`); ok("no script errors", !real.length && !(HE.errors || []).length, real.slice(0, 5).join(" | ") + " " + (HE.errors || []).slice(0, 3).join(" || ")); await HE.saveNow(); await sleep(300); await say(`END good ${good} bad ${bad}`); await sleep(500); if (!HE.boot.stay) ctl("exit", bad ? 1 : 0);
 })();

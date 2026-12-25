@@ -47,12 +47,26 @@ mod notes {
         let (tx, rx) = mpsc::channel();
         if ask {
             let b = RcBlock::new(move |ok: Bool, _e: *mut NSError| { let _ = tx.send(ok.as_bool()); });
-            c.requestAuthorizationWithOptions_completionHandler(UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound, &b);
+            let mut o = UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound;
+            if cfg!(feature = "selftest") && std::env::var_os("HE_QUIET_NOTES").is_some() { o |= UNAuthorizationOptions::Provisional; } // the test Macs of GitHub do not show the question
+            c.requestAuthorizationWithOptions_completionHandler(o, &b);
             return rx.recv_timeout(Duration::from_secs(180)).unwrap_or(false);
         }
-        let b = RcBlock::new(move |s: NonNull<UNNotificationSettings>| { let _ = tx.send(unsafe { s.as_ref() }.authorizationStatus() == UNAuthorizationStatus::Authorized); });
+        let b = RcBlock::new(move |s: NonNull<UNNotificationSettings>| { let _ = tx.send(matches!(unsafe { s.as_ref() }.authorizationStatus(), UNAuthorizationStatus::Authorized | UNAuthorizationStatus::Provisional)); });
         c.getNotificationSettingsWithCompletionHandler(&b);
         rx.recv_timeout(Duration::from_secs(5)).unwrap_or(false)
+    }
+    /// how many reminders are planned and how many the system has shown
+    #[cfg(feature = "selftest")]
+    pub fn notify_counts() -> (usize, usize) {
+        use objc2_foundation::NSArray;
+        if !bundled() { return (0, 0); }
+        let c = UNUserNotificationCenter::currentNotificationCenter();
+        let ((a, ra), (d, rd)) = (mpsc::channel(), mpsc::channel());
+        c.getPendingNotificationRequestsWithCompletionHandler(&RcBlock::new(move |l: NonNull<NSArray<UNNotificationRequest>>| { let _ = a.send(unsafe { l.as_ref() }.len()); }));
+        c.getDeliveredNotificationsWithCompletionHandler(&RcBlock::new(move |l: NonNull<NSArray<UNNotification>>| { let _ = d.send(unsafe { l.as_ref() }.len()); }));
+        let w = Duration::from_secs(5);
+        (ra.recv_timeout(w).unwrap_or(0), rd.recv_timeout(w).unwrap_or(0))
     }
     pub fn notify_plan(notes: &[Note]) -> Result<(), String> {
         if !bundled() { return Err("not an app folder".into()); }

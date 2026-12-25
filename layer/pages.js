@@ -41,7 +41,7 @@
   }, true);
 
   // ---------- videos on this device ----------
-  const GROUPS = [["q", "Speak first", "Nói trước đã"], ["s", "The script", "Chữ viết"], ["c", "Everyday Hindi", "Tiếng Hindi hằng ngày"], ["t", "Talks and bhajans", "Bài nói và bhajan"], ["a", "Going further", "Tiến xa hơn"], ["r", "Stories to read", "Truyện đọc"], ["k", "More conversations", "Thêm hội thoại"], ["f1", "Long video lessons 1–20", "Video bài học dài 1–20"], ["f2", "Long video lessons 21–39", "Video bài học dài 21–39"], ["f3", "Long video lessons 40–64", "Video bài học dài 40–64"], ["f4", "Long video lessons 65–84", "Video bài học dài 65–84"]];
+  const GROUPS = [["q", "Speak first and small talk", "Nói trước và chuyện trò đơn giản"], ["s", "The script", "Chữ viết"], ["c", "Everyday Hindi", "Tiếng Hindi hằng ngày"], ["t", "Talks and bhajans", "Bài nói và bhajan"], ["a", "Going further", "Tiến xa hơn"], ["r", "Stories to read", "Truyện đọc"], ["k", "More conversations", "Thêm hội thoại"], ["f1", "Long video lessons 1–20", "Video bài học dài 1–20"], ["f2", "Long video lessons 21–39", "Video bài học dài 21–39"], ["f3", "Long video lessons 40–64", "Video bài học dài 40–64"], ["f4", "Long video lessons 65–84", "Video bài học dài 65–84"]];
   const groupOf = (v) => { if (!v.long) return v.id[0]; const n = Number(v.id.slice(1)); return n <= 20 ? "f1" : n <= 39 ? "f2" : n <= 64 ? "f3" : "f4"; };
   const sums = (l) => ({ n: l.length, have: l.filter((v) => v.have).length, all: l.reduce((a, v) => a + v.size, 0), got: l.filter((v) => v.have).reduce((a, v) => a + v.size, 0) });
   const metered = async () => (HE.metered = await call("metered")) === true;
@@ -177,7 +177,7 @@
     const r = HE.get("he_rem", { on: false, time: "18:00" });
     return card("he-set he-rem", `<h2>${t("remTitle")}</h2><p class="muted">${t("remText")}</p><label class="check"><input type="checkbox" id="he-on" ${r && r.on ? "checked" : ""}><span>${t("remOn")}</span></label><label for="he-time">${t("remTime")}</label><input type="time" id="he-time" value="${(r && r.time) || "18:00"}"><p class="he-line" role="status" data-remmsg></p>`);
   }
-  async function setRem(on, time) { HE.put("he_rem", { on, time }); const ok = await plan(on), msg = $("[data-remmsg]"); if (on && !ok) { HE.put("he_rem", { on: false, time }); if ($("#he-on")) $("#he-on").checked = false; } if (msg) msg.textContent = !on ? t("remOff") : ok ? t("remOk", time) : t("remNo"); return ok; }
+  async function setRem(on, time) { HE.put("he_rem", { on, time }); const hint = on && setTimeout(() => { const m = $("[data-remmsg]"); if (m) m.textContent = t("remAsk"); }, 1500), ok = await plan(on), msg = $("[data-remmsg]"); clearTimeout(hint); if (on && !ok) { HE.put("he_rem", { on: false, time }); if ($("#he-on")) $("#he-on").checked = false; } if (msg) msg.textContent = !on ? t("remOff") : ok ? t("remOk", time) : t("remNo"); return ok; }
   addEventListener("change", (e) => { if (e.target.id === "he-on" || e.target.id === "he-time") setRem($("#he-on").checked, $("#he-time").value || "18:00"); }, true);
   addEventListener("click", async (e) => { const b = e.target.closest && e.target.closest("[data-rem]"); if (!b) return; e.stopPropagation(); if (b.dataset.rem === "no") HE.put("he_rem", { on: false, time: "18:00" }); else await setRem(true, "18:00"); const c = b.closest(".card"); c.innerHTML = `<p>${b.dataset.rem === "no" ? t("remOff") : HE.get("he_rem", {}).on ? t("remOk", "18:00") : t("remNo")} <a href="#/settings">${t("settings")}</a></p>`; }, true);
   setTimeout(() => plan(), 4000); addEventListener("hashchange", () => setTimeout(plan, 1500)); document.addEventListener("visibilitychange", () => { if (document.hidden) plan(); });
@@ -204,7 +204,8 @@
   if (HE.boot.test) { const s = document.createElement("script"); s.src = "/_test/run.js"; addEventListener("load", () => document.head.append(s)); } // only in test builds
   if (location.hash.startsWith("#/app/")) history.replaceState(null, "", "#/home");
   addEventListener("load", async () => {
-    if (!HE.get("he_welcomed", 0)) { const m = await metered(); welcome(); const s = await call("videos_refresh"); if (s) { HE.onVideos({ ...s, seq: HE.videos.seq }); welcome(); } if (!HE.boot.quiet) await call("videos_start", { ids: [], mobile: false }); }
+    if (!HE.get("he_welcomed", 0)) { // the page comes at once; the slow answers only renew it, and only while it is still open
+      const again = () => { if ($("#he-welcome")) welcome(); }; welcome(); await metered(); again(); const s = await call("videos_refresh"); if (s) { HE.onVideos({ ...s, seq: HE.videos.seq }); again(); } if (!HE.boot.quiet) await call("videos_start", { ids: [], mobile: false }); }
     else pill();
   });
 })();

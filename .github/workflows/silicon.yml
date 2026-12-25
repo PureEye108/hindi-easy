@@ -22,10 +22,9 @@ jobs:
           defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
           python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review pages links faults crash revive,kept longvideo
-      - name: the daily reminder (a script answers the Mac's question)
+      - name: the daily reminder (without the question, which GitHub's Macs do not show)
         if: always()
-        continue-on-error: true
-        run: HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots reminder,soon
+        run: HE_QUIET_NOTES=1 HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots reminder,soon
       - run: pip3 install --break-system-packages pillow && python3 tools/test/sheet.py shots
         if: always()
       - uses: actions/upload-artifact@v4

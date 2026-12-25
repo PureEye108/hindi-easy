@@ -10,16 +10,17 @@
 
   // ---------- content ----------
   const TRACKS = [
-    { key: "start", name: "1. Speak first", sub: "Real sentences from the first minute. Listen, say them, act out a small chat", list: HP.start },
+    { key: "start", name: "1. Speak first", sub: "Two short lessons, only by ear. Let’s try to say some simple sentences. After that we learn properly, starting with the characters.", list: HP.start.slice(0, 2) },
     { key: "script", name: "2. The script", sub: "Read and write Devanagari in 14 short lessons", list: HP.script },
-    { key: "core", name: "3. Everyday Hindi", sub: "Conversation and grammar, from greetings to the past and future", list: HP.course },
-    { key: "talks", name: "4. Talks and bhajans", sub: "The words, old forms and joined letters of spiritual Hindi", list: HP.talks },
-    { key: "more", name: "5. Going further", sub: "Longer thoughts: if and when, who and which, idioms and big numbers", list: HP.more },
-    { key: "read", name: "6. Stories to read", sub: "Whole stories, a letter and a recipe, with questions about what you read", list: HP.read },
-    { key: "conv", name: "7. More conversations", sub: "Taxi, hotel, doctor, phone, temple. Take any one, in any order", list: HP.conv },
+    { key: "small", as: "start", name: "3. Small talk", sub: "Now you can read. Four easy chats: tea, prices, the way, a new friend", list: HP.start.slice(2) },
+    { key: "core", name: "4. Everyday Hindi", sub: "Conversation and grammar, from greetings to the past and future", list: HP.course },
+    { key: "talks", name: "5. Talks and bhajans", sub: "The words, old forms and joined letters of spiritual Hindi", list: HP.talks },
+    { key: "more", name: "6. Going further", sub: "Longer thoughts: if and when, who and which, idioms and big numbers", list: HP.more },
+    { key: "read", name: "7. Stories to read", sub: "Whole stories, a letter and a recipe, with questions about what you read", list: HP.read },
+    { key: "conv", name: "8. More conversations", sub: "Taxi, hotel, doctor, phone, temple. Take any one, in any order", list: HP.conv },
   ];
-  // Letters and talking take turns, so there is always something new to say.
-  const PATH = "q1 q2 s01 s02 q3 s03 s04 q4 s05 s06 s07 q5 s08 s09 s10 q6 s11 s12 s13 s14".split(" ");
+  // Two lessons only to speak, then all the letters, then small talk that can already be read (Hung, 25 Dec 2026).
+  const PATH = "q1 q2 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 q3 q4 q5 q6".split(" ");
   // After the everyday track and the first talks: two lessons of grammar, then a story that uses them.
   const FURTHER = "t01 t02 t03 t04 t05 a01 a02 r01 a03 a04 r02 a05 a06 r03 t06 a07 a08 r06 a09 a10 r04 t07 a11 r05 a12".split(" ");
 
@@ -63,7 +64,7 @@
     LESSONS.length = 0; Object.keys(INDEX).forEach((k) => delete INDEX[k]);
     TRACKS.forEach((t) => t.list.forEach((l, i) => {
       const o = l.raw || (l.raw = { ...l }), vi = isVi();
-      l.track = t.key; l.no = i + 1;
+      l.track = t.as || t.key; l.sec = t.key; l.at = l.track === "start" ? HP.start.indexOf(l) + 1 : 0; l.no = i + 1;
       l.title = (vi && o.titleVi) || X(o.title); l.can = (vi && o.canVi) || X(o.can); l.tip = (vi && o.tipVi) || (o.tip && X(o.tip)); l.lineLabel = o.lineLabel && X(o.lineLabel);
       l.intro = (o.intro || []).map(X);
       l.words = (o.words || o.vocab || []).map(parseWord);
@@ -220,8 +221,8 @@
         <p>Say your first Hindi sentences in the first five minutes. Then learn the letters, build everyday conversation, and follow talks and bhajans.</p>
         <div class="free"><button class="btn primary big-btn" data-guest="1">${guest() ? "Continue without an account" : "Start now, no account needed"}</button><p class="small muted">All lessons are open. Your progress is saved on this device. You can create an account later and keep it.</p></div>
         <ul class="points">
-          <li data-n="1">Six quick talking lessons, mixed with fourteen short ones that teach you to read and write.</li>
-          <li data-n="2">Nineteen lessons build real sentences, from “namaste” to past and future.</li>
+          <li data-n="1">Two quick lessons to try some simple sentences, then fourteen short ones that teach you to read and write properly.</li>
+          <li data-n="2">Four easy chats and nineteen lessons build real sentences, up to the past and the future.</li>
           <li data-n="3">Seven lessons open the language of prayer, song and spiritual talks.</li>
           <li data-n="4">Twelve lessons go further: if and when, who and which, idioms and big numbers.</li>
           <li data-n="5">Six stories to read, with questions about what you understood.</li>
@@ -282,7 +283,7 @@
   function learn() {
     shell("learn");
     const d = done(), nx = nextUp();
-    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”: talking and letters take turns. A lesson counts as finished when you score ${PASS}% or more in its practice.</p>` + TRACKS.map((t) => {
+    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”. First you try a few simple sentences, then you learn the characters, then everything else. A lesson counts as finished when you score ${PASS}% or more in its practice.</p>` + TRACKS.map((t) => {
       const n = t.list.filter((l) => d.has(l.id)).length;
       return `<section class="track card"><h2>${t.name} <small>${n} of ${t.list.length} finished</small></h2><p class="muted">${t.sub}</p><div class="meter" role="img" aria-label="${n} of ${t.list.length} finished"><i style="width:${(100 * n) / t.list.length}%"></i></div><div style="margin-top:14px">` +
         t.list.map((l) => `<a class="lesson ${d.has(l.id) ? "done" : ""} ${nx && nx.id === l.id ? "next" : ""}" href="#/lesson/${l.id}"><span class="no">${l.no}</span><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : nx && nx.id === l.id ? "Next →" : "Open"}</span></a>`).join("") + `</div></section>`;
@@ -305,13 +306,10 @@
     }
     const nx = FULL_[k + 1], pv = FULL_[k - 1];
     page(`<p class="small muted"><a href="#/videos">← Videos</a> · <span>lesson ${v.no}</span></p><h1>${esc(name(v))}</h1>
-      <div class="card film long"><video id="longv" controls playsinline preload="metadata" poster="/video/${v.id}.jpg" src="/video/${v.id}.mp4?v=2">${VID ? VID.langs.map(([c, n]) => `<track kind="subtitles" srclang="${c}" label="${n}" src="/video/${v.id}.${c}.vtt"${c === S.lang && c !== "en" ? " default" : ""}>`).join("") : ""}</video>
+      <div class="card film long">${film(v.id, "longv")}
       <div class="parts">${v.parts.map(([t, n, w]) => `<button class="btn sm ghost" data-seek="${t}">${mins(t)} ${esc(isVi() ? w : n)}</button>`).join("")}</div>${ytLink(v.id)}</div>
       <div class="row spread" style="margin-top:18px">${pv ? `<a class="btn" href="#/videos/${pv.id}">Back</a>` : "<span></span>"}${nx ? `<a class="btn primary" href="#/videos/${nx.id}"><span>Next</span> → ${nx.no}. ${esc(name(nx))}</a>` : ""}</div>
       <p class="small" style="margin-top:18px"><a href="#/lesson/${v.src}">Practise this lesson with letters, words and questions</a></p>`);
-    const el = $("#longv"), key = "hp_at_" + v.id; let at = 0; try { at = Number(localStorage.getItem(key)) || 0; } catch {}
-    el.addEventListener("loadedmetadata", () => { if (at > 5 && at < el.duration - 15) el.currentTime = at; }, { once: true }); // go on where you stopped
-    let last = 0; el.addEventListener("timeupdate", () => { if (Math.abs(el.currentTime - last) > 4) { last = el.currentTime; try { localStorage.setItem(key, Math.round(last)); } catch {} } if (el.currentTime > el.duration * 0.9) seenV(v.id); });
   }
   // ---------- talk: every conversation, free choice ----------
   const PLACES = [["way", "On the way"], ["food", "Food and shopping"], ["people", "With people"], ["help", "When you need help"], ["heart", "Temple, meditation, nature"]];
@@ -320,7 +318,7 @@
     shell("talk");
     const d = done();
     const row = (l, note) => `<a class="lesson ${d.has(l.id) ? "done" : ""}" href="#/lesson/${l.id}"><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : note}</span></a>`;
-    const more = [["start", "Speak first"], ["core", "Everyday Hindi"], ["more", "Going further"], ["read", "Stories to read"]].map(([k, n]) => [n, TRACKS.find((t) => t.key === k).list.filter((l) => k === "start" || twoSpeak(l))]).filter(([, a]) => a.length);
+    const more = [["start", "Speak first"], ["small", "Small talk"], ["core", "Everyday Hindi"], ["more", "Going further"], ["read", "Stories to read"]].map(([k, n]) => [n, TRACKS.find((t) => t.key === k).list.filter((l) => k === "start" || k === "small" || twoSpeak(l))]).filter(([, a]) => a.length);
     page(`<h1>Talk</h1><p class="muted">Pick a situation. Listen to the whole conversation, take a part and act it out, then swap parts. You can start with any of them.</p>
       <p><button class="btn primary" data-rand="1">Surprise me</button></p>` +
       PLACES.map(([k, n]) => `<section class="track card"><h2>${n}</h2>${HP.conv.filter((l) => l.s === k).map((l) => row(l, l.lv === 1 ? "Easy" : "A bit longer")).join("")}</section>`).join("") +
@@ -375,12 +373,12 @@
   const pick3 = (pool) => { const out = []; for (const o of shuffle(pool)) { if (out.length < 3 && !out.some((x) => clash(x, o))) out.push(o); } return out; };
   function buildQuestions(l) {
     const qs = [];
-    const earlier = LESSONS.filter((x) => x.track === l.track && x.no < l.no);
+    const earlier = LESSONS.filter((x) => x.track === l.track && (l.at ? x.at < l.at : x.no < l.no));
     const poolLetters = uniq([...l.letters, ...earlier.flatMap((x) => x.letters)], (x) => x.rom);
     const realWords = l.words.filter((w) => !isNote(w));
     const poolWords = uniq([...realWords, ...earlier.flatMap((x) => x.words).filter((w) => !isNote(w))], (x) => x.en);
     if (l.track === "start") {
-      const pool = uniq(LESSONS.filter((x) => x.track === "start" && x.no <= l.no).flatMap((x) => x.lines), (x) => x.dev);
+      const pool = uniq(LESSONS.filter((x) => x.track === "start" && x.at <= l.at).flatMap((x) => x.lines), (x) => x.dev);
       l.lines.forEach((x, i) => {
         const o = pick3(pool.filter((y) => !clash(x, y)));
         if (canPlay(x.dev)) qs.push({ ...mc("Listen. What does it mean?", x.en, o.map((y) => y.en), { say: x.dev, why: `${x.dev} (${roman(x.dev)})` }), autoSay: true });
@@ -389,7 +387,7 @@
         const words = x.dev.replace(/[।?!,]/g, "").trim().split(/\s+/);
         if (words.length >= 3 && new Set(words).size === words.length) qs.push({ type: "build", rom: true, prompt: `Put the words in order: <b>${esc(x.en)}</b>`, answer: words.map(roman).join(" "), tiles: shuffle(words.map(roman)), full: x.dev });
       });
-      const parts = uniq(HP.start.filter((x) => x.no <= Math.max(3, l.no)).flatMap((x) => x.peek.parts), (p) => p[0]);
+      const parts = uniq(HP.start.filter((x) => x.at <= Math.max(3, l.at)).flatMap((x) => x.peek.parts), (p) => p[0]);
       const first = l.peek.parts[0], others = parts.filter((p) => p[1] !== first[1]);
       const last = mc(`You just met this letter. Which sound is it?${hi(first[0])}`, first[1], sample(uniq(others, (p) => p[1]), 3).map((p) => p[1]));
       return [...shuffle(qs).slice(0, 10), last];
@@ -449,26 +447,43 @@
   }
   // ---------- introduction videos: /video/list.json says which lessons have one and which subtitles exist ----------
   let VID = null; const vids = fetch("/video/list.json").then((r) => r.json()).then((j) => { VID = j; }).catch(() => { VID = { langs: [], ids: {} }; });
-  // A video that will not play: first the whole file at once, then the same video from YouTube inside the page. /oops/... leaves only the lesson and the error number in the server count.
-  const oops = (id, step, c) => { fetch(`/oops/${id}/${step}-${c || 0}`, { cache: "no-store" }).catch(() => {}); };
-  document.addEventListener("error", async (e) => {
-    const v = e.target; if (!v || v.tagName !== "VIDEO") return;
-    const id = ((v.getAttribute("src") || "").match(/video\/(\w+)\.mp4/) || [])[1] || v.dataset.id; if (!id) return;
-    const code = v.error ? v.error.code : 0, say = (t) => { let p = v.parentNode.querySelector(".vnote"); if (!p) { v.insertAdjacentHTML("afterend", '<p class="small vnote" role="status"></p>'); p = v.nextElementSibling; } p.textContent = T(t); };
-    v.dataset.id = id;
-    if (!v.dataset.step) {
-      v.dataset.step = "1"; oops(id, "stream", code); say("Loading the whole video. One moment.");
+  // iPhones refused every video (error 4) while the subtitle tracks stood in the page from the start. So the player begins without them and gets them when the film is known.
+  const film = (id, dom = "", more = "") => `<video ${dom ? `id="${dom}"` : ""} data-id="${id}" data-try="${more ? more.split("|")[0] : 1}" controls playsinline preload="${more ? "auto" : "metadata"}" ${more ? "" : `poster="/video/${id}.jpg"`} src="${more ? more.split("|")[1] : `/video/${id}.mp4?v=2`}"></video>`;
+  // /oops/... leaves only the lesson and a number in the server count
+  const oops = (id, what) => { fetch(`/oops/${id}/${what}`, { cache: "no-store" }).catch(() => {}); };
+  const onFilm = (type, f) => document.addEventListener(type, (e) => { const v = e.target; if (v && v.tagName === "VIDEO" && v.dataset.id) f(v, v.dataset.id); }, true);
+  const longKey = (id) => "hp_at_" + id;
+  onFilm("loadedmetadata", (v, id) => {
+    if (v.dataset.meta) return; v.dataset.meta = "1"; if (v.dataset.try !== "1") oops(id, `loads-${v.dataset.try}`);
+    if (v.id === "longv") { let at = 0; try { at = Number(localStorage.getItem(longKey(id))) || 0; } catch {} if (at > 5 && at < v.duration - 15) v.currentTime = at; } // go on where you stopped
+    if (v.dataset.bare) return;
+    vids.then(() => VID.langs.forEach(([k, n]) => { const t = document.createElement("track"); t.kind = "subtitles"; t.srclang = k; t.label = n; t.src = `/video/${id}.${k}.vtt`; v.append(t); }) || [60, 600].forEach((ms) => setTimeout(() => { if (!v.dataset.subs) [...v.textTracks].forEach((t) => { t.mode = t.language === S.lang && S.lang !== "en" ? "showing" : "disabled"; }); if (ms > 99) v.dataset.subs = "1"; }, ms)));
+  });
+  onFilm("timeupdate", (v, id) => {
+    if (!v.dataset.ran && v.currentTime > 1 && !v.paused) { v.dataset.ran = "1"; if (/iPhone|iPad/.test(navigator.userAgent)) oops(id, `plays-${v.dataset.try}`); }
+    if (v.id !== "longv") return; const at = v.currentTime;
+    if (Math.abs(at - (Number(v.dataset.at) || 0)) > 4) { v.dataset.at = at; try { localStorage.setItem(longKey(id), Math.round(at)); } catch {} }
+    if (at > v.duration * 0.9) seenV(id);
+  });
+  // A video that will not play gets a new player: plain, then with the whole file at once, then the same video from YouTube inside the page.
+  onFilm("error", async (v, id) => {
+    if (!v.isConnected || v.dataset.gone) return; v.dataset.gone = "1";
+    const box = v.parentNode, n = Number(v.dataset.try), say = (t) => { let p = box.querySelector(".vnote"); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("p"); p.className = "small vnote"; p.setAttribute("role", "status"); (box.querySelector("video") || box.firstElementChild).after(p); } p.textContent = T(t); };
+    oops(id, `error-${n}-${v.error ? v.error.code : 0}${v.dataset.meta ? "-late" : ""}`);
+    const again = (src) => { const d = document.createElement("div"); d.innerHTML = film(id, v.id, `${n + 1}|${src}`); const w = d.firstElementChild; w.dataset.bare = "1"; v.replaceWith(w); return w; };
+    if (n === 1) return void again(`/video/${id}.mp4?v=2&t=2`);
+    if (n === 2) {
+      say("Loading the whole video. One moment.");
       try {
         const r = await fetch(`/video/${id}.mp4?v=2&all=1`); if (!r.ok) throw r.status;
         const b = new Blob([await r.arrayBuffer()], { type: "video/mp4" }); if (!v.isConnected) return;
-        v.src = URL.createObjectURL(b); v.load(); say("The video is ready. Press play."); return;
-      } catch (x) { oops(id, "file", +x || 0); }
-    } else oops(id, "blob", code);
-    if (!v.isConnected || v.dataset.step === "2") return;
-    v.dataset.step = "2";
-    if (YT[id]) { try { sessionStorage.setItem("hp-yt", "1"); } catch {} v.outerHTML = ytFrame(id); const p = $(".vnote"); if (p) p.remove(); }
+        again(URL.createObjectURL(b)); return say("The video is ready. Press play.");
+      } catch (x) { oops(id, `file-${+x || 0}`); }
+    }
+    if (!v.isConnected) return;
+    if (YT[id]) { try { sessionStorage.setItem("hp-yt", "1"); } catch {} say(""); v.outerHTML = ytFrame(id); }
     else say("This video does not play here. Please try another browser.");
-  }, true);
+  });
   const ytFrame = (id) => `<iframe class="ytf" title="YouTube" src="https://www.youtube-nocookie.com/embed/${esc(YT[id])}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=${S.lang === "vi" ? "vi" : "en"}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   // this device could not play our files a moment ago: the next lessons show the YouTube player at once
   const viaYt = (id) => { try { return !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
@@ -478,14 +493,14 @@
   function intro(l) {
     if (!VID) { vids.then(() => { if (L && L.l === l && L.step === 0 && VID.ids[l.id]) drawLesson(); }); return ""; }
     const sec = VID.ids[l.id]; if (!sec) return "";
-    return `<div class="card film"><h2>Watch first</h2>${viaYt(l.id) ? ytFrame(l.id) : `<video controls playsinline preload="metadata" poster="/video/${l.id}.jpg" src="/video/${l.id}.mp4?v=2">${VID.langs.map(([k, n]) => `<track kind="subtitles" srclang="${k}" label="${n}" src="/video/${l.id}.${k}.vtt"${k === S.lang && k !== "en" ? " default" : ""}>`).join("")}</video>`}<p class="small muted">A short introduction. You can switch the subtitles on, off or to another language with the button in the player.</p>${ytLink(l.id)}</div>`;
+    return `<div class="card film"><h2>Watch first</h2>${viaYt(l.id) ? ytFrame(l.id) : film(l.id)}<p class="small muted">A short introduction. You can switch the subtitles on, off or to another language with the button in the player.</p>${ytLink(l.id)}</div>`;
   }
   // the sentence as it was recorded (with its commas and question mark) for one word-by-word row
   const bare = (t) => t.replace(/[।?!,]/g, " ").replace(/\s+/g, " ").trim();
   function whole(l, row) { const k = row.map((w) => w[0]).join(" "); for (const t of [...l.lines, ...(l.chat || [])].flatMap((x) => [x.dev, ...x.dev.split(/(?<=[।?!])\s+/)])) if (bare(t) === k) return t; return k; }
   function drawLesson() {
     const { l, steps, step } = L, name = steps[step];
-    const head = `<p class="small muted">${l.track === "conv" ? `<a href="#/talk">← Talk</a>` : `<a href="#/learn">← Lessons</a>`} · <span>${TRACKS.find((t) => t.key === l.track).name}</span> · <span>lesson ${l.no}</span></p><h1>${esc(l.title)}</h1><div class="steps" aria-hidden="true">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    const head = `<p class="small muted">${l.track === "conv" ? `<a href="#/talk">← Talk</a>` : `<a href="#/learn">← Lessons</a>`} · <span>${TRACKS.find((t) => t.key === l.sec).name}</span> · <span>lesson ${l.no}</span></p><h1>${esc(l.title)}</h1><div class="steps" aria-hidden="true">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
     const film = step === 0 ? intro(l) : "";
     const nav = (nextLabel = "Continue") => `<div class="row spread" style="margin-top:18px">${step > 0 ? `<button class="btn" data-step="-1">Back</button>` : "<span></span>"}<button class="btn primary" data-step="1">${nextLabel}</button></div>`;
     let body = "";
@@ -496,7 +511,7 @@
       body = `${toolbar()}<div class="card"><p class="small muted">Letter ${L.letter + 1} of ${l.letters.length}</p><div class="letter-grid"><div class="center"><div class="glyph" lang="hi">${esc(x.dev)}</div><div class="row" style="justify-content:center">${sayBtn(x.dev)}<span class="rom" style="font-size:1.6rem">${esc(x.rom)}</span></div><p style="margin-top:12px">${x.en}</p>${S.vi && x.alt ? `<p class="muted" lang="${altLang()}">${x.alt}</p>` : ""}${also(x.dev)}</div><div>${pad(x.dev)}<p class="small muted center" style="margin-top:8px">Trace it three times, then hide it and write it from memory. Say the sound each time.</p></div></div></div>
         <div class="row spread" style="margin-top:18px"><button class="btn" data-letter="-1">Back</button><button class="btn primary" data-letter="1">${L.letter + 1 < l.letters.length ? "Next letter" : "Read some words"}</button></div>`;
     } else if (name === "say") {
-      body = `<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p><p class="small muted">Press 🔊, then say it aloud three times. Do not worry about the letters yet.</p><div class="tools">${tieBtn()}</div>
+      body = `<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p>${l.sec === "start" ? `<div class="note"><b>Let’s just try to speak.</b> <span>Two short lessons with simple sentences, only by ear. After them we learn properly, starting with the characters.</span></div>` : ""}<p class="small muted">${l.sec === "start" ? "Press 🔊, then say it aloud three times. Do not worry about the letters yet." : "Press 🔊, then say it aloud three times."}</p><div class="tools">${tieBtn()}</div>
         ${l.lines.map((x) => `<div class="line"><div class="body">${tie(x.dev, x.en, `<span class="rom big">${esc(roman(x.dev))}</span><div class="en">${esc(x.en)}</div>${hi(x.dev, "faint")}`, "first", true)}${S.vi && x.alt ? `<div class="en small" lang="${altLang()}">${esc(x.alt)}</div>` : ""}</div>${sayBtn(x.dev)}</div>`).join("")}</div>
         <div class="card"><h2>Word by word</h2><p class="small muted">Every sentence of this lesson in Hindi order. Press a word to hear it.</p>${l.lit.map((sen) => `<div class="lit">${sayBtn(whole(l, sen), "", false)}${sen.map(([dev, en, vi]) => `<button class="litw" data-say="${esc(dev)}"><span class="rom">${esc(roman(dev))}</span><span>${esc(isVi() ? vi : en)}</span></button>`).join("")}</div>`).join("")}<div class="note"><b>Tip.</b> <i class="tx">${l.tip}</i></div></div>${nav("Try a conversation")}`;
     } else if (name === "chat") {
@@ -745,8 +760,8 @@
         <p>I'm <b>Phùng Quang Hưng</b>, a wildlife and documentary photographer in Da Nang, Vietnam. I speak Vietnamese and English and I'm learning Hindi. I wanted one place that starts with the script, explains things clearly and shows me what I have learned, so I had this site built, with the help of AI. It is free for anyone who wants to learn too.</p>
         <p><a class="btn primary" href="https://pureeye.art/" target="_blank" rel="noopener">Visit my main website: pureeye.art ↗</a></p></div>
       <div class="card"><h2>The method</h2>
-        <p><b>Speak first.</b> You say real sentences in the first five minutes and act out a small chat in every talking lesson. The letters come out of words you already say.</p>
-        <p><b>Then the script, early.</b> Devanagari is regular: one letter, one sound. Roman spelling hides the differences that matter most, such as the two kinds of t. The script lessons take two to three weeks and take turns with talking lessons.</p>
+        <p><b>Try to speak first.</b> Two short lessons let you say some simple sentences, only by ear, with a small chat in each. That is enough to get the taste of it.</p>
+        <p><b>Then learn properly, starting with the characters.</b> Devanagari is regular: one letter, one sound. Roman spelling hides the differences that matter most, such as the two kinds of t. The script lessons take two to three weeks. After them come four easy chats that you can already read.</p>
         <p><b>Write by hand.</b> Studies of adults learning a new script found that writing letters by hand led to faster and more lasting recognition than typing or only looking. Every letter has a tracing pad, and the Write page repeats them.</p>
         <p><b>Recall, do not reread.</b> Trying to remember an answer before seeing it builds memory far better than reading it again. Lessons end with questions, and missed questions come back once.</p>
         <p><b>Spaced review.</b> Each letter and word returns after 1 day, then 3, then about a week, then longer, and sooner if you forget it. Ten minutes a day is enough.</p>
