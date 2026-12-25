@@ -15,8 +15,8 @@ jobs:
   mac:
     if: inputs.what == 'all' || inputs.what == 'mac'
     needs: site
-    runs-on: macos-15
-    timeout-minutes: 75
+    runs-on: macos-15-intel
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -49,11 +49,11 @@ jobs:
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: mac-shots, path: "shots/*.*", retention-days: 5 }
-  intel:
+        with: { name: mac-shots-intel, path: "shots/*.*", retention-days: 5 }
+  silicon:
     if: inputs.what == 'all' || inputs.what == 'mac'
     needs: [site, mac]
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -65,12 +65,12 @@ jobs:
           uname -m; cd testapp && ditto -x -k test.zip . && cd ..; pip3 install --break-system-packages blake3
           defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
-          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review faults
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review pages links faults crash revive,kept longvideo reminder,soon
       - run: pip3 install --break-system-packages pillow && python3 tools/test/sheet.py shots
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: intel-shots, path: "shots/*.*", retention-days: 5 }
+        with: { name: mac-shots-silicon, path: "shots/*.*", retention-days: 5 }
   ios:
     if: inputs.what != 'mac'
     needs: site
