@@ -78,6 +78,12 @@
       }
       ok("store pictures", true);
     },
+    async back() { // the back button of the phone (the runner presses it when it reads BACK)
+      await go("#/home"); await go("#/learn"); await go("#/lesson/q1"); await say("BACK"); ok("back button: from the lesson to the list", await until(() => location.hash === "#/learn", 8000), location.hash); await sleep(1500); await say("BACK"); ok("back button: to Today", await until(() => location.hash === "#/home", 8000), location.hash);
+    },
+    async record() {
+      await go("#/sounds", () => $("[data-pair]")); click("[data-pair]"); await until(() => $("[data-rec]")); click("[data-rec]"); const on = await until(() => /Stop/.test($("[data-rec]").textContent), 15000); await sleep(1500); if (on) click("[data-rec]"); ok("record yourself", on && (await until(() => $("[data-mine]"), 8000)), on ? "" : "no microphone here: " + ($("#toast") || {}).textContent); await shot("record");
+    },
     async longvideo() { // the long video lessons, which came after this version of the app
       await go("#/videos", () => $(".vcard") || /being made/.test(txt())); const n = $$(".vcard").length; ok("long lessons appear without a new app", n === 2, n); if (!n) return; ok("their covers are there", await until(() => $$(".vcard img").every((i) => i.complete && i.naturalWidth > 0))); await shot("videos-long");
       await go("#/videos/f01", () => $("#longv")); const v = $("#longv"); v.muted = true; ok("long lesson opens", await until(() => v.readyState >= 1, 10000), Math.round(v.duration) + " s"); $$("[data-seek]")[1].click(); ok("jump to a part", await until(() => v.currentTime > 9.5 && !v.seeking, 8000), v.currentTime.toFixed(1)); v.pause(); await shot("video-long");

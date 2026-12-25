@@ -14,10 +14,11 @@
     return new Promise((done) => {
       const back = document.activeElement, d = document.createElement("div"); d.className = "he-ask";
       d.innerHTML = `<form class="card" role="dialog" aria-modal="true"><p>${esc(text)}</p>${input ? `<input type="password" autocomplete="current-password" aria-label="Password">` : ""}<div class="row"><button type="button" class="btn" data-no>${vi() ? "Không" : "Cancel"}</button><button class="btn primary">${esc(ok)}</button></div></form>`;
-      const end = (v) => { d.remove(); removeEventListener("keydown", key, true); if (back && back.isConnected) back.focus(); done(v); };
+      const end = (v) => { d.remove(); removeEventListener("keydown", key, true); removeEventListener("hashchange", gone); if (back && back.isConnected) back.focus(); done(v); };
       const key = (e) => { if (e.key === "Escape") { e.stopPropagation(); end(null); } };
       $("form", d).onsubmit = (e) => { e.preventDefault(); e.stopPropagation(); end(input ? $("input", d).value : true); };
       $("[data-no]", d).onclick = (e) => { e.stopPropagation(); end(null); }; d.onclick = (e) => { if (e.target === d) end(null); };
+      const gone = () => end(null); addEventListener("hashchange", gone); // the back button of a phone closes the question too
       addEventListener("keydown", key, true); document.body.append(d); $(input ? "input" : ".primary", d).focus();
     });
   }

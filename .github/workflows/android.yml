@@ -51,7 +51,7 @@ jobs:
           disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 tools/test/android.py test.apk shots first lessons sound,video review pages reminder,soon shots faults crash revive,kept longvideo off:kept,sound,video,review off:lessons turn:shots,video tab:pages
+          script: python3 tools/test/android.py test.apk shots first lessons sound,video review pages reminder,soon shots faults crash revive,kept longvideo re:kept,back,record off:kept,sound,video,review off:lessons turn:shots,video tab:pages
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-shots, path: shots, retention-days: 5 }

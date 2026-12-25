@@ -6,6 +6,8 @@ def sim(*a, **k): return subprocess.run(['xcrun', 'simctl', *a], capture_output=
 all_ = [d | dict(rt=rt) for rt, l in json.loads(sim('list', 'devices', 'available', '-j').stdout)['devices'].items() if 'iOS' in rt for d in l]; pick = [d for d in all_ if dev in d['name']]
 if not pick: print('no', dev, [d['name'] for d in all_]); sys.exit(2)
 u = pick[-1]['udid']; print(pick[-1]['name'], pick[-1]['rt']); sim('boot', u); sim('bootstatus', u, '-b', timeout=900); print(sim('install', u, app, timeout=600)); sim('privacy', u, 'grant', 'microphone', P)
+try: print(subprocess.run(['applesimutils', '--byId', u, '--bundle', P, '--setPermissions', 'notifications=YES,microphone=YES'], capture_output=True, text=True, timeout=120))
+except Exception as e: print('no applesimutils', e)
 data = sim('get_app_container', u, P, 'data').stdout.strip()
 for plan in plans:
     log = None
