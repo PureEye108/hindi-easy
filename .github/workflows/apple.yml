@@ -50,24 +50,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac-shots-intel, path: "shots/*.*", retention-days: 5 }
+  # When GitHub has no free Mac, a job ends after 15 minutes without having started. Then the next one tries again, up to four times.
   silicon:
     if: inputs.what == 'all' || inputs.what == 'mac'
     needs: [site, mac]
     uses: ./.github/workflows/silicon.yml
     with: { what: "${{ inputs.what }}" }
   silicon-b:
-    if: always() && needs.silicon.result == 'cancelled'
+    if: always() && needs.mac.result == 'success' && needs.silicon.outputs.started != '1'
     needs: [site, mac, silicon]
     uses: ./.github/workflows/silicon.yml
     with: { what: "${{ inputs.what }}" }
   silicon-c:
-    if: always() && needs.silicon-b.result == 'cancelled'
-    needs: [site, mac, silicon-b]
+    if: always() && needs.mac.result == 'success' && needs.silicon.outputs.started != '1' && needs.silicon-b.outputs.started != '1'
+    needs: [site, mac, silicon, silicon-b]
     uses: ./.github/workflows/silicon.yml
     with: { what: "${{ inputs.what }}" }
   silicon-d:
-    if: always() && needs.silicon-c.result == 'cancelled'
-    needs: [site, mac, silicon-c]
+    if: always() && needs.mac.result == 'success' && needs.silicon.outputs.started != '1' && needs.silicon-b.outputs.started != '1' && needs.silicon-c.outputs.started != '1'
+    needs: [site, mac, silicon, silicon-b, silicon-c]
     uses: ./.github/workflows/silicon.yml
     with: { what: "${{ inputs.what }}" }
   ios:
@@ -76,36 +77,17 @@ jobs:
     uses: ./.github/workflows/ios.yml
     with: { what: "${{ inputs.what }}" }
   ios-b:
-    if: always() && needs.ios.result == 'cancelled'
+    if: always() && inputs.what != 'mac' && needs.site.result == 'success' && needs.ios.outputs.started != '1'
     needs: [site, ios]
     uses: ./.github/workflows/ios.yml
     with: { what: "${{ inputs.what }}" }
   ios-c:
-    if: always() && needs.ios-b.result == 'cancelled'
-    needs: [site, ios-b]
+    if: always() && inputs.what != 'mac' && needs.site.result == 'success' && needs.ios.outputs.started != '1' && needs.ios-b.outputs.started != '1'
+    needs: [site, ios, ios-b]
     uses: ./.github/workflows/ios.yml
     with: { what: "${{ inputs.what }}" }
   ios-d:
-    if: always() && needs.ios-c.result == 'cancelled'
-    needs: [site, ios-c]
+    if: always() && inputs.what != 'mac' && needs.site.result == 'success' && needs.ios.outputs.started != '1' && needs.ios-b.outputs.started != '1' && needs.ios-c.outputs.started != '1'
+    needs: [site, ios, ios-b, ios-c]
     uses: ./.github/workflows/ios.yml
     with: { what: "${{ inputs.what }}" }
-  store:
-    if: always() && (inputs.what == 'all' || inputs.what == 'store') && contains(needs.*.result, 'success') && (needs.ios.result != 'cancelled' || needs.ios-b.result != 'cancelled' || needs.ios-c.result != 'cancelled' || needs.ios-d.result != 'cancelled')
-    needs: [site, ios, ios-b, ios-c, ios-d]
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: testsite, path: testsite }
-      - uses: actions/download-artifact@v4
-        with: { name: ios-release, path: rel }
-      - run: |
-          pip3 install --break-system-packages blake3 pillow; mkdir testapp; ditto -x -k "rel/Hindi Easy simulator.app.zip" testapp; ls testapp
-          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_LIMIT=600
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" store/iphone "Pro Max" store && A=0 || A=$?
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" store/ipad "iPad Pro 13" store || A=$?; python3 tools/test/sheet.py store/iphone store/ipad; exit $A
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ios-store, path: store, retention-days: 7 }

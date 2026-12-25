@@ -39,6 +39,13 @@ jobs:
               r = urllib.request.urlopen(urllib.request.Request('https://hindi.pureeye.art/video/' + n, method='HEAD', headers={'User-Agent': 'Mozilla/5.0 HindiEasyTest'})); tag = r.headers.get('ETag', '').replace('W/', '').strip('"')
               print(n, len(b), r.headers.get('Content-Length'), 'same as the website' if mine == tag else f'DIFFERENT {mine} {tag}'); bad += mine != tag
           sys.exit(1 if bad else 0)
+      - name: cut one video in half and let the app go on from there
+        run: |
+          $v = "app\Hindi Easy portable\Hindi Easy data\videos"; $f = Get-ChildItem $v -Filter *.mp4 | Select-Object -Last 1; $name = $f.Name; $b = [IO.File]::ReadAllBytes($f.FullName); $half = [int]($b.Length / 2)
+          $tag = (curl.exe -sI "https://hindi.pureeye.art/video/$name" | Select-String '^etag:').ToString().Substring(5).Trim().Replace('W/', '').Trim('"')
+          [IO.File]::WriteAllBytes("$pwd\$v\$name.part", $b[0..($half - 1)]); [IO.File]::WriteAllText("$pwd\$v\$name.tag", $tag); Remove-Item $f.FullName; "cut $name at $half of $($b.Length)"
+          Start-Process "app\Hindi Easy portable\Hindi Easy.exe"; $small = $false; $ok = $false; for ($k = 0; $k -lt 600; $k++) { Start-Sleep -Milliseconds 100; $q = Get-Item "$v\$name.part" -ErrorAction SilentlyContinue; if ($q -and $q.Length -lt $half) { $small = $true }; if (Test-Path "$v\$name") { $ok = $true; break } }
+          Stop-Process -Name 'Hindi Easy' -Force; Start-Sleep 1; $n = [IO.File]::ReadAllBytes("$pwd\$v\$name"); "finished: $ok, from zero: $small, same bytes: $([Linq.Enumerable]::SequenceEqual([byte[]]$n, [byte[]]$b))"; if (-not $ok -or $small) { exit 1 }
       - run: python tools/test/sheet.py shots
         if: always()
       - uses: actions/upload-artifact@v4

@@ -3,12 +3,15 @@ name: ios
 on:
   workflow_call:
     inputs: { what: { type: string, default: "all" } }
+    outputs: { started: { value: "${{ jobs.run.outputs.started }}" } }
 permissions: { contents: read }
 jobs:
   run:
     runs-on: macos-latest
     timeout-minutes: 90
+    outputs: { started: "${{ steps.go.outputs.started }}" }
     steps:
+      - { id: go, run: "echo started=1 >> $GITHUB_OUTPUT" }
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: testsite, path: testsite }
@@ -39,3 +42,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-shots, path: shots, retention-days: 5 }
+      - name: pictures for the App Store
+        if: always() && (inputs.what == 'all' || inputs.what == 'store')
+        run: |
+          curl -s -o /dev/null http://127.0.0.1:8788/ || { (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; }; export HE_LIMIT=600
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" storepics/iphone "Pro Max" store && A=0 || A=$?
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" storepics/ipad "iPad Pro 13" store || A=$?; pip3 install --break-system-packages pillow; python3 tools/test/sheet.py storepics/iphone storepics/ipad; exit $A
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-store, path: storepics, retention-days: 7 }
