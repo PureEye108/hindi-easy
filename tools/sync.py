@@ -6,7 +6,7 @@ HERE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'Z:\software\Hindi learning\site\public'
 # places in the website's code that the app holds on to (see layer/ and src-tauri/build.rs)
 NEED = {'index.html': ['<link rel="stylesheet" href="/app.css">', '<script src="/translit.js"></script>', '<script src="/app.js"></script>', 'width=device-width, initial-scale=1'],
-        'app.js': ['fetch("/api" + path', '"/video/list.json"', '"/video/full.json"', 'class="card film', 'id="auth"', 'id="s-remind"', 'data-guest', 'data-lang', 'window.addEventListener("hashchange", route)', 'let L = null; // running lesson', 'function schedule', 'lessonCards'][:10] + ['const lessonCards'],
+        'app.js': ['fetch("/api" + path', '"/video/list.json"', '"/video/full.json"', 'class="card film', 'id="auth"', 'id="s-remind"', 'data-guest', 'data-lang', 'window.addEventListener("hashchange", route)', 'let L = null; // running lesson', 'const lessonCards'],
         'guest.js': ['KEY = "hp_guest"', 'function schedule(c, grade, today)', 'hasProgress', 'pack:']}
 def files(d): return {os.path.relpath(os.path.join(r, f), d).replace('\\', '/') for r, _, l in os.walk(d) for f in l}
 if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit(f'The website was not found in {SRC}')
@@ -17,7 +17,7 @@ new, gone = [f for f in sorted(src) if f not in old or not filecmp.cmp(os.path.j
 for f in new: os.makedirs(os.path.dirname(os.path.join(WEB, f)), exist_ok=True); shutil.copyfile(os.path.join(SRC, f), os.path.join(WEB, f))
 for f in gone: os.remove(os.path.join(WEB, f))
 v = os.path.join(SRC, 'video'); sizes = {f: os.path.getsize(os.path.join(v, f)) for f in sorted(os.listdir(v)) if f.endswith('.mp4')}; sp = os.path.join(WEB, 'video', 'sizes.json')
-if not os.path.exists(sp) or json.load(open(sp)) != sizes: json.dump(sizes, open(sp, 'w')); new.append('video/sizes.json')
+if sizes and (not os.path.exists(sp) or json.load(open(sp)) != sizes): json.dump(sizes, open(sp, 'w')); new.append('video/sizes.json')
 print(f'{len(new)} new or changed files, {len(gone)} removed'); [print('  ', f) for f in new[:20]]
 if not new and not gone: sys.exit(3)
 if '--keep-version' not in sys.argv:

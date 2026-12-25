@@ -1,0 +1,25 @@
+# For later: sends the iPhone app to TestFlight. Needs a paid Apple Developer account and these secrets in the repository settings:
+# APPLE_API_ISSUER, APPLE_API_KEY (key id), APPLE_API_KEY_P8 (text of the .p8 file), APPLE_DEVELOPMENT_TEAM. They stay hidden on GitHub.
+name: testflight
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  send:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: is everything there?
+        env: { P8: "${{ secrets.APPLE_API_KEY_P8 }}" }
+        run: |
+          [ -n "$P8" ] && [ -n "$APPLE_API_ISSUER" ] && [ -n "$APPLE_API_KEY" ] && [ -n "$APPLE_DEVELOPMENT_TEAM" ] || { echo "The Apple secrets are missing. See README of the app folder."; exit 1; }
+          mkdir -p ~/.appstoreconnect/private_keys; echo "$P8" > ~/.appstoreconnect/private_keys/AuthKey_$APPLE_API_KEY.p8; echo "APPLE_API_KEY_PATH=$HOME/.appstoreconnect/private_keys/AuthKey_$APPLE_API_KEY.p8" >> $GITHUB_ENV
+      - run: rustup target add aarch64-apple-ios && npm i -g @tauri-apps/cli@2; which xcodegen || brew install xcodegen
+      - run: sh tools/ios-project.sh
+      - run: tauri ios build --export-method app-store-connect --build-number ${{ github.run_number }}
+        working-directory: src-tauri
+      - run: xcrun altool --upload-app --type ios --file "$(find src-tauri/gen/apple/build -name '*.ipa' | head -1)" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"

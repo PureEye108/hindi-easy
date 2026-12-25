@@ -67,6 +67,21 @@
       for (const [i, tr] of [...v.textTracks].entries()) { tr.mode = "showing"; ok(`subtitles ${tr.language}`, await until(() => tr.cues && tr.cues.length > 3, 6000), tr.cues ? tr.cues.length + " lines: " + tr.cues[0].text.slice(0, 40) : "none"); if (i < v.textTracks.length - 1) tr.mode = "disabled"; }
       const to = Math.min(20, v.duration * 0.6); v.currentTime = to; ok("jump inside the video", await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 8000), v.currentTime.toFixed(1)); await sleep(700); v.pause(); await shot("video");
     },
+    async store() { // pictures for the stores, in both languages, after two weeks of learning
+      if ($("[data-go]")) { click("[data-go]"); await go("#/"); await until(() => $("[data-guest]")); click("[data-guest]"); await until(() => location.hash === "#/home"); }
+      const ids = "q1 q2 s01 s02 q3 s03 s04 q4 s05 s06 s07 q5 c01 c02".split(" "); for (let i = 0; i < ids.length; i++) { travel(i - ids.length); await lesson(ids[i], { wrong: i % 3 ? 1 : 0 }); } travel(0);
+      for (const lg of ["en", "vi"]) {
+        await go("#/settings", () => $("#lang")); $("#lang").value = lg; $("#prefs").requestSubmit(); await until(() => document.documentElement.lang === lg); await sleep(500); const s = (n) => shot(`store-${lg}-${n}`), down = async (q) => { const e = $(q); if (e) { e.scrollIntoView({ block: "start", behavior: "instant" }); scrollBy({ top: -90, behavior: "instant" }); } await sleep(2600); };
+        await go("#/home"); await sleep(2600); await s("1-today"); await go("#/lesson/c03", () => $(".line")); await down(".line"); await s("2-arrows"); await go("#/lesson/s05", () => $("[data-step='1']")); click("[data-step='1']"); await sleep(300); scrollTo(0, 0); await sleep(2300); await s("3-letters");
+        await go("#/lesson/q3", () => $("[data-step='1']")); click("[data-step='1']"); for (let k = 0; k < 4; k++) { const b = $("[data-chat='show']") || $("[data-chat='next']"); if (b) click(b); await sleep(300); } await sleep(2300); await s("4-conversation");
+        await go("#/review", () => $("[data-show]")); click("[data-show]"); await sleep(2600); await s("5-review"); await go("#/talk"); await sleep(400); await s("6-talk"); await go("#/lesson/k01", () => $(".film")); await sleep(1500); await s("7-video"); await go("#/progress"); await sleep(300); await s("8-progress");
+      }
+      ok("store pictures", true);
+    },
+    async longvideo() { // the long video lessons, which came after this version of the app
+      await go("#/videos", () => $(".vcard") || /being made/.test(txt())); const n = $$(".vcard").length; ok("long lessons appear without a new app", n === 2, n); if (!n) return; ok("their covers are there", await until(() => $$(".vcard img").every((i) => i.complete && i.naturalWidth > 0))); await shot("videos-long");
+      await go("#/videos/f01", () => $("#longv")); const v = $("#longv"); v.muted = true; ok("long lesson opens", await until(() => v.readyState >= 1, 10000), Math.round(v.duration) + " s"); $$("[data-seek]")[1].click(); ok("jump to a part", await until(() => v.currentTime > 9.5 && !v.seeking, 8000), v.currentTime.toFixed(1)); v.pause(); await shot("video-long");
+    },
     async review() {
       await go("#/review", () => /Nothing due|\d+ left/.test(txt())); travel(1); const s = HE.sum(); ok("cards are due the next day", s.due > 20, s.due); await go("#/review", () => $("[data-show]")); await shot("review-front");
       for (let i = 0; i < 8; i++) { click("[data-show]"); if (i === 0) { await until(() => $("[data-grade]")); await shot("review-back"); } const g = [2, 0, 1, 3, 2, 2, 2, 2][i]; click(`[data-grade='${g}']`); await sleep(30); }

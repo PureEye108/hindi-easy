@@ -1,6 +1,7 @@
 """Runs the test build on this computer and takes a picture whenever the test asks for one.
 usage: desktop.py <program> <output folder> <plan> [<plan> ...]   each plan is one start of the app; settings come from the environment (HE_SITE, HE_SIZE)"""
 import os, subprocess, sys, time
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 exe, out, plans = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
 os.makedirs(out, exist_ok=True); d = os.environ.setdefault('HE_DIR', os.path.join(out, 'data')); log = os.path.join(d, 'test.log'); total = [0, 0]; tag = os.environ.get('HE_TAG', '')
 def shot(name):

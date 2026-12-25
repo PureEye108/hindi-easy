@@ -1,5 +1,6 @@
 """Runs the test build in the iPhone/iPad simulator and takes pictures. usage: ios.py <Hindi Easy.app> <output folder> <device name> <plan> ..."""
 import json, os, subprocess, sys, time
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 app, out, dev, plans = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]; P = 'art.pureeye.hindieasy'; os.makedirs(out, exist_ok=True); total = [0, 0]
 def sim(*a, **k): return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=k.pop('timeout', 300), **k)
 all_ = [d | dict(rt=rt) for rt, l in json.loads(sim('list', 'devices', 'available', '-j').stdout)['devices'].items() if 'iOS' in rt for d in l]; pick = [d for d in all_ if dev in d['name']]

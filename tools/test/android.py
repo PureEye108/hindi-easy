@@ -1,6 +1,7 @@
 """Runs the test build in an Android emulator and takes pictures. usage: android.py <apk> <output folder> <plan> ...
 Plans that start with "off:" run with Wi-Fi and mobile data switched off; "turn:" runs in landscape; "tab:" on a tablet-size screen."""
 import json, os, subprocess, sys, time
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 apk, out, plans = sys.argv[1], sys.argv[2], sys.argv[3:]; P = 'art.pureeye.hindieasy'; D = f'/data/data/{P}'; os.makedirs(out, exist_ok=True); total = [0, 0]
 def adb(*a, **k): return subprocess.run(['adb', *a], capture_output=True, timeout=k.pop('timeout', 120), **k)
 def sh(c, **k): return adb('shell', c, **k).stdout.decode('utf-8', 'replace')

@@ -48,8 +48,8 @@ jobs:
           Set-DisplayResolution -Width 1280 -Height 960 -Force
           Start-Process python -ArgumentList 'tools/test/server.py testsite 8788' -WindowStyle Hidden; Start-Sleep 3
           $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_LIMIT = '420'
-          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review pages reminder,links,soon faults crash revive,kept
-          $a = $LASTEXITCODE
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review pages reminder,links,soon faults crash revive,kept longvideo
+          $a = $LASTEXITCODE; Stop-Process -Name hindi-easy-test -ErrorAction SilentlyContinue
           # the internet completely off for the app: Windows blocks it, and the real website is its address
           New-NetFirewallRule -DisplayName off1 -Direction Outbound -Program (Resolve-Path testexe/hindi-easy-test.exe) -Action Block | Out-Null
           Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Recurse -Filter msedgewebview2.exe | ForEach-Object { New-NetFirewallRule -DisplayName off2 -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
@@ -70,7 +70,7 @@ jobs:
           Stop-Process -Name hindi-easy; Start-Sleep 2
           Start-Process "release\Hindi Easy Setup.exe" -ArgumentList '/S' -Wait; Start-Process $exe; Start-Sleep 12; Shot 'after-update'; Stop-Process -Name hindi-easy; Start-Sleep 2
           $n = ((Get-Content $d\progress.json -Raw | ConvertFrom-Json).ls.hp_guest | ConvertFrom-Json).lessons.PSObject.Properties.Name.Count; "lessons after the update: $n"
-          Expand-Archive "release\Hindi Easy portable.zip" portable; Start-Process "portable\Hindi Easy portable\Hindi Easy.exe"; Start-Sleep 12; Shot 'portable'; Stop-Process -Name 'Hindi Easy'; Get-ChildItem "portable\Hindi Easy portable\Hindi Easy data"
+          Expand-Archive "release\Hindi Easy portable.zip" portable; Copy-Item shots\data\progress.json "portable\Hindi Easy portable\Hindi Easy data\progress.json"; Start-Process "portable\Hindi Easy portable\Hindi Easy.exe"; Start-Sleep 12; Shot 'portable'; Stop-Process -Name 'Hindi Easy'; Get-ChildItem "portable\Hindi Easy portable\Hindi Easy data"
           if ($n -ne 84) { exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()

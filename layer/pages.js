@@ -3,7 +3,7 @@
   const HE = window.HE, t = HE.t, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const vi = () => document.documentElement.lang === "vi", call = (c, a) => HE.invoke(c, a).catch((e) => { console.error(c, e); return null; });
-  const size = (n) => { const mb = n / 1e6; const f = (x, d) => x.toLocaleString(vi() ? "vi-VN" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); return mb >= 1000 ? f(mb / 1000, 1) + " GB" : mb >= 10 ? f(mb, 0) + " MB" : f(mb, 1) + " MB"; };
+  const size = (n) => { const mb = n / 1e6; const f = (x, d) => x.toLocaleString(vi() ? "vi-VN" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); return !n ? "0 MB" : mb >= 1000 ? f(mb / 1000, 1) + " GB" : mb >= 10 ? f(mb, 0) + " MB" : f(mb, 1) + " MB"; };
   document.documentElement.classList.add("he", "he-" + (HE.boot.platform || "web"));
 
   // ---------- questions in the app's own style (the systems' boxes are missing on Apple) ----------
