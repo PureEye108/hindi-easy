@@ -184,9 +184,9 @@
     const s = sums(HE.videos.items), n = [HP.start, HP.script, HP.course, HP.talks, HP.more, HP.read, HP.conv].reduce((a, l) => a + l.length, 0); let w = $("#he-welcome");
     if (!w) { w = document.createElement("div"); w.id = "he-welcome"; document.body.append(w); document.body.classList.add("he-open"); }
     w.innerHTML = `<div class="wrap"><div class="row langs"><button class="btn sm ${vi() ? "" : "primary"}" data-lang="en" lang="en">English</button><button class="btn sm ${vi() ? "primary" : ""}" data-lang="vi" lang="vi">Tiếng Việt</button></div>
-      <p class="he-logo" lang="hi">हिंदी</p><h1>${t("welcome")}</h1><p>${t("ready", n)}</p><p><button class="btn primary big-btn" data-go>${t("startLearning")}</button></p><div class="card"><h2>${t("vidsTitle")}</h2><p>${t(HE.metered ? "vidsIntro0" : "vidsIntro", s.n)}</p><div data-box></div></div></div>`; paint();
+      <p class="he-logo" lang="hi">हिंदी</p><h1>${t("welcome")}</h1><p>${t("ready", n)}</p><p><button class="btn primary big-btn" data-go="1">${t("startLearning")}</button></p><p class="he-login"><button class="linkb" data-go="login">${t("haveAccount")}</button></p><div class="card"><h2>${t("vidsTitle")}</h2><p>${t(HE.metered ? "vidsIntro0" : "vidsIntro", s.n)}</p><div data-box></div></div></div>`; paint();
   }
-  addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-go]")) { e.stopPropagation(); HE.put("he_welcomed", 1); $("#he-welcome").remove(); document.body.classList.remove("he-open"); pill(); scrollTo(0, 0); } }, true);
+  addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-go]"); if (!b) return; e.stopPropagation(); HE.put("he_welcomed", 1); $("#he-welcome").remove(); document.body.classList.remove("he-open"); pill(); scrollTo(0, 0); const g = $("[data-guest]"); if (b.dataset.go === "login") location.hash = "#/login"; else if (g) g.click(); }, true); // one press and the learning starts, no second start page
   new MutationObserver(() => { if ($("#he-welcome")) welcome(); planned = ""; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   // ---------- pages of the app come before the website's router ----------

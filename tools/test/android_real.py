@@ -14,7 +14,8 @@ def tap(name, wait=6, limit=60):
     t0 = time.time()
     while time.time() - t0 < limit:
         if any('responding' in t for t, _ in words()): sh('input keyevent 4'); [sh(f'input tap {(a + c) // 2} {(b + d) // 2}') for t, (a, b, c, d) in words() if t == 'Wait']; time.sleep(2)
-        for t, (a, b, c, d) in words():
+        w = sorted(words(), key=lambda x: x[0].strip() != name) # the exact word first
+        for t, (a, b, c, d) in w:
             if name.lower() in t.lower() and c > a and d > b: sh(f'input tap {(a + c) // 2} {(b + d) // 2}'); time.sleep(wait); return True
         time.sleep(1)
     print('not found:', name, [t for t, _ in words()][:40]); return False

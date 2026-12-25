@@ -27,3 +27,4 @@ html.he { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-height: 480px) and (min-width: 641px) { .he .bar { height: 46px; } .he header#top { position: static; } }
 .he #toast { width: max-content; max-width: min(92vw, 460px); border-radius: 18px; text-align: center; }
+.he-login { text-align: center; margin: -4px 0 14px; } .he-login .linkb { min-height: 44px; }

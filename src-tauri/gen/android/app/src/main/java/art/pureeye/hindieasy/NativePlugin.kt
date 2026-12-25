@@ -63,6 +63,6 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun metered(invoke: Invoke) {
     val cm = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    invoke.resolve(JSObject().apply { put("metered", cm.isActiveNetworkMetered) })
+    invoke.resolve(JSObject().apply { put("metered", cm.activeNetwork != null && cm.isActiveNetworkMetered) })
   }
 }

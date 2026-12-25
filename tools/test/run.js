@@ -33,16 +33,17 @@
   }
   const play = (path) => new Promise((done) => { const a = new Audio(path); a.muted = false; const t = setTimeout(() => done("no sound event"), 6000); a.onplaying = () => { clearTimeout(t); a.pause(); done(""); }; a.onerror = () => { clearTimeout(t); done("error " + (a.error && a.error.code)); }; a.play().catch((e) => { clearTimeout(t); done(e.name); }); });
 
+  const begin = async () => { if ($("[data-go]")) click("[data-go]"); if (!(await until(() => location.hash === "#/home", 3000))) { await go("#/"); await until(() => $("[data-guest]")); click("[data-guest]"); await until(() => location.hash === "#/home"); } };
+
   const parts = {
     async first() { // the very first start
       ok("welcome page is shown", await until(() => $("#he-welcome h1"))); ok("free space is shown", HE.videos.free > 0, HE.videos.free); await shot("welcome-en");
       click("#he-welcome [data-lang='vi']"); ok("Vietnamese welcome", await until(() => /Chào mừng/.test($("#he-welcome").innerText))); await shot("welcome-vi"); click("#he-welcome [data-lang='en']"); await until(() => /Welcome/.test($("#he-welcome").innerText));
-      click("[data-go]"); ok("welcome page closes", !$("#he-welcome")); await shot("front");
-      click("[data-guest]"); ok("learning starts without an account", await until(() => location.hash === "#/home" && /Namaste/.test(txt()))); await shot("home-new");
+      click("[data-go]"); ok("welcome page closes", !$("#he-welcome")); ok("learning starts without an account", await until(() => location.hash === "#/home" && /Namaste/.test(txt()))); await shot("home-new");
       if (HE.boot.site) { ok("all videos come down", await until(() => HE.videos.state === "idle" && have() === vids().length, 240000, 300), `${have()} of ${vids().length}`); }
     },
     async lessons() {
-      if (!HPGuest.exists() && !HE.account()) { if ($("[data-go]")) click("[data-go]"); await go("#/"); click("[data-guest]"); await until(() => location.hash === "#/home"); }
+      if (!HPGuest.exists() && !HE.account()) await begin();
       let n = 0, t = performance.now(); const types = new Set();
       for (const l of all) { try { const r = await lesson(l.id); r.seen.forEach((s) => types.add(s)); if (!/100%/.test(r.text)) throw new Error(l.id + ": " + r.text.slice(0, 60)); n++; } catch (e) { await say("  problem " + e.message); } }
       ok("every lesson from start to result", n === all.length, `${n} of ${all.length}, ${Math.round((performance.now() - t) / 1000)} s`); ok("all kinds of steps were seen", ["intro", "letters", "words", "say", "chat", "peek", "read", "grammar", "act"].every((x) => types.has(x)), [...types].join(" "));
@@ -68,7 +69,7 @@
       const to = Math.min(20, v.duration * 0.6); v.currentTime = to; ok("jump inside the video", await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 8000), v.currentTime.toFixed(1)); await sleep(700); v.pause(); await shot("video");
     },
     async store() { // pictures for the stores, in both languages, after two weeks of learning
-      if ($("[data-go]")) { click("[data-go]"); await go("#/"); await until(() => $("[data-guest]")); click("[data-guest]"); await until(() => location.hash === "#/home"); }
+      if ($("[data-go]")) await begin();
       const ids = "q1 q2 s01 s02 q3 s03 s04 q4 s05 s06 s07 q5 c01 c02".split(" "); for (let i = 0; i < ids.length; i++) { travel(i - ids.length); await lesson(ids[i], { wrong: i % 3 ? 1 : 0 }); } travel(0);
       for (const lg of ["en", "vi"]) {
         await go("#/settings", () => $("#lang")); $("#lang").value = lg; $("#prefs").requestSubmit(); await until(() => document.documentElement.lang === lg); await sleep(500); const s = (n) => shot(`store-${lg}-${n}`), down = async (q) => { const e = $(q); if (e) { e.scrollIntoView({ block: "start", behavior: "instant" }); scrollBy({ top: -90, behavior: "instant" }); } await sleep(2600); };
@@ -138,7 +139,7 @@
     },
     async relog() { // log out, learn as guest, log in again
       await go("#/settings", () => $("[data-logout]")); const n = HE.sum().lessons.length; click("[data-logout]"); ok("log out", await until(() => !HE.account(), 15000)); ok("the key is gone", (await HE.invoke("api", { path: "/me", body: null })).json.user === null);
-      await go("#/"); await until(() => $("[data-guest]")); click("[data-guest]"); await until(() => location.hash === "#/home"); await lesson("q1"); await go("#/login", () => $("#auth")); $("#email").value = localStorage.getItem("he_test_mail"); $("#pw").value = "wrong-password"; $("#auth").requestSubmit(); await until(() => $(".he-ask .primary")); await shot("question"); click(".he-ask .primary"); ok("wrong password is explained", await until(() => $("#autherr .err"), 15000), txt("#autherr"));
+      await begin(); await lesson("q1"); await go("#/login", () => $("#auth")); $("#email").value = localStorage.getItem("he_test_mail"); $("#pw").value = "wrong-password"; $("#auth").requestSubmit(); await until(() => $(".he-ask .primary")); await shot("question"); click(".he-ask .primary"); ok("wrong password is explained", await until(() => $("#autherr .err"), 15000), txt("#autherr"));
       $("#pw").value = "test-password-1"; $("#auth").requestSubmit(); await until(() => $(".he-ask .primary")); click(".he-ask .primary"); ok("log in again", await until(() => HE.account() && location.hash === "#/home", 25000)); await until(() => HE.sum().lessons.length >= n && !HE.syncState().waiting, 15000); ok("all lessons are back from the website", HE.sum().lessons.length === n, `${HE.sum().lessons.length} / ${n}`); ok("cards are back", HE.sum().cards.reduce((a, c) => a + c.n, 0) > 500, HE.sum().cards.reduce((a, c) => a + c.n, 0)); ok("guest progress has moved", !HPGuest.exists());
     },
   };
