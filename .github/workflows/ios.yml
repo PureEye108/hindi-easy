@@ -27,8 +27,8 @@ jobs:
         if: inputs.what != 'store'
         run: |
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_LIMIT=600; xcrun simctl list devices available | head -40
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages shots faults crash revive,kept longvideo,record reminder,soon && A=0 || A=$?
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages faults reminder,soon || A=$((A + $?)); exit $A
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages shots faults crash revive,kept longvideo,record reminder,soon turn:pages,shots && A=0 || A=$?
+          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages faults reminder,soon turn:pages || A=$((A + $?)); exit $A
       - run: cd testapp && ditto -c -k --keepParent "Hindi Easy.app" "../release/Hindi Easy simulator.app.zip"
         if: always()
       - uses: actions/upload-artifact@v4

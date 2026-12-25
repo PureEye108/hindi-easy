@@ -39,6 +39,8 @@ for _ in range(10):
     time.sleep(3)
 ok('after an update it opens without the welcome page', 'Today' in w and not any('Start learning' in t for t in w))
 n = alarms(); ok('reminders are still planned after an update', n >= 10, f'({n})')
+sh('settings put system accelerometer_rotation 1'); print('turned', adb('emu', 'rotate').stdout.decode().strip()); time.sleep(6); shot('turned-today'); tap('Lessons'); shot('turned-lessons'); tap('Say hello'); shot('turned-lesson')
+w = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; import struct; x, y = struct.unpack('>II', w[16:24]); ok('the phone lies on its side', x > y, f'({x} x {y})'); [adb('emu', 'rotate') for _ in range(3)]
 adb('reboot'); time.sleep(20)
 for _ in range(60):
     try:

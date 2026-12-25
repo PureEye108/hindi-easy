@@ -31,6 +31,7 @@ def run(plan):
     sh('cmd connectivity airplane-mode ' + ('enable' if 'off' in mode else 'disable') + '; settings put global hide_error_dialogs 1'); time.sleep(8)
     if 'off' in mode: r = sh('ping -c 2 -W 2 8.8.8.8 2>&1'); good = 'unreachable' in r or '0 received' in r; print('PASS' if good else 'FAIL', 'the phone has no internet'); total[not good] += 1
     sh('wm user-rotation lock ' + ('1' if 'turn' in mode else '0') + '; settings put system accelerometer_rotation 0; settings put system user_rotation ' + ('1' if 'turn' in mode else '0')); sh('wm size 1600x2560; wm density 320' if 'tab' in mode else 'wm size 1080x1920; wm density 420' if 'play' in mode else 'wm size reset; wm density reset')
+    if 'turn' in mode: sh('settings put system accelerometer_rotation 1'); print('turned:', adb('emu', 'rotate').stdout.decode().strip()); time.sleep(4); print(sh('dumpsys window displays | grep -m2 -iE "cur=|mCurrentRotation|rotation="').strip()[:300])
     cfg = dict(HE_PLAN=p, HE_SITE=os.environ.get('HE_SITE', 'http://10.0.2.2:8788')); adb('shell', f'run-as {P} sh -c "cat > {D}/hindieasy.json; rm -f {D}/test.log"', input=json.dumps(cfg).encode())
     sh(f'am force-stop {P}'); sh(f'am start -n {P}/.MainActivity'); print('#', plan, flush=True); seen, t0, done, ok_at = 0, time.time(), False, time.time()
     while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
@@ -45,7 +46,7 @@ def run(plan):
             if l == 'NOTIFY': time.sleep(45); sh('cmd statusbar expand-notifications'); time.sleep(3); shot('notification-list'); sh('cmd statusbar collapse')
             if l.startswith('BACK'): sh('input keyevent 4')
         seen = max(seen, len(lines))
-        if done or (seen and not sh(f'pidof {P}').strip()): break
+        if done or (seen and not lines[seen:] and not sh(f'pidof {P}').strip() and len(sh(f'run-as {P} cat {D}/test.log').split('\n')) - 1 <= seen): break
         time.sleep(.4)
     else: print('FAIL', plan, 'took too long'); total[1] += 1; shot('stuck-' + p.split(',')[0])
     if not seen: print('FAIL', plan, 'did not start'); total[1] += 1; shot('nostart'); print(sh('logcat -d -t 200 *:E')[-5000:])
