@@ -1,11 +1,11 @@
 name: android
 on:
   workflow_dispatch:
-    inputs: { what: { default: "all", description: "all, test or release" } }
+    inputs: { what: { default: "all", description: "all, test, release or store" } }
 permissions: { contents: read }
 jobs:
   release:
-    if: inputs.what != 'test'
+    if: inputs.what == 'all' || inputs.what == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -40,7 +40,11 @@ jobs:
       - run: tauri android build --debug --apk --target x86_64 --features selftest && cp $(find gen/android/app/build/outputs/apk -name '*debug.apk' | head -1) ../test.apk
         working-directory: src-tauri
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; (nohup python3 tools/test/server.py testsite 8788 > server.log 2>&1 &)
+      - run: tar cf test.tar test.apk testsite
+      - uses: actions/upload-artifact@v4
+        with: { name: android-testapp, path: test.tar, retention-days: 1 }
       - uses: reactivecircus/android-emulator-runner@v2
+        if: inputs.what != 'store'
         env: { HE_LIMIT: "600" }
         with:
           api-level: 35
@@ -57,3 +61,61 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-shots, path: shots, retention-days: 5 }
+  store:
+    if: inputs.what == 'all' || inputs.what == 'store'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android-testapp }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; tar xf test.tar; pip3 install --break-system-packages pillow; (nohup python3 tools/test/server.py testsite 8788 > server.log 2>&1 &)
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { HE_LIMIT: "600" }
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 tools/test/android.py test.apk store play:store tab:store
+      - run: python3 tools/test/sheet.py store
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-store, path: store, retention-days: 7 }
+  real:
+    if: inputs.what == 'all' || inputs.what == 'release'
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android-release, path: out }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; pip3 install --break-system-packages pillow
+      - name: sign with a throw-away key, only for this test
+        run: |
+          keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 2
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1)/apksigner sign --ks t.p12 --ks-pass pass:testtest --out real.apk "out/Hindi Easy.apk"
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { HE_LIMIT: "600" }
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 tools/test/android_real.py real.apk real
+      - run: python3 tools/test/sheet.py real
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-real, path: real, retention-days: 5 }
