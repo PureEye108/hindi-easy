@@ -2,7 +2,7 @@
 
 **Name (30):** Hindi Easy: learn Hindi
 **Subtitle, App Store (30):** Speak, read and write. Offline
-**Short description, Google Play (80):** Learn Hindi offline: speak from day one, read Devanagari, everyday talks. Free.
+**Short description, Google Play (80):** Learn Hindi offline: speak from day one, read Devanagari, everyday talks.
 **Keywords, App Store (100):** hindi,learn hindi,devanagari,india,language,offline,vietnamese,bhajan,speak,alphabet,script
 **Category:** Education. **Price:** free. No ads, no purchases.
 

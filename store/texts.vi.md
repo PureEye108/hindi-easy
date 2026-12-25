@@ -2,7 +2,7 @@
 
 **Tên (30):** Hindi Easy: học tiếng Hindi
 **Phụ đề, App Store (30):** Nói, đọc, viết. Không cần mạng
-**Mô tả ngắn, Google Play (80):** Học tiếng Hindi không cần mạng: nói ngay ngày đầu, đọc chữ Devanagari. Miễn phí
+**Mô tả ngắn, Google Play (80):** Học tiếng Hindi không cần mạng: nói ngay ngày đầu, đọc chữ Devanagari.
 **Từ khóa, App Store (100):** tiếng hindi,học tiếng hindi,ấn độ,devanagari,ngoại ngữ,offline,bhajan,giao tiếp,chữ hindi
 **Danh mục:** Giáo dục. **Giá:** miễn phí. Không quảng cáo, không mua hàng.
 
