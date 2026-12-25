@@ -4,6 +4,10 @@
 (() => {
   const B = window.HE_BOOT || {}, I = window.__TAURI_INTERNALS__, invoke = (c, a) => I.invoke(c, a);
   const HE = (window.HE = { boot: B, invoke, videos: window.HE_VIDEOS || { items: [], state: "idle" }, listeners: [] });
+  if (B.test) { // test builds: say exactly where an error comes from
+    HE.errors = []; const see = (f) => (typeof f !== "function" ? f : function (...a) { try { return f.apply(this, a); } catch (e) { HE.errors.push(String(e && e.stack || e).slice(0, 400)); throw e; } });
+    const st = window.setTimeout; window.setTimeout = (f, ...a) => st(see(f), ...a); const ael = EventTarget.prototype.addEventListener, seen = new WeakMap(); EventTarget.prototype.addEventListener = function (t, f, o) { if (typeof f === "function" && !seen.has(f)) seen.set(f, see(f)); return ael.call(this, t, typeof f === "function" ? seen.get(f) : f, o); };
+  }
   const lang = () => (document.documentElement.lang === "vi" ? 1 : 0);
   HE.t = (k, ...a) => (HE_TEXT[k] ? HE_TEXT[k][lang()] : k).replace(/\{(\d)\}/g, (_, n) => a[n]);
 

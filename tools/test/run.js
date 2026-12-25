@@ -145,5 +145,5 @@
   await until(() => document.readyState === "complete"); await sleep(600);
   const plan = (HE.boot.plan || "first").split(","); await say("START " + plan.join(",") + " on " + HE.boot.platform + " " + navigator.userAgent);
   for (const p of plan) { await say("== " + p); try { await parts[p](); } catch (e) { bad++; await say(`FAIL ${p} stopped: ${e.message}`); } }
-  ok("no script errors", !errors.length, errors.slice(0, 5).join(" | ")); await HE.saveNow(); await sleep(300); await say(`END good ${good} bad ${bad}`); await sleep(500); if (!HE.boot.stay) ctl("exit", bad ? 1 : 0);
+  ok("no script errors", !errors.length, errors.slice(0, 5).join(" | ") + " " + (HE.errors || []).slice(0, 3).join(" || ")); await HE.saveNow(); await sleep(300); await say(`END good ${good} bad ${bad}`); await sleep(500); if (!HE.boot.stay) ctl("exit", bad ? 1 : 0);
 })();
