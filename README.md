@@ -1,7 +1,33 @@
-# Hindi Easy
+# Hindi Easy: start here
 
-The lessons of https://hindi.pureeye.art as an app for Windows, Android, Mac, iPhone and iPad. Everything works without internet.
-Free, no ads, no payments, no tracking. English and Vietnamese.
+The lessons of https://hindi.pureeye.art as an app. Free, no ads, no payments, no tracking. Works without internet.
+
+## The folders
+| Folder or file | What it is |
+|---|---|
+| `Windows` | `Hindi Easy Setup.exe` (installer) and `Hindi Easy portable.zip` (runs from a USB stick) |
+| `Android` | `Hindi Easy.apk` (copy to the phone and open it) and `Hindi Easy for Google Play.aab` (only for the store) |
+| `macOS` | `Hindi Easy.dmg`, for Macs with Apple and with Intel chips |
+| `iPhone` | the app for the simulator and the unsigned app for TestFlight. Neither can be opened on a real iPhone |
+| `Store` | texts, privacy page, forms, icons, banner and pictures for the stores, EN and VI |
+| `keys` | **the signing key of the Android app. Copy this folder to a USB stick.** Without it the Android app can never be updated |
+| `BUILD NEW VERSION.bat` | takes the newest lessons from the website and builds all apps again |
+| `START HINDI EASY HELPER.bat` | only needed when Claude works on the app |
+| `WEBSITE CHANGES NEEDED.md` | wishes for the website, nothing was changed there |
+| `source`, `helper`, `jobs`, `out` | needed by the two .bat files. `out\run-...` folders are old test results and can be deleted |
+
+## Install
+- **Windows**: open the Setup. If a blue window "Windows protected your PC" comes: More info, then Run anyway. It comes because the app has no paid certificate.
+- **Android**: copy the .apk to the phone, open it, allow the installation from this source.
+- **Mac**: open the .dmg, pull Hindi Easy into Applications, open it. The Mac refuses, because the app is not registered with Apple. Open System Settings, Privacy & Security, scroll down, press "Open Anyway". Only once. If the Mac says the app is damaged, open Terminal and type: `xattr -dr com.apple.quarantine "/Applications/Hindi Easy.app"`
+- **iPhone and iPad**: a normal installation is only possible with a paid Apple Developer account (99 USD a year). With it: put the account's data into GitHub as `testflight.yml` describes at its top, start it, and the app goes to TestFlight.
+
+## New lessons
+Long video lessons appear in the installed apps by themselves as soon as they are on the website. New texts, words or voices need a new version: double-click `BUILD NEW VERSION.bat` and give the new files to the people.
+
+---
+
+# For programmers
 
 ## How it is built
 - **Tauri 2** (Rust). One code base for all systems.

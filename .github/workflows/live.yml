@@ -1,0 +1,46 @@
+# The finished Windows app against the real website: loads a few videos, is stopped in the middle, goes on. Only a few files (about 60 MB).
+name: live
+on:
+  workflow_dispatch:
+    inputs: { what: { default: "all", description: "not used" } }
+permissions: { contents: read, actions: read }
+jobs:
+  live:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          $id = gh run list --workflow windows.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'; "from build $id"
+          gh run download $id -n windows-release -D release; Expand-Archive "release\Hindi Easy portable.zip" app; New-Item -ItemType Directory shots -Force | Out-Null
+          function Shot($n) { Add-Type -A System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\shots\$n.png") }
+          $a = "app\Hindi Easy portable"; $v = "$a\Hindi Easy data\videos"; function Part { (Get-ChildItem $v -Filter *.part -ErrorAction SilentlyContinue | Select-Object -First 1) }
+          $t = Get-Date; Start-Process "$a\Hindi Easy.exe"; $first = $null; $pic = 0
+          while (((Get-Date) - $t).TotalSeconds -lt 150) { Start-Sleep -Milliseconds 400; $s = [int]((Get-Date) - $t).TotalSeconds; $m = @(Get-ChildItem $v -Filter *.mp4 -ErrorAction SilentlyContinue); $p = Part
+            if (-not $first -and ($p -or $m.Count)) { $first = $s; "first video starts after $s s" }; if ($pic -eq 0 -and $s -ge 8) { $pic = 1; Shot 'live-1' }
+            if ($m.Count -ge 3 -and $p -and $p.Length -gt 200000) { break } }
+          Shot 'live-2'; Stop-Process -Name 'Hindi Easy' -Force; Start-Sleep 2; $p = Part; $n = @(Get-ChildItem $v -Filter *.mp4).Count; "stopped after $s s: $n videos, unfinished: $($p.Name) $($p.Length)"
+          Get-ChildItem $v | Format-Table Name, Length, LastWriteTime
+          if ($n -lt 3) { exit 1 }
+          $was = Get-ChildItem $v -Filter *.mp4 | ForEach-Object { $_.LastWriteTime }; $name = $p.Name; $len = $p.Length
+          Start-Process "$a\Hindi Easy.exe"; $small = $false; for ($k = 0; $k -lt 300; $k++) { Start-Sleep -Milliseconds 200; $q = Get-Item "$v\$name" -ErrorAction SilentlyContinue; if ($q -and $q.Length -lt $len) { $small = $true }; if (@(Get-ChildItem $v -Filter *.mp4).Count -ge $n + 1) { break } }
+          Shot 'live-3'; Stop-Process -Name 'Hindi Easy' -Force; Start-Sleep 1; "started again: now $(@(Get-ChildItem $v -Filter *.mp4).Count) videos, went on without starting from zero: $(-not $small)"
+          if ($small -or @(Get-ChildItem $v -Filter *.mp4).Count -le $n) { exit 1 }
+      - shell: python
+        if: always()
+        run: |
+          import glob, os, subprocess, sys
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'blake3', 'pillow'])
+          import base64, blake3, urllib.request
+          bad = 0
+          for f in sorted(glob.glob('app/*/Hindi Easy data/videos/*.mp4')):
+              b = open(f, 'rb').read(); mine = blake3.blake3(base64.b64encode(b) + b'mp4').hexdigest()[:32]; n = os.path.basename(f)
+              r = urllib.request.urlopen(urllib.request.Request('https://hindi.pureeye.art/video/' + n, method='HEAD', headers={'User-Agent': 'Mozilla/5.0 HindiEasyTest'})); tag = r.headers.get('ETag', '').replace('W/', '').strip('"')
+              print(n, len(b), r.headers.get('Content-Length'), 'same as the website' if mine == tag else f'DIFFERENT {mine} {tag}'); bad += mine != tag
+          sys.exit(1 if bad else 0)
+      - run: python tools/test/sheet.py shots
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-shots, path: shots, retention-days: 5 }
