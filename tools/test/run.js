@@ -66,7 +66,7 @@
       ok("video opens", await until(() => v.readyState >= 1, 10000), `${pick} ${v.videoWidth}x${v.videoHeight}, ${Math.round(v.duration)} s${v.error ? ", error " + v.error.code : ""}${HE.blobVideo ? ", whole file" : ""}`);
       await v.play().catch((e) => say("  play: " + e.name)); ok("video plays", await until(() => v.currentTime > 0.5, 10000), v.currentTime.toFixed(1)); 
       for (const [i, tr] of [...v.textTracks].entries()) { tr.mode = "showing"; ok(`subtitles ${tr.language}`, await until(() => tr.cues && tr.cues.length > 3, 6000), tr.cues ? tr.cues.length + " lines: " + tr.cues[0].text.slice(0, 40) : "none"); if (i < v.textTracks.length - 1) tr.mode = "disabled"; }
-      const to = Math.min(20, v.duration * 0.6); v.currentTime = to; ok("jump inside the video", await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 8000), v.currentTime.toFixed(1)); await sleep(700); v.pause(); await shot("video");
+      const jumps = []; let okj = true; for (const f of [0.6, 0.15, 0.85, 0.4]) { const to = v.duration * f, t0 = performance.now(); v.currentTime = to; okj = !!(await until(() => !v.seeking && Math.abs(v.currentTime - to) < 3, 25000)) && okj; jumps.push(((performance.now() - t0) / 1000).toFixed(1) + " s"); await sleep(400); } ok("jump inside the video, four times", okj, jumps.join(", ") + (v.error ? ", error " + v.error.code : "")); await sleep(700); v.pause(); await shot("video");
     },
     async store() { // pictures for the stores, in both languages, after two weeks of learning
       if (await until(() => $("[data-go]"), 4000)) await begin(); // the iPhone shows the welcome page a moment later
