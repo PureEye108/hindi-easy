@@ -104,7 +104,7 @@
 
   // ---------- a lesson's video: from the device, or a friendly box when it is not there yet ----------
   function film(v) {
-    const m = /^\/video\/([\w-]+)\.mp4$/.exec(v.getAttribute("src") || v.dataset.src || ""); if (!m) return;
+    const m = /^\/video\/([\w-]+)\.mp4(?:\?.*)?$/.exec(v.getAttribute("src") || v.dataset.src || ""); if (!m) return;
     const id = m[1], f = v.closest(".film"), old = $(".he-novid", f); v.dataset.src = m[0];
     if (HE.has(id)) { if (old || v.hidden) { if (old) old.remove(); v.hidden = false; v.src = m[0]; } return; }
     if (v.src.startsWith("https://hindi.pureeye.art")) return;
@@ -116,8 +116,9 @@
   addEventListener("error", async (e) => {
     const v = e.target; if (!v || v.tagName !== "VIDEO" || !v.dataset.src) return;
     if (v.src.startsWith("https://")) { e.stopImmediatePropagation(); v.removeAttribute("src"); return film(v); }
-    if (v.src.startsWith("blob:") || !v.hasAttribute("src")) return;
-    e.stopImmediatePropagation(); const at = v.currentTime; try { const b = await (await fetch(v.dataset.src)).blob(); v.src = URL.createObjectURL(b); if (at) v.currentTime = at; HE.blobVideo = true; } catch { film(v); }
+    e.stopImmediatePropagation(); if (!v.hasAttribute("src")) return;
+    if (v.src.startsWith("blob:")) { if (!$(".he-nop", v.parentNode)) { const p = document.createElement("p"); p.className = "small he-nop"; p.setAttribute("role", "status"); p.textContent = t("noPlay"); v.after(p); } return; }
+    const at = v.currentTime; try { const b = await (await fetch(v.dataset.src)).blob(); v.src = URL.createObjectURL(b); if (at) v.currentTime = at; HE.blobVideo = true; } catch { film(v); }
   }, true);
 
   // ---------- the website's pages, with the app's additions ----------

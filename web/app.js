@@ -305,7 +305,7 @@
     }
     const nx = FULL_[k + 1], pv = FULL_[k - 1];
     page(`<p class="small muted"><a href="#/videos">← Videos</a> · <span>lesson ${v.no}</span></p><h1>${esc(name(v))}</h1>
-      <div class="card film long"><video id="longv" controls playsinline preload="metadata" poster="/video/${v.id}.jpg" src="/video/${v.id}.mp4">${VID ? VID.langs.map(([c, n]) => `<track kind="subtitles" srclang="${c}" label="${n}" src="/video/${v.id}.${c}.vtt"${c === S.lang && c !== "en" ? " default" : ""}>`).join("") : ""}</video>
+      <div class="card film long"><video id="longv" controls playsinline preload="metadata" poster="/video/${v.id}.jpg" src="/video/${v.id}.mp4?v=2">${VID ? VID.langs.map(([c, n]) => `<track kind="subtitles" srclang="${c}" label="${n}" src="/video/${v.id}.${c}.vtt"${c === S.lang && c !== "en" ? " default" : ""}>`).join("") : ""}</video>
       <div class="parts">${v.parts.map(([t, n, w]) => `<button class="btn sm ghost" data-seek="${t}">${mins(t)} ${esc(isVi() ? w : n)}</button>`).join("")}</div>${ytLink(v.id)}</div>
       <div class="row spread" style="margin-top:18px">${pv ? `<a class="btn" href="#/videos/${pv.id}">Back</a>` : "<span></span>"}${nx ? `<a class="btn primary" href="#/videos/${nx.id}"><span>Next</span> → ${nx.no}. ${esc(name(nx))}</a>` : ""}</div>
       <p class="small" style="margin-top:18px"><a href="#/lesson/${v.src}">Practise this lesson with letters, words and questions</a></p>`);
@@ -449,13 +449,36 @@
   }
   // ---------- introduction videos: /video/list.json says which lessons have one and which subtitles exist ----------
   let VID = null; const vids = fetch("/video/list.json").then((r) => r.json()).then((j) => { VID = j; }).catch(() => { VID = { langs: [], ids: {} }; });
+  // A video that will not play: first the whole file at once, then the same video from YouTube inside the page. /oops/... leaves only the lesson and the error number in the server count.
+  const oops = (id, step, c) => { fetch(`/oops/${id}/${step}-${c || 0}`, { cache: "no-store" }).catch(() => {}); };
+  document.addEventListener("error", async (e) => {
+    const v = e.target; if (!v || v.tagName !== "VIDEO") return;
+    const id = ((v.getAttribute("src") || "").match(/video\/(\w+)\.mp4/) || [])[1] || v.dataset.id; if (!id) return;
+    const code = v.error ? v.error.code : 0, say = (t) => { let p = v.parentNode.querySelector(".vnote"); if (!p) { v.insertAdjacentHTML("afterend", '<p class="small vnote" role="status"></p>'); p = v.nextElementSibling; } p.textContent = T(t); };
+    v.dataset.id = id;
+    if (!v.dataset.step) {
+      v.dataset.step = "1"; oops(id, "stream", code); say("Loading the whole video. One moment.");
+      try {
+        const r = await fetch(`/video/${id}.mp4?v=2&all=1`); if (!r.ok) throw r.status;
+        const b = new Blob([await r.arrayBuffer()], { type: "video/mp4" }); if (!v.isConnected) return;
+        v.src = URL.createObjectURL(b); v.load(); say("The video is ready. Press play."); return;
+      } catch (x) { oops(id, "file", +x || 0); }
+    } else oops(id, "blob", code);
+    if (!v.isConnected || v.dataset.step === "2") return;
+    v.dataset.step = "2";
+    if (YT[id]) { try { sessionStorage.setItem("hp-yt", "1"); } catch {} v.outerHTML = ytFrame(id); const p = $(".vnote"); if (p) p.remove(); }
+    else say("This video does not play here. Please try another browser.");
+  }, true);
+  const ytFrame = (id) => `<iframe class="ytf" title="YouTube" src="https://www.youtube-nocookie.com/embed/${esc(YT[id])}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=${S.lang === "vi" ? "vi" : "en"}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  // this device could not play our files a moment ago: the next lessons show the YouTube player at once
+  const viaYt = (id) => { try { return !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
   // the same videos on YouTube: /data/yt.json = { lesson: youtube id }, written by the uploader
   let YT = {}; fetch("/data/yt.json").then((r) => r.json()).then((j) => { YT = j; const f = L && $(".film"); if (f && !f.querySelector(".ytl")) f.insertAdjacentHTML("beforeend", ytLink(L.l.id)); }).catch(() => {});
   const ytLink = (id) => (YT[id] ? `<p class="small ytl"><a href="https://youtu.be/${esc(YT[id])}" target="_blank" rel="noopener">▶ <span>Watch on YouTube</span></a></p>` : "");
   function intro(l) {
     if (!VID) { vids.then(() => { if (L && L.l === l && L.step === 0 && VID.ids[l.id]) drawLesson(); }); return ""; }
     const sec = VID.ids[l.id]; if (!sec) return "";
-    return `<div class="card film"><h2>Watch first</h2><video controls playsinline preload="metadata" poster="/video/${l.id}.jpg" src="/video/${l.id}.mp4">${VID.langs.map(([k, n]) => `<track kind="subtitles" srclang="${k}" label="${n}" src="/video/${l.id}.${k}.vtt"${k === S.lang && k !== "en" ? " default" : ""}>`).join("")}</video><p class="small muted">A short introduction. You can switch the subtitles on, off or to another language with the button in the player.</p>${ytLink(l.id)}</div>`;
+    return `<div class="card film"><h2>Watch first</h2>${viaYt(l.id) ? ytFrame(l.id) : `<video controls playsinline preload="metadata" poster="/video/${l.id}.jpg" src="/video/${l.id}.mp4?v=2">${VID.langs.map(([k, n]) => `<track kind="subtitles" srclang="${k}" label="${n}" src="/video/${l.id}.${k}.vtt"${k === S.lang && k !== "en" ? " default" : ""}>`).join("")}</video>`}<p class="small muted">A short introduction. You can switch the subtitles on, off or to another language with the button in the player.</p>${ytLink(l.id)}</div>`;
   }
   // the sentence as it was recorded (with its commas and question mark) for one word-by-word row
   const bare = (t) => t.replace(/[।?!,]/g, " ").replace(/\s+/g, " ").trim();
@@ -789,10 +812,6 @@
 
   // ---------- events ----------
   // a video that does not start: say so, and give a way that always works
-  document.addEventListener("error", (e) => {
-    const v = e.target; if (!v || v.tagName !== "VIDEO" || !v.closest(".film") || v.closest(".film").querySelector(".vfail")) return;
-    v.insertAdjacentHTML("afterend", `<p class="note vfail"><b>The video did not start here.</b> <a href="${esc(v.getAttribute("src"))}" target="_blank" rel="noopener">Open the video by itself</a> <span class="small muted">(${v.error ? v.error.code : 0})</span></p>`);
-  }, true);
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-say],[data-auth],[data-step],[data-letter],[data-opt],[data-tile],[data-check],[data-reset],[data-nextq],[data-toggle],[data-arrows],[data-seek],[data-pad],[data-show],[data-grade],[data-extra],[data-more],[data-again],[data-w],[data-mail],[data-logout],[data-delete],[data-pair],[data-hear],[data-hearnext],[data-rec],[data-mine],[data-model],[data-act],[data-chat],[data-copy],[data-lang],[data-guest],[data-gclear],[data-playall],[data-rand]");
     if (!t) return;

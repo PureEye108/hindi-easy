@@ -53,63 +53,46 @@ jobs:
   silicon:
     if: inputs.what == 'all' || inputs.what == 'mac'
     needs: [site, mac]
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: testsite, path: testsite }
-      - uses: actions/download-artifact@v4
-        with: { name: mac-testapp, path: testapp }
-      - run: |
-          uname -m; cd testapp && ditto -x -k test.zip . && cd ..; pip3 install --break-system-packages blake3
-          defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
-          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
-          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review pages links faults crash revive,kept longvideo reminder,soon
-      - run: pip3 install --break-system-packages pillow && python3 tools/test/sheet.py shots
-        if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: mac-shots-silicon, path: "shots/*.*", retention-days: 5 }
+    uses: ./.github/workflows/silicon.yml
+    with: { what: "${{ inputs.what }}" }
+  silicon-b:
+    if: always() && needs.silicon.result == 'cancelled'
+    needs: [site, mac, silicon]
+    uses: ./.github/workflows/silicon.yml
+    with: { what: "${{ inputs.what }}" }
+  silicon-c:
+    if: always() && needs.silicon-b.result == 'cancelled'
+    needs: [site, mac, silicon-b]
+    uses: ./.github/workflows/silicon.yml
+    with: { what: "${{ inputs.what }}" }
+  silicon-d:
+    if: always() && needs.silicon-c.result == 'cancelled'
+    needs: [site, mac, silicon-c]
+    uses: ./.github/workflows/silicon.yml
+    with: { what: "${{ inputs.what }}" }
   ios:
     if: inputs.what != 'mac'
-    needs: site
-    runs-on: macos-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: testsite, path: testsite }
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri, key: ios }
-      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim && npm i -g @tauri-apps/cli@2 && pip3 install --break-system-packages blake3; which xcodegen || brew install xcodegen
-      - run: sh tools/ios-project.sh; cd tools/test/allow && xcodegen && xcodebuild build-for-testing -project Allow.xcodeproj -scheme Allow -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/allow 2>&1 | tail -3
-      - name: simulator build
-        working-directory: src-tauri
-        run: tauri ios build --target aarch64-sim --features selftest && find gen/apple/build -maxdepth 3 && mkdir -p ../release && ditto "$(find gen/apple/build -name 'Hindi Easy.app' | head -1)" "../testapp/Hindi Easy.app"
-      - name: build for real devices, without signing
-        working-directory: src-tauri
-        run: tauri ios build --help | grep -iE 'sign|export|archive'; tauri ios build --target aarch64 --no-sign 2>&1 | tail -40; find gen/apple/build -maxdepth 3; X=$(find gen/apple/build -name '*.xcarchive' | head -1); [ -n "$X" ] && ditto -c -k --keepParent "$X" "../release/Hindi Easy iPhone unsigned.xcarchive.zip" || true
-        continue-on-error: true
-      - name: use the app like a person
-        if: inputs.what != 'store'
-        run: |
-          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_LIMIT=600; xcrun simctl list devices available | head -40
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/iphone "iPhone 17" first lessons sound,video review pages shots faults crash revive,kept longvideo,record reminder,soon && A=0 || A=$?
-          python3 tools/test/ios.py "testapp/Hindi Easy.app" shots/ipad "iPad" first lessons video,pages faults reminder,soon || A=$((A + $?)); exit $A
-      - run: cd testapp && ditto -c -k --keepParent "Hindi Easy.app" "../release/Hindi Easy simulator.app.zip"
-        if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ios-release, path: release, retention-days: 7 }
-      - run: pip3 install --break-system-packages pillow && python3 tools/test/sheet.py shots/iphone shots/ipad
-        if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ios-shots, path: shots, retention-days: 5 }
-  store:
-    if: inputs.what == 'all' || inputs.what == 'store'
+    needs: [site]
+    uses: ./.github/workflows/ios.yml
+    with: { what: "${{ inputs.what }}" }
+  ios-b:
+    if: always() && needs.ios.result == 'cancelled'
     needs: [site, ios]
+    uses: ./.github/workflows/ios.yml
+    with: { what: "${{ inputs.what }}" }
+  ios-c:
+    if: always() && needs.ios-b.result == 'cancelled'
+    needs: [site, ios-b]
+    uses: ./.github/workflows/ios.yml
+    with: { what: "${{ inputs.what }}" }
+  ios-d:
+    if: always() && needs.ios-c.result == 'cancelled'
+    needs: [site, ios-c]
+    uses: ./.github/workflows/ios.yml
+    with: { what: "${{ inputs.what }}" }
+  store:
+    if: always() && (inputs.what == 'all' || inputs.what == 'store') && contains(needs.*.result, 'success') && (needs.ios.result != 'cancelled' || needs.ios-b.result != 'cancelled' || needs.ios-c.result != 'cancelled' || needs.ios-d.result != 'cancelled')
+    needs: [site, ios, ios-b, ios-c, ios-d]
     runs-on: macos-latest
     timeout-minutes: 45
     steps:

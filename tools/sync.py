@@ -12,11 +12,13 @@ def files(d): return {os.path.relpath(os.path.join(r, f), d).replace('\\', '/') 
 if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit(f'The website was not found in {SRC}')
 bad = [(f, x) for f, l in NEED.items() for x in l if x not in open(os.path.join(SRC, f), encoding='utf-8').read()]
 if bad: print('The website has changed in places the app needs. Please ask Claude to look at:'); [print('  ', f, '->', x) for f, x in bad]; sys.exit(1)
-src = {f for f in files(SRC) if not f.endswith('.mp4')}; old = files(WEB) - {'video/sizes.json'}
+# not for the app: test pages, and the long lessons (the app reads their list, covers and subtitles from the website when it loads the videos)
+SKIP = re.compile(r'(^|/)\.|^iphone\.html$|^test/|^video/(test_|f\d|full\.json|.*\.(m3u8|ts|tmp)$)|\.mp4$')
+src = {f for f in files(SRC) if not SKIP.search(f)}; old = files(WEB) - {'video/sizes.json'}
 new, gone = [f for f in sorted(src) if f not in old or not filecmp.cmp(os.path.join(SRC, f), os.path.join(WEB, f), shallow=False)], sorted(old - src)
 for f in new: os.makedirs(os.path.dirname(os.path.join(WEB, f)), exist_ok=True); shutil.copyfile(os.path.join(SRC, f), os.path.join(WEB, f))
 for f in gone: os.remove(os.path.join(WEB, f))
-v = os.path.join(SRC, 'video'); sizes = {f: os.path.getsize(os.path.join(v, f)) for f in sorted(os.listdir(v)) if f.endswith('.mp4')}; sp = os.path.join(WEB, 'video', 'sizes.json')
+v = os.path.join(SRC, 'video'); sizes = {f: os.path.getsize(os.path.join(v, f)) for f in sorted(os.listdir(v)) if f.endswith('.mp4') and not f.startswith('test_') and '.tmp' not in f}; sp = os.path.join(WEB, 'video', 'sizes.json')
 if sizes and (not os.path.exists(sp) or json.load(open(sp)) != sizes): json.dump(sizes, open(sp, 'w')); new.append('video/sizes.json')
 print(f'{len(new)} new or changed files, {len(gone)} removed'); [print('  ', f) for f in new[:20]]
 if not new and not gone: sys.exit(3)
