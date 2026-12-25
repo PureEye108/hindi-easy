@@ -95,8 +95,10 @@
     b.disabled = false;
   }, true);
   // a small line at the bottom while videos are coming
+  let quiet = 0; // without internet it is shown for six seconds only (20 when it asks about mobile data), so that it does not stand on the text all day
   function pill() {
-    let p = $("#he-pill"); const x = status(), show = x.active && !$("#he-welcome") && !location.hash.startsWith("#/app/videos");
+    let p = $("#he-pill"); const x = status(), now = performance.now(); if (x.busy && x.V.now) quiet = 0; else if (["waiting", "mobile"].includes(x.V.state) && !quiet && !$("#he-welcome")) { const ms = x.V.state === "mobile" ? 20000 : 6000; quiet = now + ms; setTimeout(pill, ms + 100); }
+    const show = x.active && !(quiet && now >= quiet) && !$("#he-welcome") && !location.hash.startsWith("#/app/videos");
     if (!show) { if (p) p.remove(); return; }
     if (!p) { p = document.createElement("a"); p.id = "he-pill"; p.href = "#/app/videos"; document.body.append(p); }
     put(p, `<i style="width:${x.pc}%"></i><span>${x.busy ? t("working") : esc(x.line).split(".")[0]} · ${x.s.have} / ${x.s.n}</span>`);
