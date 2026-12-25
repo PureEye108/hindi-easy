@@ -7,6 +7,8 @@
   if (B.test) { // test builds: say exactly where an error comes from
     HE.errors = []; const see = (f) => (typeof f !== "function" ? f : function (...a) { try { return f.apply(this, a); } catch (e) { HE.errors.push(String(e && e.stack || e).slice(0, 400)); throw e; } });
     const st = window.setTimeout; window.setTimeout = (f, ...a) => st(see(f), ...a); const ael = EventTarget.prototype.addEventListener, seen = new WeakMap(); EventTarget.prototype.addEventListener = function (t, f, o) { if (typeof f === "function" && !seen.has(f)) seen.set(f, see(f)); return ael.call(this, t, typeof f === "function" ? seen.get(f) : f, o); };
+    for (const N of ["MutationObserver", "ResizeObserver", "IntersectionObserver"]) { const O = window[N]; if (O) window[N] = class extends O { constructor(f, ...a) { super(see(f), ...a); } }; }
+    for (const n of ["requestAnimationFrame", "setInterval", "queueMicrotask"]) { const f0 = window[n]; window[n] = (f, ...a) => f0.call(window, see(f), ...a); }
   }
   const lang = () => (document.documentElement.lang === "vi" ? 1 : 0);
   HE.t = (k, ...a) => (HE_TEXT[k] ? HE_TEXT[k][lang()] : k).replace(/\{(\d)\}/g, (_, n) => a[n]);

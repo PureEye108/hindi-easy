@@ -34,3 +34,4 @@ html.he::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(s
 .he .cal { grid-template-columns: repeat(14, minmax(0, 1fr)); }
 /* tablets: the whole menu fits, also with the number of cards behind Review */
 @media (min-width: 641px) and (max-width: 900px) { .he nav a { padding: 8px 6px; font-size: .86rem; } .he nav a .n { padding: 1px 5px; font-size: .7rem; margin-left: 3px; } .he .brand { font-size: 1.02rem; gap: 8px; } }
+button { color: inherit; } /* the iPhone makes them blue */

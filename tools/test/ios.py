@@ -12,6 +12,7 @@ for plan in plans: # "turn:" = the phone lies on its side
     turn = plan.startswith('turn:'); plan = plan.removeprefix('turn:'); log = None
     for r, _, f in os.walk(data):
         if 'test.log' in f: os.remove(os.path.join(r, 'test.log'))
+    if plan == 'store': print('waiting until the new iPhone has shown its own messages', flush=True); time.sleep(330)
     sim('terminate', u, P); env = {**os.environ, 'SIMCTL_CHILD_HE_PLAN': plan, 'SIMCTL_CHILD_HE_SITE': os.environ.get('HE_SITE', 'http://127.0.0.1:8788')}; print('#', plan, sim('launch', u, P, env=env).stdout.strip(), flush=True); tap = subprocess.Popen(['xcodebuild', 'test-without-building', '-project', 'tools/test/allow/Allow.xcodeproj', '-scheme', 'Allow', '-destination', 'id=' + u, '-derivedDataPath', '/tmp/allow', '-only-testing:AllowUITests/AllowTests/' + ('testAllow' if 'reminder' in plan else 'testTurn')], stdout=open(os.path.join(out, 'allow.log'), 'w'), stderr=subprocess.STDOUT) if 'reminder' in plan or turn else None; seen, t0, done = 0, time.time(), False
     while time.time() - t0 < float(os.environ.get('HE_LIMIT', 900)):
         if not log:

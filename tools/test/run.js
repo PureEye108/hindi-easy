@@ -9,7 +9,7 @@
   const txt = (s = "#main") => ($(s) ? $(s).innerText : ""), click = (s) => { const e = typeof s === "string" ? $(s) : s; if (!e) throw new Error("no " + s); e.click(); };
   const realDate = Date; const travel = (days) => { const add = days * 86400000; window.Date = class extends realDate { constructor(...a) { if (a.length) super(...a); else super(realDate.now() + add); } static now() { return realDate.now() + add; } }; };
   const T0 = Number(localStorage.getItem("he_test_days") || 0); if (T0) travel(T0);
-  const errors = []; addEventListener("error", (e) => { if (e.message) errors.push(e.message + " " + (e.filename || "").split("/").pop() + ":" + e.lineno); }); addEventListener("unhandledrejection", (e) => errors.push("promise " + (e.reason && e.reason.message || e.reason)));
+  const errors = []; addEventListener("error", (e) => { if (e.message) errors.push(e.message + " " + (e.filename || "").split("/").pop() + ":" + e.lineno + " at " + location.hash + " " + Math.round(performance.now() / 1000) + " s" + (e.error ? " " + String(e.error.stack || e.error).slice(0, 200) : "")); }); addEventListener("unhandledrejection", (e) => errors.push("promise " + (e.reason && e.reason.message || e.reason)));
   const all = [...HP.start, ...HP.script, ...HP.course, ...HP.talks, ...HP.more, ...HP.read, ...HP.conv];
   const net = (q) => ctl("get", q);
   const vids = () => HE.videos.items, have = () => vids().filter((v) => v.have).length;

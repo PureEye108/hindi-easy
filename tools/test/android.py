@@ -29,6 +29,12 @@ def run(plan):
     mode, _, p = plan.rpartition(':')
     if 're' in mode.split('+'): print('installed again over the old one:', adb('install', '-r', '-g', apk, timeout=600).stdout.decode().strip()[-60:])
     sh('cmd connectivity airplane-mode ' + ('enable' if 'off' in mode else 'disable') + '; settings put global hide_error_dialogs 1'); time.sleep(8)
+    if 'off' not in mode: # the emulator sometimes starts with mobile data only; then the app rightly waits for Wi-Fi
+        for k in range(24):
+            if 'connected to' in sh('cmd wifi status'): break
+            if k % 8 == 3: sh('svc wifi disable; sleep 2; svc wifi enable')
+            time.sleep(4)
+        else: print('note: the emulator has no Wi-Fi, only mobile data', flush=True)
     if 'off' in mode: r = sh('ping -c 2 -W 2 8.8.8.8 2>&1'); good = 'unreachable' in r or '0 received' in r; print('PASS' if good else 'FAIL', 'the phone has no internet'); total[not good] += 1
     sh('wm user-rotation lock ' + ('1' if 'turn' in mode else '0') + '; settings put system accelerometer_rotation 0; settings put system user_rotation ' + ('1' if 'turn' in mode else '0')); sh('wm size 1600x2560; wm density 320' if 'tab' in mode else 'wm size 1080x1920; wm density 420' if 'play' in mode else 'wm size reset; wm density reset')
     if 'turn' in mode: sh('settings put system accelerometer_rotation 1'); print('turned:', adb('emu', 'rotate').stdout.decode().strip()); time.sleep(4); print(sh('dumpsys window displays | grep -m2 -iE "cur=|mCurrentRotation|rotation="').strip()[:300])
