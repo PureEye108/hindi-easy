@@ -2,6 +2,12 @@
 
 Nothing here was done. The app works without these changes. The order is by usefulness.
 
+## 0. Sixty Hindi words and sentences have no recording (most useful for learners)
+
+Their listen buttons only work on a device that has its own Hindi voice; on most phones nothing is heard. Found by pressing every listen button of all 84 lessons (website copy of 25 Dec 2026, 21:35). Please record them with the two course voices. The app gets them with the next `BUILD NEW VERSION.bat`.
+
+खो-खो · छू · ऐ · ऊँचा · न्द · सूर्य · ऑ · ऊपर · सौ · डेढ़ · गाँव · चिट्ठी · मुँह · कृपा · कोय · दुःख · साईं · पोथी · खिड़की · झील · दोनों · कूद पड़ना · बाँह · प्रिय · छानना · दो सौ रुपये। · भैया · हाँ, मिल जाएगी। पाँच सौ रुपये। · शुभ · थोड़ा कम कीजिए। छह सौ? · चलिए, सात सौ में ले लीजिए। · दिखाऊँ · आइए, आइए! अंदर आइए। · छाता · विषय · सूखा · ऊपर की ओर · हैं · हूँ · फिर · वियतनाम · सीख · चाय · अस्सी · थोड़ी · बैग · छह · सात · नौ · बुधवार · साठ · था · हृदय · रीढ़ की हड्डी · ढूँढ़ना · पछताना · कौआ · इलायची · आँच · आँख
+
 ## 1. Tell the app the exact state of all review cards (`GET /api/cards/all`)
 
 Today the website only tells which 60 cards come up first (`/api/cards/due`), without the exact day for cards that are not due yet.

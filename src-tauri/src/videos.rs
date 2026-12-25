@@ -8,7 +8,7 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{Read, Write},
     path::{Path, PathBuf},
-    sync::{Arc, Condvar, Mutex},
+    sync::{atomic::{AtomicBool, Ordering}, Arc, Condvar, Mutex},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Manager};
@@ -26,7 +26,7 @@ struct Kept { have: BTreeMap<String, Have>, sizes: BTreeMap<String, u64>, auto: 
 struct Item { file: String, id: String, long: bool, guess: u64 }
 #[derive(Default)]
 struct Inner { kept: Kept, items: Vec<Item>, queue: VecDeque<String>, state: &'static str, now: Option<(String, u64, u64)>, speed: f64, failed: BTreeMap<String, String>, stop: bool, cut: bool, again: bool, seq: u64 }
-pub struct Videos { app: AppHandle, dir: PathBuf, site: PathBuf, inner: Mutex<Inner>, wake: Condvar }
+pub struct Videos { app: AppHandle, dir: PathBuf, site: PathBuf, inner: Mutex<Inner>, wake: Condvar, extras: AtomicBool }
 
 #[derive(Debug)]
 pub enum Trouble { Paused, Offline(String), Full, Damaged(String), Gone }
@@ -74,7 +74,7 @@ impl Videos {
         #[cfg(target_os = "ios")]
         crate::apple::no_backup(&videos);
         let kept: Kept = fs::read(videos.join("videos.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        let me = Arc::new(Self { app, dir: videos, site, inner: Mutex::new(Inner { kept, state: "idle", ..Default::default() }), wake: Condvar::new() });
+        let me = Arc::new(Self { app, dir: videos, site, inner: Mutex::new(Inner { kept, state: "idle", ..Default::default() }), wake: Condvar::new(), extras: AtomicBool::new(false) });
         {
             let mut g = me.inner.lock().unwrap();
             // only files that are really there, with the right length, count
@@ -111,25 +111,33 @@ impl Videos {
         g.items = items;
     }
     /// asks the website for the newest lists; small files (cover, subtitles) of lessons that are newer than this app come along
-    pub fn refresh(&self) -> Result<(), String> {
+    pub fn refresh(self: &Arc<Self>) -> Result<(), String> {
         let short = net::small("/video/list.json", "json")?;
         if json_of(&short)["ids"].as_object().is_none_or(|o| o.is_empty()) { return Err("empty list".into()); }
         write_safe(&self.site.join("list.json"), &short).map_err(|e| e.to_string())?;
         if let Ok(long) = net::small("/video/full.json", "json") { if json_of(&long).is_array() { write_safe(&self.site.join("full.json"), &long).map_err(|e| e.to_string())?; } }
         self.list();
-        let langs: Vec<String> = json_of(&short)["langs"].as_array().map(|a| a.iter().filter_map(|l| l[0].as_str().map(String::from)).filter(|l| name_ok(l)).collect()).unwrap_or_default();
-        let ids: Vec<String> = self.inner.lock().unwrap().items.iter().map(|i| i.id.clone()).collect();
-        for id in ids {
-            let mut names = vec![(format!("{id}.jpg"), "image")];
-            names.extend(langs.iter().map(|l| (format!("{id}.{l}.vtt"), "vtt")));
-            for (n, kind) in names {
-                if packed(&format!("/video/{n}")).is_none() && !self.site.join(&n).exists() { if let Ok(b) = net::small(&format!("/video/{n}"), kind) { let _ = write_safe(&self.site.join(&n), &b); } }
-            }
-        }
-        let mut g = self.inner.lock().unwrap();
-        g.kept.looked = secs();
-        self.save(&g);
+        { let mut g = self.inner.lock().unwrap(); g.kept.looked = secs(); self.save(&g); }
+        let me = self.clone();
+        if !self.extras.swap(true, Ordering::SeqCst) { std::thread::spawn(move || { me.small_files(); me.extras.store(false, Ordering::SeqCst); }); } // the videos need not wait for these
         Ok(())
+    }
+    /// covers and subtitles of lessons that are newer than this app
+    fn small_files(&self) {
+        let langs: Vec<String> = json_of(&self.text("list.json"))["langs"].as_array().map(|a| a.iter().filter_map(|l| l[0].as_str().map(String::from)).filter(|l| name_ok(l)).collect()).unwrap_or_default();
+        let ids: Vec<String> = self.inner.lock().unwrap().items.iter().map(|i| i.id.clone()).collect();
+        let mut missed = 0;
+        for id in ids {
+            let mut names = vec![format!("{id}.jpg")];
+            names.extend(langs.iter().map(|l| format!("{id}.{l}.vtt")));
+            for n in names { if packed(&format!("/video/{n}")).is_none() && !self.site.join(&n).exists() && !self.small_file(&n) { missed += 1; if missed > 9 { return; } } } // no internet: next time
+        }
+    }
+    /// one cover or subtitle file; also used when a page asks for one that has not come yet
+    pub fn small_file(&self, name: &str) -> bool {
+        let Some((id, kind)) = name.strip_suffix(".jpg").map(|i| (i, "image")).or_else(|| name.strip_suffix(".vtt").and_then(|r| r.split_once('.')).map(|(i, _)| (i, "vtt"))) else { return false };
+        if !self.inner.lock().unwrap().items.iter().any(|i| i.id == id) { return false; }
+        net::small(&format!("/video/{name}"), kind).ok().is_some_and(|b| write_safe(&self.site.join(name), &b).is_ok())
     }
     pub fn state(&self) -> Value {
         let g = self.inner.lock().unwrap();

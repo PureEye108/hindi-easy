@@ -88,6 +88,7 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             if let Some(r) = selftest::page(&req) { return answer.respond(r); }
             let (site, videos) = app.state::<App>().videos.get().map(|v| v.dirs()).unwrap_or_default();
+            if let Some(n) = req.uri().path().strip_prefix("/video/").filter(|n| (n.ends_with(".jpg") || n.ends_with(".vtt")) && serve::packed(&format!("/video/{n}")).is_none() && !site.join(n).exists()) { if let Some(v) = app.state::<App>().videos.get() { v.small_file(n); } }
             answer.respond(serve::serve(&req, &site, &videos));
         });
     })
