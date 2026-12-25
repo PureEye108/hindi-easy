@@ -53,4 +53,4 @@ objc2-user-notifications = "0.3"
 opt-level = "s"
 lto = "thin"
 strip = true
-panic = "abort"
+# no panic = "abort": on Mac and iPhone the web view reports a stopped request as an exception that must be caught

@@ -72,6 +72,8 @@ jobs:
           $n = ((Get-Content $d\progress.json -Raw | ConvertFrom-Json).ls.hp_guest | ConvertFrom-Json).lessons.PSObject.Properties.Name.Count; "lessons after the update: $n"
           Expand-Archive "release\Hindi Easy portable.zip" portable; Copy-Item shots\data\progress.json "portable\Hindi Easy portable\Hindi Easy data\progress.json"; Start-Process "portable\Hindi Easy portable\Hindi Easy.exe"; Start-Sleep 12; Shot 'portable'; Stop-Process -Name 'Hindi Easy'; Get-ChildItem "portable\Hindi Easy portable\Hindi Easy data"
           if ($n -ne 84) { exit 1 }
+      - run: pip install pillow; python tools/test/sheet.py shots
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows-shots, path: "shots/*.*", retention-days: 5 }

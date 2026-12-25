@@ -4,7 +4,7 @@
   const say = (l) => HE.invoke("report", { line: l }), ctl = (what, value = null) => HE.invoke("control", { what, value });
   let bad = 0, good = 0; const ok = (name, c, more = "") => { c ? good++ : bad++; return say(`${c ? "PASS" : "FAIL"} ${name}${more !== "" ? "  (" + more + ")" : ""}`); };
   const until = async (f, ms = 8000, step = 40) => { const t = performance.now(); for (;;) { let v; try { v = await f(); } catch {} if (v) return v; if (performance.now() - t > ms) return null; await sleep(step); } };
-  const shot = async (n) => { await sleep(500); await say("SHOT " + n); await sleep(HE.boot.platform === "linux" || HE.boot.platform === "windows" ? 1300 : 3500); };
+  const shot = async (n) => { await sleep(500); await say("SHOT " + n); await sleep(HE.boot.platform === "linux" || HE.boot.platform === "windows" ? 1300 : 5000); };
   const go = async (h, f = () => true) => { if (location.hash === h) dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = h; await sleep(60); return until(f, 5000); };
   const txt = (s = "#main") => ($(s) ? $(s).innerText : ""), click = (s) => { const e = typeof s === "string" ? $(s) : s; if (!e) throw new Error("no " + s); e.click(); };
   const realDate = Date; const travel = (days) => { const add = days * 86400000; window.Date = class extends realDate { constructor(...a) { if (a.length) super(...a); else super(realDate.now() + add); } static now() { return realDate.now() + add; } }; };
