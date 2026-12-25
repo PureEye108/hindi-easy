@@ -11,7 +11,7 @@ Free, no ads, no payments, no tracking. English and Vietnamese.
 - `src-tauri/build.rs` packs `web/` and `layer/` into the program and changes a few words ("Hindi Path" to "Hindi Easy", "this browser" to "this device"). It stops with a clear message if the website changed there.
 
 ## How offline works
-- Lessons, voices, fonts and pictures are inside the program (about 40 MB).
+- Lessons, voices, fonts and pictures are inside the program (about 45 MB).
 - Videos: list from `/video/list.json` and `/video/full.json`. Every file is checked: the website's tag (ETag) is calculated from the content, and the app calculates it too. Broken downloads go on where they stopped.
 - Progress: in the page's storage and in `progress.json` with a backup. An update never touches it.
 - Account: every change is worked out on the device at once and waits in a queue. With internet the queue goes to the website. Changes from earlier days go as one parcel (`/api/import`) with the right days. If an answer is lost, the app looks at the day's totals before it sends again.
