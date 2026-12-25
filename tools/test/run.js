@@ -40,6 +40,8 @@
       ok("welcome page is shown", await until(() => $("#he-welcome h1"))); ok("free space is shown", HE.videos.free > 0, HE.videos.free); await shot("welcome-en");
       click("#he-welcome [data-lang='vi']"); ok("Vietnamese welcome", await until(() => /Chào mừng/.test($("#he-welcome").innerText))); await shot("welcome-vi"); click("#he-welcome [data-lang='en']"); await until(() => /Welcome/.test($("#he-welcome").innerText));
       click("[data-go]"); ok("welcome page closes", !$("#he-welcome")); ok("learning starts without an account", await until(() => location.hash === "#/home" && /Namaste/.test(txt()))); await shot("home-new");
+      if (HE.boot.site && await until(() => HE.videos.state === "mobile", 6000)) { // a phone with mobile data only: nothing may be loaded before the person says yes
+        await go("#/app/videos", () => $("[data-v='mobile']")); ok("mobile data: the app asks before it loads videos", have() === 0 && /mobile data/.test(txt())); await shot("mobile-data"); click("[data-v='mobile']"); ok("mobile data: after yes the videos come", await until(() => have() > 0, 60000)); await go("#/home"); }
       if (HE.boot.site) { ok("all videos come down", await until(() => HE.videos.state === "idle" && have() === vids().length, 240000, 300), `${have()} of ${vids().length}`); }
     },
     async lessons() {
@@ -109,7 +111,7 @@
     async soon() { const ok1 = await HE.invoke("remind", { notes: [{ at: Date.now() + 15000, title: "Time for a little Hindi", body: "Ten minutes today are enough." }], ask: true }); ok("a reminder in 15 seconds is accepted", ok1); await say("NOTIFY"); await sleep(28000); await shot("notification"); },
     async links() { ok("another website is refused inside the app", !(await HE.invoke("open_link", { url: "file:///etc/passwd" }).then(() => true, () => false))); },
     async faults() { // downloads that go wrong
-      const start = (ids) => HE.invoke("videos_start", { ids, mobile: false }), del = (ids) => HE.invoke("videos_delete", { ids }), size = vids().find((v) => v.id === "q1").size;
+      const start = (ids) => HE.invoke("videos_start", { ids, mobile: !!HE.videos.mobile }), del = (ids) => HE.invoke("videos_delete", { ids }), size = vids().find((v) => v.id === "q1").size;
       await del(["q1"]); ok("a video can be deleted", await until(() => !HE.has("q1"))); await go("#/lesson/q1", () => $(".he-novid")); ok("lesson shows a friendly box instead", !!$(".he-novid [data-v='one']")); await shot("video-missing");
       await ctl("slow", 700000); await start(["q1"]); await until(() => HE.videos.now && HE.videos.now.got > 1500000, 15000); await go("#/app/videos", () => $("[data-v='pause']")); await shot("downloading"); click("[data-v='pause']"); await until(() => HE.videos.state === "paused"); await sleep(700);
       const p = (await ctl("files")).find((f) => f[0] === "q1.mp4.part"); ok("pause keeps the piece", p && p[1] > 1000000, p && p[1]); await shot("paused"); await net("/__log"); const before = p ? p[1] : 0; await ctl("slow", 0); click("[data-v='start']"); ok("goes on and finishes", await until(() => HE.has("q1"), 30000));
@@ -121,7 +123,7 @@
       await del(["q1"]); await ctl("free", 100000000); await start(["q1"]); ok("no space left: says so", await until(() => HE.videos.state === "full" && /not enough free space/.test(txt()), 15000)); await shot("no-space"); await ctl("free", null); click("[data-v='start']"); ok("after making space it goes on", await until(() => HE.has("q1"), 30000));
       ok("no unfinished pieces are left", !(await ctl("files")).some((f) => /part|tag/.test(f[0]))); await HE.invoke("videos_later"); await del(["k01"]); await sleep(300); ok("deleted videos do not come back by themselves", !HE.has("k01")); await start([]); await until(() => HE.has("k01"));
     },
-    async crash() { await HE.invoke("videos_delete", { ids: ["q1"] }); await ctl("slow", 1500000); HE.invoke("videos_start", { ids: [], mobile: false }); await until(() => HE.videos.now && HE.videos.now.file === "q1.mp4" && HE.videos.now.got > 2000000, 30000); await say("the app is ended in the middle of a download"); await HE.saveNow(); await ctl("exit", 7); await sleep(9999); },
+    async crash() { await HE.invoke("videos_delete", { ids: ["q1"] }); await ctl("slow", 1500000); HE.invoke("videos_start", { ids: [], mobile: !!HE.videos.mobile }); await until(() => HE.videos.now && HE.videos.now.file === "q1.mp4" && HE.videos.now.got > 2000000, 30000); await say("the app is ended in the middle of a download"); await HE.saveNow(); await ctl("exit", 7); await sleep(9999); },
     async revive() { ok("after a sudden end the download goes on by itself", await until(() => HE.has("q1"), 40000)); const l = (await net("/__log")).filter((x) => x[1] === "/video/q1.mp4").slice(-1)[0]; ok("from where it was", /bytes=\d{6,}-/.test(l[2]), l[2]); },
     async kept() { const s = HE.sum(); ok("progress is still there", s && s.lessons.length === all.length, s && s.lessons.length + " lessons, " + s.cards.reduce((a, c) => a + c.n, 0) + " cards"); ok("no welcome page again", !$("#he-welcome")); },
     async signup() {
