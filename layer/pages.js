@@ -48,7 +48,7 @@
     const V = HE.videos, s = sums(V.items), busy = V.state === "working", part = V.now ? V.now.got : 0, got = s.got + (V.now && !HE.has(V.now.file.replace(".mp4", "")) ? part : 0), rest = V.items.filter((v) => v.queued || (V.now && V.now.file === v.file)).reduce((a, v) => a + v.size, 0) - part;
     const secs = V.speed > 1000 ? rest / V.speed : 0, time = !secs ? "" : secs < 60 ? t("less") : secs < 5400 ? t("min", Math.round(secs / 60)) : t("hour", Math.round(secs / 3600));
     const failed = V.items.filter((v) => v.failed).length;
-    const line = V.state === "full" ? t("full") : V.state === "mobile" ? t("mobile") : V.state === "waiting" ? t("waiting") : V.state === "paused" ? t("paused") : busy ? `${t("working")} · ${size(V.speed)}/s${time ? " · " + t("left", time) : ""}` : s.n && s.have === s.n ? t("done") : s.have ? t("some", s.have, s.n) : t("idle");
+    const line = V.state === "full" ? t("full") : V.state === "mobile" ? t("mobile") : V.state === "waiting" ? t("waiting") : V.state === "paused" ? t("paused") : busy ? `${t("working")}${V.speed > 5e4 ? " · " + size(V.speed) + "/s" : ""}${time ? " · " + t("left", time) : ""}` : s.n && s.have === s.n ? t("done") : s.have ? t("some", s.have, s.n) : t("idle");
     return { V, s, got, pc: s.all ? Math.min(100, (100 * got) / s.all) : 0, line, busy, failed, active: ["working", "waiting", "mobile"].includes(V.state) };
   }
   // the box with bar and buttons, used on the welcome page and on the videos page

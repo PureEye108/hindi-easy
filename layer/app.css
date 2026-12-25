@@ -26,3 +26,4 @@ html.he { -webkit-tap-highlight-color: transparent; }
   .he nav a.he-tab .n { position: absolute; top: 2px; left: 54%; margin: 0; font-size: .7rem; } .he body:has(.he-tab) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } #he-pill { bottom: calc(74px + env(safe-area-inset-bottom)); } #toast { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-height: 480px) and (min-width: 641px) { .he .bar { height: 46px; } .he header#top { position: static; } }
+.he #toast { width: max-content; max-width: min(92vw, 460px); border-radius: 18px; text-align: center; }
