@@ -9,15 +9,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import java.io.File
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    // before the program starts: where the lessons lie inside the installed app (see content.rs)
-    if (Os.getenv("HE_PACK") == null) try {
+    // before the program starts: where the lessons lie inside the installed app (read by content.rs)
+    try {
       val a = assets.openFd("lessons.pack")
-      Os.setenv("HE_PACK", "${a.parcelFileDescriptor.detachFd()}:${a.startOffset}", true)
+      val file = Os.readlink("/proc/self/fd/${a.parcelFileDescriptor.fd}")
       val from = if (Build.VERSION.SDK_INT >= 30) packageManager.getInstallSourceInfo(packageName).installingPackageName else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
-      if (from == "com.android.vending") Os.setenv("HE_STORE", "1", true)
+      File(applicationInfo.dataDir, "lessons.place").writeText("$file\n${a.startOffset}\n${if (from == "com.android.vending") "store" else ""}\n")
+      a.close()
     } catch (e: Exception) { android.util.Log.e("HindiEasy", "lessons.pack", e) }
     // the page is always light, so the clock and the battery sign are always dark
     enableEdgeToEdge(SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))

@@ -9,7 +9,8 @@ pub fn newer(a: &str, b: &str) -> bool { let f = |s: &str| s.split('.').map(|x| 
 /// what the list says for this device; "self": the app can do it without help
 pub fn for_this_device(a: &Value) -> Option<Value> {
     let key = match std::env::consts::OS { "windows" => "windows", "macos" => "mac", "android" => "android", "linux" if cfg!(feature = "selftest") => "windows", _ => return None };
-    if cfg!(target_os = "android") && std::env::var_os("HE_STORE").is_some() { return None; } // Google Play brings the new version itself
+    #[cfg(target_os = "android")]
+    if crate::content::place().is_some_and(|p| p.lines().nth(2) == Some("store")) { return None; } // Google Play brings the new version itself
     let mut v = a[key].clone();
     if !v["url"].as_str().is_some_and(|u| u.starts_with("https://github.com/PureEye108/hindi-easy/releases/") || (cfg!(feature = "selftest") && u.starts_with("http://"))) { return None; }
     v["page"] = a["page"].clone();

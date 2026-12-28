@@ -41,12 +41,12 @@ fn beside() -> Option<(File, u64)> {
     File::open(p).or_else(|_| File::open(concat!(env!("CARGO_MANIFEST_DIR"), "/gen/pack/lessons.pack"))).ok().map(|f| (f, 0)) // the second one is for tests without an .app folder
 }
 #[cfg(target_os = "android")]
-fn beside() -> Option<(File, u64)> {
-    use std::os::fd::FromRawFd;
-    let v = std::env::var("HE_PACK").ok()?; // set by MainActivity: the open file and where the pack begins in it
-    let (fd, at) = v.split_once(':')?;
-    Some((unsafe { File::from_raw_fd(fd.parse().ok()?) }, at.parse().ok()?))
-}
+fn beside() -> Option<(File, u64)> { let p = place()?; Some((File::open(p.lines().next()?).ok()?, p.lines().nth(1)?.parse().ok()?)) }
+/// written by MainActivity at every start: the installed file, where the pack begins in it, and "store" if Google Play has installed it
+#[cfg(target_os = "android")]
+pub fn place() -> Option<String> { fs::read_to_string(HOME.get()?.join("lessons.place")).ok() }
+#[cfg(target_os = "android")]
+static HOME: OnceLock<PathBuf> = OnceLock::new();
 fn read_at(f: &File, at: u64, n: u64) -> io::Result<Vec<u8>> {
     let mut v = vec![0; n as usize];
     #[cfg(unix)]
@@ -108,6 +108,8 @@ enum Stop { Offline(String), Mobile(u64), Full(u64), NeedApp, Wrong(String) }
 
 impl Content {
     pub fn open(app: AppHandle, dir: &Path) -> Arc<Self> {
+        #[cfg(target_os = "android")]
+        let _ = HOME.set(app.path().app_local_data_dir().unwrap_or(dir.to_path_buf()));
         let dir = dir.join("lessons");
         let _ = fs::create_dir_all(&dir);
         #[cfg(target_os = "ios")]

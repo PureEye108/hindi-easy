@@ -46,7 +46,7 @@ jobs:
       - name: the app brings itself up to date
         run: |
           python3 tools/test/app_news.py testsite "release/Hindi Easy.zip" mac; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 HE_DIR=$PWD/updata; B="testapp/Hindi Easy.app/Contents/MacOS/hindi-easy"
-          grep -c "HE-TEST" "$B"; python3 tools/test/desktop.py "$B" shots first updateapp; sleep 25; pgrep -fl hindi-easy; screencapture -x shots/updated-by-itself.png
+          grep -c "HE-TEST" "$B"; python3 tools/test/desktop.py "$B" shots updateapp; sleep 25; pgrep -fl hindi-easy; screencapture -x shots/updated-by-itself.png
           if grep -q "HE-TEST" "$B"; then echo "the old app is still there"; exit 1; fi; pgrep hindi-easy; pkill hindi-easy
       - name: open the finished disk image
         if: always()

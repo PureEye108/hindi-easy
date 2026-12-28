@@ -93,7 +93,7 @@
       ok("the new lessons are in use", S0.n === want, `${S0.n}, ${all.length} lessons`); ok("they report that they run", await until(async () => (await HE.invoke("lessons_state")).ok, 20000)); await go("#/home"); await shot("home");
     },
     async updateapp() { // a new version of the app is loaded, checked and put in place
-      await net("/__set?les=4"); await HE.invoke("lessons_look", { mobile: true }); ok("the new version of the app is ready", await until(() => HE.les.appReady, 90000), JSON.stringify(HE.les.app)); await go("#/settings", () => $("[data-les='restart']")); $(".he-les").scrollIntoView(); await shot("app-ready"); await say("restarting as the new version"); await HE.saveNow(); await HE.invoke("update_now"); await sleep(20000);
+      if ($("#he-welcome")) await begin(); await net("/__set?les=4"); await HE.invoke("lessons_look", { mobile: true }); ok("the new version of the app is ready", await until(() => HE.les.appReady, 90000), JSON.stringify(HE.les.app)); await go("#/settings", () => $("[data-les='restart']")); $(".he-les").scrollIntoView(); await shot("app-ready"); await say("restarting as the new version"); await HE.saveNow(); await HE.invoke("update_now"); await sleep(20000);
     },
     async video() {
       const id = have() ? vids().find((v) => v.have && !v.long).id : null; if (!id) return ok("a video is on the device", false);
