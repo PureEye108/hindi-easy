@@ -50,7 +50,7 @@ jobs:
           Set-DisplayResolution -Width 1280 -Height 960 -Force
           Start-Process python -ArgumentList 'tools/test/server.py testsite 8788' -WindowStyle Hidden; Start-Sleep 3
           $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_LIMIT = '1500'
-          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review tests,hear pages reminder,links,soon faults crash revive,kept longvideo update updated
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review tests,hear pages reminder,links,soon faults crash revive,kept longvideo update updateagain updated
           $a = $LASTEXITCODE; Stop-Process -Name hindi-easy-test -ErrorAction SilentlyContinue
           # the internet completely off for the app: Windows blocks it, and the real website is its address
           New-NetFirewallRule -DisplayName off1 -Direction Outbound -Program (Resolve-Path testexe/hindi-easy-test.exe) -Action Block | Out-Null

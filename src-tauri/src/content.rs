@@ -97,10 +97,10 @@ struct Pack { name: String, size: u64, b3: String }
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
-struct Kept { auto: bool, active: u32, day: String, ok: bool, tries: u32, prev: u32, prev_day: String, next: u32, next_day: String, bad: Vec<u32>, looked: u64, app_tries: u32, news: Value }
-impl Default for Kept { fn default() -> Self { Self { auto: true, active: 0, day: String::new(), ok: true, tries: 0, prev: 0, prev_day: String::new(), next: 0, next_day: String::new(), bad: vec![], looked: 0, app_tries: 0, news: Value::Null } } }
+struct Kept { auto: bool, active: u32, day: String, ok: bool, tries: u32, prev: u32, prev_day: String, next: u32, next_day: String, bad: Vec<u32>, looked: u64, app_tries: u32, news: Value, fail: u32 }
+impl Default for Kept { fn default() -> Self { Self { auto: true, active: 0, day: String::new(), ok: true, tries: 0, prev: 0, prev_day: String::new(), next: 0, next_day: String::new(), bad: vec![], looked: 0, app_tries: 0, news: Value::Null, fail: 0 } } }
 #[derive(Default)]
-struct Inner { kept: Kept, state: &'static str, got: u64, size: u64, failed: u64, app: Value, app_file: Option<PathBuf> }
+struct Inner { kept: Kept, state: &'static str, got: u64, size: u64, failed: u64, app: Value, app_file: Option<PathBuf>, later: bool }
 pub struct Content { app: AppHandle, dir: PathBuf, inner: Mutex<Inner>, busy: AtomicBool }
 
 #[derive(Debug)]
@@ -136,7 +136,7 @@ impl Content {
         let mut g = self.inner.lock().unwrap();
         let k = &mut g.kept;
         if k.next > k.active.max(BUILT) { Self::step(k); } else { k.next = 0; }
-        if k.active <= BUILT { *k = Kept { auto: k.auto, looked: k.looked, app_tries: k.app_tries, news: k.news.take(), ..Default::default() }; } // the app itself is newer now
+        if k.active <= BUILT { *k = Kept { auto: k.auto, looked: k.looked, app_tries: k.app_tries, news: k.news.take(), fail: k.fail, bad: k.bad.iter().copied().filter(|n| *n > BUILT).collect(), ..Default::default() }; } // the app itself is newer now
         if k.active > 0 && !k.ok { k.tries += 1; if k.tries > 2 { Self::back(k); } }
         while k.active > 0 {
             match self.load(k.active) { Ok(s) => { *NOW.write().unwrap() = Some(Arc::new(s)); break } Err(e) => { log::warn!("lessons {}: {e}", k.active); Self::back(k); } }
@@ -149,7 +149,8 @@ impl Content {
     }
     fn step(k: &mut Kept) { if k.ok { k.prev = k.active; k.prev_day = std::mem::take(&mut k.day); } k.active = k.next; k.day = std::mem::take(&mut k.next_day); k.next = 0; k.ok = false; k.tries = 0; }
     /// these lessons do not work here: never again, and back to the ones before
-    fn back(k: &mut Kept) { k.bad.push(k.active); k.active = if k.prev > BUILT && !k.bad.contains(&k.prev) { k.prev } else { 0 }; k.day = std::mem::take(&mut k.prev_day); k.prev = 0; k.ok = true; k.tries = 0; }
+    fn back(k: &mut Kept) { k.bad.push(k.active); Self::down(k); }
+    fn down(k: &mut Kept) { k.active = if k.prev > BUILT && !k.bad.contains(&k.prev) { k.prev } else { 0 }; k.day = std::mem::take(&mut k.prev_day); k.prev = 0; k.ok = true; k.tries = 0; }
     fn load(&self, n: u32) -> Result<Set, String> {
         let list: List = serde_json::from_slice(&fs::read(self.dir.join(format!("{n}.json"))).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
         let (mut packs, mut where_): (Vec<File>, HashMap<String, Place>) = (vec![], own_hashes().iter().map(|(h, p)| (h.to_string(), (0, p.0, p.1))).collect());
@@ -186,12 +187,21 @@ impl Content {
         });
     }
     /// the page itself says that something is broken, or it says nothing for too long
+    /// The first time it may only have been an unlucky moment (the app was closed while it changed over): these lessons get a second chance at the next start.
+    fn strike(k: &mut Kept) -> bool {
+        let (n, day) = (k.active, k.day.clone());
+        if k.fail == n { Self::back(k); return false; }
+        Self::down(k);
+        k.fail = n;
+        if k.next < n { k.next = n; k.next_day = day; }
+        k.next == n
+    }
     pub fn take_back(&self) {
         {
             let mut g = self.inner.lock().unwrap();
             if g.kept.ok || g.kept.active == 0 { return; }
             log::warn!("lessons {} do not run", g.kept.active);
-            Self::back(&mut g.kept);
+            g.later = Self::strike(&mut g.kept);
             self.save(&g);
             let a = g.kept.active;
             *NOW.write().unwrap() = if a > 0 { self.load(a).ok().map(Arc::new) } else { None };
@@ -204,7 +214,7 @@ impl Content {
     /// new lessons are complete and the page has a quiet moment: change over. The page then loads itself again.
     pub fn apply(self: &Arc<Self>) -> bool {
         let mut g = self.inner.lock().unwrap();
-        if g.kept.next == 0 { return false; }
+        if g.kept.next == 0 || g.later { return false; }
         let set = match self.load(g.kept.next) { Ok(s) => s, Err(e) => { log::warn!("{e}"); let n = g.kept.next; g.kept.bad.push(n); g.kept.next = 0; g.state = "idle"; self.save(&g); return false } };
         Self::step(&mut g.kept);
         g.state = "idle";
@@ -217,7 +227,7 @@ impl Content {
     pub fn auto(&self, on: bool) { let mut g = self.inner.lock().unwrap(); g.kept.auto = on; self.save(&g); }
     pub fn state(&self) -> Value { self.state_of(&self.inner.lock().unwrap()) }
     fn state_of(&self, g: &Inner) -> Value {
-        json!({ "n": g.kept.active.max(BUILT), "day": if g.kept.active > 0 { g.kept.day.as_str() } else { BUILT_DAY }, "state": g.state, "got": g.got, "size": g.size, "looked": g.kept.looked, "auto": g.kept.auto, "ready": g.kept.next > 0, "bad": g.kept.bad, "ok": g.kept.ok,
+        json!({ "n": g.kept.active.max(BUILT), "day": if g.kept.active > 0 { g.kept.day.as_str() } else { BUILT_DAY }, "state": g.state, "got": g.got, "size": g.size, "looked": g.kept.looked, "auto": g.kept.auto, "ready": g.kept.next > 0 && !g.later, "again": g.later, "bad": g.kept.bad, "ok": g.kept.ok,
             "app": g.app, "appReady": g.app_file.is_some() })
     }
     fn tell(&self, g: &Inner) { let js = format!("window.HE&&HE.onLessons&&HE.onLessons({})", self.state_of(g)); if let Some(w) = self.app.get_webview_window("main") { let _ = w.eval(js); } }
@@ -230,7 +240,7 @@ impl Content {
         let mut g = self.inner.lock().unwrap();
         g.failed = 0;
         g.state = match r {
-            Ok(()) => { g.kept.looked = secs(); if g.kept.next > 0 { "ready" } else { "idle" } }
+            Ok(()) => { g.kept.looked = secs(); if g.kept.next > 0 && !g.later { "ready" } else { "idle" } }
             Err(Stop::Offline(e)) => { log::info!("lessons: {e}"); g.failed = secs(); "offline" }
             Err(Stop::Mobile(n)) => { g.size = n; g.failed = secs(); "mobile" }
             Err(Stop::Full(n)) => { g.size = n; g.kept.looked = secs(); "full" }
@@ -276,6 +286,7 @@ impl Content {
         self.load(n).map_err(Stop::Wrong)?; // everything there?
         let mut g = self.inner.lock().unwrap();
         g.kept.next = n;
+        g.later = false;
         g.kept.next_day = list.day;
         self.save(&g);
         let _ = fs::remove_file(note);
@@ -354,6 +365,15 @@ mod tests {
         assert_eq!((k.active, k.prev, k.ok), (BUILT + 2, BUILT + 1, false));
         Content::back(&mut k);
         assert_eq!((k.active, k.prev, k.ok, k.bad.clone()), (BUILT + 1, 0, true, vec![BUILT + 2]));
+        // the first failure is forgiven once, at the next start; the second one is not
+        k.next = BUILT + 4;
+        Content::step(&mut k);
+        assert!(Content::strike(&mut k));
+        assert_eq!((k.active, k.next, k.ok), (BUILT + 1, BUILT + 4, true));
+        Content::step(&mut k);
+        assert!(!Content::strike(&mut k));
+        assert_eq!((k.active, k.next), (BUILT + 1, 0));
+        assert!(k.bad.contains(&(BUILT + 4)));
         k.next = BUILT + 3;
         Content::step(&mut k);
         k.prev = 0;

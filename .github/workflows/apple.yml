@@ -42,7 +42,7 @@ jobs:
         run: |
           defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=1500
-          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review tests,hear pages links faults crash revive,kept longvideo update updated
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review tests,hear pages links faults crash revive,kept longvideo update updateagain updated
       - name: the app brings itself up to date
         run: |
           python3 tools/test/app_news.py testsite "release/Hindi Easy.zip" mac; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 HE_DIR=$PWD/updata; B="testapp/Hindi Easy.app/Contents/MacOS/hindi-easy"

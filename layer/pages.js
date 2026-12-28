@@ -208,7 +208,7 @@
   addEventListener("online", () => setTimeout(async () => { if (HE.les.auto && HE.les.state === "offline") { const s = await call("lessons_look", { mobile: false }); if (s) HE.onLessons(s); } }, 4000));
   async function started() { // after every start: say that these lessons run, and find out which ones are new
     for (let i = 0; i < 100 && !($("#he-welcome") || ($("#main").innerText || "").trim().length > 40); i++) await new Promise((r) => setTimeout(r, 200));
-    const ids = HE.lessons().map((l) => l.id); if (HE.broken || ids.length < 84 || !$("#top nav, #he-welcome, #main .btn")) { console.error("not running", HE.broken); return call("lessons_bad"); }
+    const ids = HE.lessons().map((l) => l.id); if (HE.broken || ids.length < 84 || !$("#top nav, #he-welcome, #main .btn")) { console.error("not running", HE.broken); await new Promise((r) => setTimeout(r, 1500)); return call("lessons_bad"); }
     await call("lessons_ok"); const s = await call("lessons_state"); if (s) HE.onLessons(s);
     const was = HE.get("he_ids", null); if (was) { const add = ids.filter((x) => !was.includes(x)); if (add.length) { const o = HE.get("he_news", null); HE.put("he_news", { ids: [...new Set([...(o ? o.ids : []), ...add])] }); HE.redraw(); } } if (!was || was.length !== ids.length || was.some((x, i) => x !== ids[i])) HE.put("he_ids", ids);
   }

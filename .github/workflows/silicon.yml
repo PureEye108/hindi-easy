@@ -21,7 +21,7 @@ jobs:
           uname -m; cd testapp && ditto -x -k test.zip . && cd ..; pip3 install --break-system-packages blake3
           defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
           (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=1200
-          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review tests,hear pages links faults crash revive,kept longvideo update updated
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review tests,hear pages links faults crash revive,kept longvideo update updateagain updated
       - name: the daily reminder (without the question, which GitHub's Macs do not show)
         if: always()
         run: HE_QUIET_NOTES=1 HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots reminder,soon
