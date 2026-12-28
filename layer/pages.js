@@ -200,6 +200,7 @@
   const calm = () => /^(#\/(home|learn|talk|videos|progress|about|settings|app\/\w+)?)?$/.test(location.hash) && !$("#he-welcome") && !$(".he-ask") && !document.hidden && ![...document.querySelectorAll("video,audio")].some((m) => !m.paused) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
   async function change() { if (changing || HE.les.state !== "ready" && !HE.les.ready || !calm()) return; changing = true; await HE.saveNow(); if (await call("lessons_apply")) location.reload(); else changing = false; }
   HE.change = change; addEventListener("hashchange", () => setTimeout(change, 50)); setInterval(() => { if (performance.now() - touched > 5000) change(); }, 5000);
+  addEventListener("online", () => setTimeout(async () => { if (HE.les.auto && HE.les.state === "offline") { const s = await call("lessons_look", { mobile: false }); if (s) HE.onLessons(s); } }, 4000));
   async function started() { // after every start: say that these lessons run, and find out which ones are new
     for (let i = 0; i < 100 && !($("#he-welcome") || ($("#main").innerText || "").trim().length > 40); i++) await new Promise((r) => setTimeout(r, 200));
     const ids = HE.lessons().map((l) => l.id); if (HE.broken || ids.length < 84 || !$("#top nav, #he-welcome, #main .btn")) { console.error("not running", HE.broken); return call("lessons_bad"); }

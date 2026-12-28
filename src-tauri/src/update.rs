@@ -20,8 +20,11 @@ pub fn for_this_device(a: &Value) -> Option<Value> {
 fn able() -> bool { crate::portable().is_none() }
 #[cfg(windows)]
 pub fn run(f: &Path, again: bool) -> Result<(), String> {
+    #[link(name = "user32")]
+    extern "system" { fn GetSystemMetrics(i: i32) -> i32; }
+    if unsafe { GetSystemMetrics(0x2000) } != 0 { return Err("Windows is shutting down; next time".into()); } // half an installation would be worse than an old app
     let mut c = std::process::Command::new(f);
-    c.args(["/S", "/UPDATE"]);
+    c.args(["/P", "/UPDATE"]); // only a small window with a bar, no questions
     if again { c.arg("/R"); }
     c.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
