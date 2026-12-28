@@ -57,6 +57,7 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    androidResources { noCompress += "pack" } // the lessons are read from inside the installed file
 }
 
 kotlin {

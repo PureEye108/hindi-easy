@@ -28,7 +28,7 @@ jobs:
   test:
     if: inputs.what != 'release'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -45,7 +45,7 @@ jobs:
         with: { name: android-testapp, path: test.tar, retention-days: 1 }
       - uses: reactivecircus/android-emulator-runner@v2
         if: inputs.what != 'store'
-        env: { HE_LIMIT: "600" }
+        env: { HE_LIMIT: "1500" }
         with:
           api-level: 35
           target: google_apis
@@ -55,7 +55,7 @@ jobs:
           disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -no-metrics -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 tools/test/android.py test.apk shots first lessons sound,video review pages reminder,soon shots faults crash revive,kept longvideo re:kept,record off:kept,sound,video,review off:lessons turn:shots,video tab:pages
+          script: python3 tools/test/android.py test.apk shots first lessons sound,video review tests,hear pages reminder,soon shots faults crash revive,kept longvideo re:kept,record off:kept,sound,video,review off:lessons turn:shots,video tab:pages update updated
       - run: pip3 install --break-system-packages pillow; python3 tools/test/sheet.py shots
         if: always()
       - uses: actions/upload-artifact@v4

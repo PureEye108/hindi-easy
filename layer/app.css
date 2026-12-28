@@ -35,3 +35,8 @@ html.he::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(s
 /* tablets: the whole menu fits, also with the number of cards behind Review */
 @media (min-width: 641px) and (max-width: 900px) { .he nav a { padding: 8px 6px; font-size: .86rem; } .he nav a .n { padding: 1px 5px; font-size: .7rem; margin-left: 3px; } .he .brand { font-size: 1.02rem; gap: 8px; } }
 button { color: inherit; } /* the iPhone makes them blue */
+
+/* the website shows a bar when there is no internet; in the app everything goes on without it */
+body.nonet::before { display: none !important; }
+.he-news .todo + .todo { margin-top: 14px; }
+.he-les h3 { margin-top: 18px; }

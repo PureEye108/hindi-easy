@@ -4,11 +4,15 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const vi = () => document.documentElement.lang === "vi", call = (c, a) => HE.invoke(c, a).catch((e) => { console.error(c, e); return null; });
   const size = (n) => { const mb = n / 1e6; const f = (x, d) => x.toLocaleString(vi() ? "vi-VN" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); return !n ? "0 MB" : mb >= 1000 ? f(mb / 1000, 1) + " GB" : mb >= 10 ? f(mb, 0) + " MB" : f(mb, 1) + " MB"; };
-  document.documentElement.classList.add("he", "he-" + (HE.boot.platform || "web"));
+  document.documentElement.classList.add("he", "he-" + (HE.boot.platform || "web")); document.body.classList.add("inapp"); // "inapp": the website hides its own "learn without internet" page
 
   // ---------- questions in the app's own style (the systems' boxes are missing on Apple) ----------
-  let yes = false, typed = null;
-  window.confirm = () => { const y = yes; yes = false; return y; };
+  let yes = null, typed = null, pressed = null; // yes: what the person has already answered
+  addEventListener("click", (e) => { pressed = e.target; }, true);
+  window.confirm = (text) => { // the page asks and wants the answer at once: it gets "no", the person is asked, and after a yes the same button is pressed again
+    if (yes !== null) { const y = yes; yes = null; return y; } const el = pressed; if (el && text) ask(text, { ok: vi() ? "Đồng ý" : "Yes" }).then((v) => { if (v && el.isConnected) { yes = true; el.click(); yes = null; } }); return false;
+  };
+  window.alert = (text) => { ask(text); };
   window.prompt = () => { const x = typed; typed = null; return x; };
   function ask(text, { ok = "OK", input = false } = {}) {
     return new Promise((done) => {
@@ -41,8 +45,10 @@
   }, true);
 
   // ---------- videos on this device ----------
-  const GROUPS = [["q", "Speak first and small talk", "Nói trước và chuyện trò đơn giản"], ["s", "The script", "Chữ viết"], ["c", "Everyday Hindi", "Tiếng Hindi hằng ngày"], ["t", "Talks and bhajans", "Bài nói và bhajan"], ["a", "Going further", "Tiến xa hơn"], ["r", "Stories to read", "Truyện đọc"], ["k", "More conversations", "Thêm hội thoại"], ["f1", "Long video lessons 1–20", "Video bài học dài 1–20"], ["f2", "Long video lessons 21–39", "Video bài học dài 21–39"], ["f3", "Long video lessons 40–64", "Video bài học dài 40–64"], ["f4", "Long video lessons 65–84", "Video bài học dài 65–84"]];
-  const groupOf = (v) => { if (!v.long) return v.id[0]; const n = Number(v.id.slice(1)); return n <= 20 ? "f1" : n <= 39 ? "f2" : n <= 64 ? "f3" : "f4"; };
+  const GROUPS = [["q", "Speak first and small talk", "Nói trước và chuyện trò đơn giản"], ["s", "The script", "Chữ viết"], ["c", "Everyday Hindi", "Tiếng Hindi hằng ngày"], ["t", "Talks and bhajans", "Bài nói và bhajan"], ["a", "Going further", "Tiến xa hơn"], ["r", "Stories to read", "Truyện đọc"], ["k", "More conversations", "Thêm hội thoại"], ["f1", "Long video lessons 1–20", "Video bài học dài 1–20"], ["f2", "Long video lessons 21–39", "Video bài học dài 21–39"], ["f3", "Long video lessons 40–64", "Video bài học dài 40–64"], ["f4", "Long video lessons 65–84", "Video bài học dài 65–84"],
+    ["f5", "Long: academic Hindi and science", "Dài: tiếng Hindi học thuật và khoa học"], ["f6", "Long: history, society, ideas", "Dài: lịch sử, xã hội, tư tưởng"], ["f7", "Long: the Hindi language", "Dài: ngôn ngữ Hindi"], ["f8", "Long: poetry", "Dài: thơ"], ["f9", "Long: stories and criticism", "Dài: truyện và phê bình"], ["fa", "Long: life in India today", "Dài: đời sống Ấn Độ hôm nay"], ["z", "Other lessons", "Các bài khác"]];
+  const LAST = [["f1", 20], ["f2", 39], ["f3", 64], ["f4", 84], ["f5", 112], ["f6", 136], ["f7", 148], ["f8", 168], ["f9", 192], ["fa", 1e9]], KNOWN = new Set(GROUPS.map((g) => g[0]));
+  const groupOf = (v) => { if (!v.long) return KNOWN.has(v.id[0]) ? v.id[0] : "z"; const n = Number(v.id.slice(1)) || 0; return LAST.find((x) => n <= x[1])[0]; };
   const sums = (l) => ({ n: l.length, have: l.filter((v) => v.have).length, all: l.reduce((a, v) => a + v.size, 0), got: l.filter((v) => v.have).reduce((a, v) => a + v.size, 0) });
   const metered = async () => (HE.metered = await call("metered")) === true;
   function status() {
@@ -57,9 +63,10 @@
     const x = status(), { V, s } = x, need = s.all - s.got, tight = V.free && need + 2e8 > V.free && V.state !== "full" && s.have < s.n;
     const b = (act, label, cls = "") => `<button class="btn ${cls}" data-v="${act}">${esc(label)}</button>`;
     const buttons = s.n && s.have === s.n && !x.active ? "" : V.state === "mobile" ? b("mobile", t("mobileYes")) + b("later", t("later"), "ghost") : x.active ? b("pause", t("pause")) + (welcome ? b("later", t("later"), "ghost") : "") : V.state === "paused" || V.state === "full" || x.failed ? b("start", t("resume"), "primary") + (V.state === "paused" ? b("later", t("later"), "ghost") : "") : b("start", t("downloadAll"), welcome ? "" : "primary");
+    const sh = V.items.filter((v) => !v.long), few = V.state === "mobile" || !sh.length || sh.length === V.items.length || !V.items.some((v) => v.long && !v.have && (v.queued || !x.active)) || (!x.active && sh.every((v) => v.have)) ? "" : b("short", t("shortOnly", size(sums(sh).all)), "ghost"); // the long ones are the big part
     return `<div class="he-facts"><div><b>${size(s.all)}</b><span>${t("total")} (${s.n})</span></div><div><b>${size(x.got)}</b><span>${t("onDevice")} (${s.have})</span></div><div><b>${V.free ? size(V.free) : "–"}</b><span>${t("free")}</span></div></div>
       <div class="meter he-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(x.pc)}"><i style="width:${x.pc}%"></i></div>
-      <p class="he-line" role="status">${esc(x.line)}</p>${tight ? `<p class="note">${esc(t("tight", size(need), size(V.free)))}</p>` : ""}${x.failed && !x.active ? `<p class="note">${esc(t("failed", x.failed))}</p>` : ""}<div class="row">${buttons}</div>`;
+      <p class="he-line" role="status">${esc(x.line)}</p>${tight ? `<p class="note">${esc(t("tight", size(need), size(V.free)))}</p>` : ""}${x.failed && !x.active ? `<p class="note">${esc(t("failed", x.failed))}</p>` : ""}<div class="row">${buttons}${few}</div>`;
   }
   function manage() {
     const m = $("#main"), V = HE.videos;
@@ -82,9 +89,9 @@
     await call("videos_start", { ids, mobile });
   }
   addEventListener("click", async (e) => {
-    const b = e.target.closest && e.target.closest("[data-v]"); if (!b || b.closest(".says") || !["pause", "later", "start", "mobile", "group", "del", "look", "check", "one", "online"].includes(b.dataset.v)) return;
+    const b = e.target.closest && e.target.closest("[data-v]"); if (!b || b.closest(".says") || !["pause", "later", "short", "start", "mobile", "group", "del", "look", "check", "one", "online"].includes(b.dataset.v)) return;
     e.preventDefault(); e.stopPropagation(); const a = b.dataset.v, msg = $("[data-msg]"), ids = () => HE.videos.items.filter((v) => groupOf(v) === b.dataset.g).map((v) => v.id);
-    if (a === "pause") return call("videos_pause"); if (a === "later") return call("videos_later");
+    if (a === "pause") return call("videos_pause"); if (a === "later") return call("videos_later"); if (a === "short") { await call("videos_later"); return begin(HE.videos.items.filter((v) => !v.long).map((v) => v.id)); }
     if (a === "start") return begin(); if (a === "mobile") return call("videos_start", { ids: [], mobile: true });
     if (a === "one") return begin([b.dataset.id]); if (a === "group") return begin(ids());
     if (a === "online") { const f = b.closest(".film"), v = $("video", f); $(".he-novid", f).remove(); v.hidden = false; v.src = "https://hindi.pureeye.art/video/" + b.dataset.id + ".mp4"; return v.play().catch(() => {}); }
@@ -127,13 +134,14 @@
   const ICON = { home: "M3 11 12 4l9 7v9h-6v-6H9v6H3z", learn: "M4 5h7v14H4zM13 5h7v14h-7z", videos: "M4 5h16v14H4zM10 9v6l5-3z", talk: "M4 5h16v11H10l-5 4v-4H4z", review: "M5 8h11v12H5zM8 5h11v12", more: "M5 12h.01M12 12h.01M19 12h.01" };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
   function nav() {
+    const o = $("#foot a[href='#/offline']"); if (o) { if (o.previousSibling) o.previousSibling.remove(); o.remove(); } // the app has its own page for that
     const n = $("#top nav"); if (!n || n.dataset.he) return; const links = $$("a[href^='#/']", n); if (links.length < 4) return; n.dataset.he = "1";
     links.forEach((a) => { const k = a.getAttribute("href").slice(2); if (["home", "learn", "videos", "talk", "review"].includes(k)) { a.classList.add("he-tab"); const s = document.createElement("span"); s.className = "he-i"; s.innerHTML = svg(k); a.prepend(s); } });
-    const m = document.createElement("a"); m.href = "#/app/more"; m.className = "he-tab he-more"; m.innerHTML = `<span class="he-i">${svg("more")}</span>${t("more")}`; if (/^#\/(app|sounds|write|progress|settings|about)/.test(location.hash)) m.setAttribute("aria-current", "page"); n.append(m);
+    const m = document.createElement("a"); m.href = "#/app/more"; m.className = "he-tab he-more"; m.innerHTML = `<span class="he-i">${svg("more")}</span>${t("more")}`; if (/^#\/(app|sounds|write|test|progress|settings|about)/.test(location.hash)) m.setAttribute("aria-current", "page"); n.append(m);
   }
   function more() {
     const row = (h, k, note = "") => `<a class="lesson" href="${h}"><span class="t"><b>${t(k)}</b>${note ? `<span>${esc(note)}</span>` : ""}</span><span class="st">→</span></a>`, x = status();
-    $("#main").innerHTML = `<div class="wrap he-page"><h1>${t("more")}</h1><div class="card">${row("#/sounds", "sounds")}${row("#/write", "write")}${row("#/progress", "progress")}${row("#/app/videos", "manage", x.line)}${row("#/settings", "settings")}${row("#/about", "about")}</div></div>`; scrollTo(0, 0);
+    $("#main").innerHTML = `<div class="wrap he-page"><h1>${t("more")}</h1><div class="card">${row("#/sounds", "sounds")}${row("#/write", "write")}${row("#/test", "tests")}${row("#/progress", "progress")}${row("#/app/videos", "manage", x.line)}${row("#/settings", "settings")}${row("#/about", "about")}</div></div>`; scrollTo(0, 0);
   }
   const card = (cls, html) => { const d = document.createElement("div"); d.className = "card " + cls; d.innerHTML = html; return d; };
   function additions() {
@@ -145,8 +153,9 @@
     if ($("#remind") && $("#remind").checked) $("#remind").checked = false;
     const tm = $("[data-mail='daily']", m); if (tm) tm.hidden = true;
     if ($("#s-remind")) { const e = $("#s-remind").closest("form"); $$("h2", e).forEach((x) => { if (/^(Emails|Thư|Email)/.test(x.textContent)) x.hidden = true; }); }
-    if (h.startsWith("#/settings") && !$(".he-set", m)) { m.children[0].after(remCard(), vidCard()); const s = syncCard(); if (s) m.children[0].after(s); m.append(appCard()); }
-    if (h.startsWith("#/about") && !$(".he-set", m)) m.children[0].after(appCard());
+    if (h.startsWith("#/settings") && !$(".he-set", m)) { m.children[0].after(remCard(), lesCard(), vidCard()); const s = syncCard(); if (s) m.children[0].after(s); m.append(appCard()); }
+    if (h.startsWith("#/about") && !$(".he-set", m)) m.children[0].after(appCard(), lesCard());
+    if (h === "#/home" && !$(".he-news", m)) { const d = newsCard(); if (d) m.children[0].after(d); }
     if (h.startsWith("#/videos") && !$(".he-link", m)) { const p = document.createElement("p"); p.className = "he-link small"; p.innerHTML = `<a href="#/app/videos">${t("manage")}</a>`; m.append(p); }
     if (h === "#/home" && !$(".he-hint", m)) { const s = syncNote(); if (s) m.append(s); const r = HE.get("he_rem", null), sum = HE.sum(); if (!r && sum && sum.lessons.length) { const d = card("he-hint he-set", `<div class="todo"><div class="grow"><b>${t("remTitle")}</b><br><span class="muted">${t("remText")}</span></div><div class="row"><button class="btn" data-rem="no">${vi() ? "Không" : "No, thanks"}</button><button class="btn primary" data-rem="yes">${t("remOn")}</button></div></div>`); m.append(d); } }
   }
@@ -162,6 +171,41 @@
     }
     const o = $(".he-sync"), n = syncCard(); if (o && n) o.replaceWith(n);
   }, true);
+
+  // ---------- new lessons come by themselves, and new versions of the app ----------
+  const dayText = (d) => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString(vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+  const when = (s) => { const d = new Date(s * 1000), same = d.toDateString() === new Date().toDateString(); return (same ? "" : d.toLocaleDateString(vi() ? "vi-VN" : "en-GB", { day: "numeric", month: "long" }) + ", ") + d.toLocaleTimeString(vi() ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" }); };
+  function lesInner() {
+    const L = HE.les, a = L.app, line = { looking: t("lesLooking"), loading: t("lesLoading", size(L.got), size(L.size)), mobile: t("lesMobile", size(L.size)), ready: t("lesReady"), offline: t("lesOffline"), needapp: t("lesNeedApp"), full: t("lesFull", size(L.size)) }[L.state] || (L.looked ? t("lesFresh", when(L.looked)) : t("lesNever"));
+    const news = !a ? "" : a.self && L.appReady ? `<p>${esc(t("appReady", a.version))}</p><button class="btn primary" data-les="restart">${t("restart")}</button>` : `<p>${esc(t(a.self ? "appComing" : "appNew", a.version))}</p><a class="btn" href="${esc(a.url)}">${esc(t("appGet", a.version))}</a>`;
+    return `<h2>${t("lesTitle")}</h2><p>${esc(t("lesText", HE.lessons().length, dayText(L.day || "")))}</p><p class="he-line" role="status">${esc(line)}</p><div class="row">${L.state === "mobile" ? `<button class="btn primary" data-les="mobile">${t("lesNow")}</button>` : `<button class="btn" data-les="look" ${["looking", "loading"].includes(L.state) ? "disabled" : ""}>${t("lesLook")}</button>`}</div><label class="check"><input type="checkbox" id="he-lesauto" ${L.auto ? "checked" : ""}><span>${t("lesAuto")}</span></label>${news ? `<h3>${t("appNewTitle")}</h3>${news}` : ""}`;
+  }
+  const lesCard = () => card("he-set he-les", lesInner());
+  function newsCard() { // on "Today": which lessons are new, and on a phone the way to a new version
+    const n = HE.get("he_news", null), a = HE.les.app, no = HE.get("he_appno", ""), names = n && n.ids.length ? HE.lessons().filter((l) => n.ids.includes(l.id)).slice(0, 5).map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`) : []; let h = "";
+    if (names.length) h += `<div class="todo"><div class="grow"><b>${esc(t(n.ids.length === 1 ? "newsOne" : "newsTitle", n.ids.length))}</b><br><span class="tx">${names.join(" · ")}${n.ids.length > names.length ? " …" : ""}</span></div><button class="btn" data-les="seen">OK</button></div>`;
+    if (a && !a.self && no !== a.version) h += `<div class="todo"><div class="grow"><b>${esc(t("appNew", a.version))}</b><br><span class="muted">${t("appHow")}</span></div><div class="row"><button class="btn" data-les="appno">${t("notNow")}</button><a class="btn primary" href="${esc(a.url)}">${t("download")}</a></div></div>`;
+    return h && card("he-news", h);
+  }
+  addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-les]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.les;
+    if (k === "seen") { HE.put("he_news", null); b.closest(".todo").remove(); } if (k === "appno") { HE.put("he_appno", HE.les.app.version); b.closest(".todo").remove(); }
+    if (k === "seen" || k === "appno") { const c = $(".he-news"); if (c && !$(".todo", c)) c.hidden = true; return; }
+    if (k === "restart") { b.disabled = true; await HE.saveNow(); if (!(await call("update_now"))) b.disabled = false; return; }
+    b.disabled = true; const s = await call("lessons_look", { mobile: k === "mobile" }); if (s) HE.onLessons(s);
+  }, true);
+  addEventListener("change", (e) => { if (e.target.id === "he-lesauto") { HE.les.auto = e.target.checked; call("lessons_auto", { on: e.target.checked }); } }, true);
+  // the change to new lessons happens between two things, never inside a lesson, a test or a review
+  let touched = performance.now(), changing = false; for (const k of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
+  const calm = () => /^(#\/(home|learn|talk|videos|progress|about|settings|app\/\w+)?)?$/.test(location.hash) && !$("#he-welcome") && !$(".he-ask") && !document.hidden && ![...document.querySelectorAll("video,audio")].some((m) => !m.paused) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+  async function change() { if (changing || HE.les.state !== "ready" && !HE.les.ready || !calm()) return; changing = true; await HE.saveNow(); if (await call("lessons_apply")) location.reload(); else changing = false; }
+  HE.change = change; addEventListener("hashchange", () => setTimeout(change, 50)); setInterval(() => { if (performance.now() - touched > 5000) change(); }, 5000);
+  async function started() { // after every start: say that these lessons run, and find out which ones are new
+    for (let i = 0; i < 100 && !($("#he-welcome") || ($("#main").innerText || "").trim().length > 40); i++) await new Promise((r) => setTimeout(r, 200));
+    const ids = HE.lessons().map((l) => l.id); if (HE.broken || ids.length < 84 || !$("#top nav, #he-welcome, #main .btn")) { console.error("not running", HE.broken); return call("lessons_bad"); }
+    await call("lessons_ok"); const s = await call("lessons_state"); if (s) HE.onLessons(s);
+    const was = HE.get("he_ids", null); if (was) { const add = ids.filter((x) => !was.includes(x)); if (add.length) { const o = HE.get("he_news", null); HE.put("he_news", { ids: [...new Set([...(o ? o.ids : []), ...add])] }); HE.redraw(); } } if (!was || was.length !== ids.length || was.some((x, i) => x !== ids[i])) HE.put("he_ids", ids);
+  }
 
   // ---------- reminder ----------
   HE.sum = () => (HE.account() ? HE.accountSummary() : HPGuest.exists() ? HPGuest.call("/state").summary : null);
@@ -184,7 +228,7 @@
 
   // ---------- first start ----------
   function welcome() {
-    const s = sums(HE.videos.items), n = [HP.start, HP.script, HP.course, HP.talks, HP.more, HP.read, HP.conv].reduce((a, l) => a + l.length, 0); let w = $("#he-welcome");
+    const s = sums(HE.videos.items), n = HE.lessons().length; let w = $("#he-welcome");
     if (!w) { w = document.createElement("div"); w.id = "he-welcome"; document.body.append(w); document.body.classList.add("he-open"); }
     w.innerHTML = `<div class="wrap"><div class="row langs"><button class="btn sm ${vi() ? "" : "primary"}" data-lang="en" lang="en">English</button><button class="btn sm ${vi() ? "primary" : ""}" data-lang="vi" lang="vi">Tiếng Việt</button></div>
       <p class="he-logo" lang="hi">हिंदी</p><h1>${t("welcome")}</h1><p>${t("ready", n)}</p><p><button class="btn primary big-btn" data-go="1">${t("startLearning")}</button></p><p class="he-login"><button class="linkb" data-go="login">${t("haveAccount")}</button></p><div class="card"><h2>${t("vidsTitle")}</h2><p>${t(HE.metered ? "vidsIntro0" : "vidsIntro", s.n)}</p><div data-box></div></div></div>`; paint();
@@ -193,9 +237,10 @@
   new MutationObserver(() => { if ($("#he-welcome")) welcome(); planned = ""; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   // ---------- pages of the app come before the website's router ----------
-  addEventListener("hashchange", (e) => { const p = location.hash; if (!p.startsWith("#/app/")) return pill(); e.stopImmediatePropagation(); const x = $("#top nav a[aria-current]"); if (x) x.removeAttribute("aria-current"); const mm = $(".he-more"); if (mm) mm.setAttribute("aria-current", "page"); (p === "#/app/videos" ? manage : more)(); pill(); });
+  addEventListener("hashchange", (e) => { const p = location.hash; if (p.startsWith("#/offline")) { e.stopImmediatePropagation(); return location.replace("#/app/videos"); } if (!p.startsWith("#/app/")) return pill(); e.stopImmediatePropagation(); const x = $("#top nav a[aria-current]"); if (x) x.removeAttribute("aria-current"); const mm = $(".he-more"); if (mm) mm.setAttribute("aria-current", "page"); (p === "#/app/videos" ? manage : more)(); pill(); });
   HE.listeners.push((what, ids) => {
     if (what === "videos") { paint(); const l = $("[data-vline]"); if (l) l.textContent = status().line; $$(".film video").forEach((v) => film(v)); }
+    if (what === "lessons") { const o = $(".he-les"), f = document.activeElement, a = o && o.contains(f) && f.dataset.les; if (o) { o.innerHTML = lesInner(); if (a) { const b = $("[data-les]", o); if (b) b.focus({ preventScroll: true }); } } if (location.hash === "#/home" && !$(".he-news")) additions(); }
     if (what === "sync") { const o = $(".he-sync"), n = o && syncCard(); if (n) o.replaceWith(n); }
   });
   new MutationObserver(() => { nav(); additions(); }).observe($("#main"), { childList: true, subtree: true });
@@ -204,6 +249,7 @@
   if (HE.boot.test) { const s = document.createElement("script"); s.src = "/_test/run.js"; addEventListener("load", () => document.head.append(s)); } // only in test builds
   if (location.hash.startsWith("#/app/")) history.replaceState(null, "", "#/home");
   addEventListener("load", async () => {
+    started(); call("videos_state").then((s) => s && HE.onVideos({ ...s, seq: Math.max(s.seq, HE.videos.seq || 0) }));
     if (!HE.get("he_welcomed", 0)) { // the page comes at once; the slow answers only renew it, and only while it is still open
       const again = () => { if ($("#he-welcome")) welcome(); }; welcome(); await metered(); again(); const s = await call("videos_refresh"); if (s) { HE.onVideos({ ...s, seq: HE.videos.seq }); again(); } if (!HE.boot.quiet) await call("videos_start", { ids: [], mobile: false }); }
     else pill();

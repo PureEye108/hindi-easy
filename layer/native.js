@@ -4,6 +4,9 @@
 (() => {
   const B = window.HE_BOOT || {}, I = window.__TAURI_INTERNALS__, invoke = (c, a) => I.invoke(c, a);
   const HE = (window.HE = { boot: B, invoke, videos: window.HE_VIDEOS || { items: [], state: "idle" }, listeners: [] });
+  addEventListener("error", (e) => { if (e.message && e.filename && performance.now() < 15000) HE.broken = e.message; }); // new lessons that do not run are taken back, see pages.js
+  // every lesson, whatever the website calls its lists: things with an id, a title and sentences or letters
+  HE.lessons = () => { const has = (x) => { const o = x && (x.raw || x); return !!(o && o.id && o.title && (o.dialogue || o.lines || o.letters)); }; return Object.values(window.HP || {}).flatMap((v) => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v).filter(Array.isArray).flat() : [])).filter(has); };
   if (B.test) { // test builds: say exactly where an error comes from
     HE.errors = []; const see = (f) => (typeof f !== "function" ? f : function (...a) { try { return f.apply(this, a); } catch (e) { HE.errors.push(String(e && e.stack || e).slice(0, 400)); throw e; } });
     const st = window.setTimeout; window.setTimeout = (f, ...a) => st(see(f), ...a); const ael = EventTarget.prototype.addEventListener, seen = new WeakMap(); EventTarget.prototype.addEventListener = function (t, f, o) { if (typeof f === "function" && !seen.has(f)) seen.set(f, see(f)); return ael.call(this, t, typeof f === "function" ? seen.get(f) : f, o); };
@@ -117,6 +120,7 @@
       return j;
     }
     if (p === "/forgot") { try { return await server(path, body); } catch { return { ok: false, error: HE.t("needNet") }; } }
+    if (p === "/hear") { try { return await server(path, body); } catch { return { ok: false, error: "off" }; } } // the speaking check works without an account, but not without the internet
     if (p === "/me" && !A) return { ok: true, user: null };
     if (!A) return { ok: false, error: "login_required" };
     if (p === "/logout") {
@@ -137,7 +141,7 @@
   const snap = (acts) => Object.fromEntries((acts || []).map((a) => [a.day, F.map((f) => a[f] || 0)]));
   const atLeast = (now, before, plus) => Object.entries(plus).every(([d, x]) => F.every((_, i) => (now[d] ? now[d][i] : 0) >= (before[d] ? before[d][i] : 0) + x[i]));
   function lessonCards(id) { // the cards of a lesson, as the website makes them (lessonCards in app.js)
-    const l = [...HP.start, ...HP.script, ...HP.course, ...HP.talks, ...HP.more, ...HP.read, ...HP.conv].find((x) => x.id === id); if (!l) return [];
+    const l = HE.lessons().find((x) => x.id === id); if (!l) return [];
     const o = l.raw || l, out = [], strip = (s) => String(s).replace(/<[^>]+>/g, ""), track = HP.start.includes(l) ? "start" : HP.script.includes(l) ? "script" : "";
     (o.letters || []).forEach(([d, r, en]) => out.push({ key: "L:" + d, front: d, back: r + " · " + strip(en), kind: "letter" }));
     (o.words || o.vocab || []).map((w) => w.split("|")).filter(([, en]) => !en.startsWith("(")).forEach(([d, en]) => out.push({ key: "W:" + d, front: d, back: en, kind: d.includes(" ") ? "phrase" : "word" }));
@@ -234,6 +238,10 @@
   HE.has = (id) => { const v = HE.videos.items.find((x) => x.id === id); return !!v && v.have; };
   HE.video = (id) => HE.videos.items.find((x) => x.id === id);
   HE.onVideos = (s) => { if (s.seq < HE.videos.seq) return; const before = new Set(HE.videos.items.filter((v) => v.have).map((v) => v.id)); HE.videos = s; HE.listeners.forEach((f) => f("videos", s.items.filter((v) => v.have !== before.has(v.id)).map((v) => v.id))); };
+
+  // ---------- new lessons ----------
+  HE.les = { n: 0, state: "idle", auto: true };
+  HE.onLessons = (s) => { HE.les = s; HE.listeners.forEach((f) => f("lessons")); };
 
   // ---------- 4. links to other websites open in the browser ----------
   addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href"); if (/^https?:\/\//.test(h)) { e.preventDefault(); e.stopPropagation(); invoke("open_link", { url: h }); } }, true);

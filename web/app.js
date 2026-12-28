@@ -18,6 +18,21 @@
     { key: "more", name: "6. Going further", sub: "Longer thoughts: if and when, who and which, idioms and big numbers", list: HP.more },
     { key: "read", name: "7. Stories to read", sub: "Whole stories, a letter and a recipe, with questions about what you read", list: HP.read },
     { key: "conv", name: "8. More conversations", sub: "Taxi, hotel, doctor, phone, temple. Take any one, in any order", list: HP.conv },
+    // sections 9 to 20: advanced talking (tools/adv, Hung, 26 Dec 2026)
+    ...[["life", "Stories of my life", "Childhood, how we met, a big change, dreams"], ["opinion", "My opinion", "Agree, disagree, give reasons, change your mind"], ["heart", "Matters of the heart", "Comfort a friend, say sorry, clear a misunderstanding, thank someone"],
+      ["roads", "On the road", "Train friends, a mountain walk, when everything goes wrong, a village home"], ["wild", "Nature and photography", "Birds, a safari, a portrait, saving a river"], ["feast", "Festivals and family", "Diwali, Holi, a wedding, brothers and sisters"],
+      ["kitchen", "Food and kitchen talk", "Cook together, compare tastes, complain kindly, old remedies"], ["office", "Work and business", "Interview, meeting, bargaining, a difficult phone call"], ["today", "The world today", "News, artificial intelligence, school, the city of tomorrow"],
+      ["silence", "Silence and meditation", "Explain meditation, invite people, guide them, answer questions"], ["art", "Films, music, poetry", "Talk about a film, learn a note, a line of Kabir, jokes"], ["stage", "Speak freely", "Tell a tale, give a speech, an interview, a farewell"],
+      // 21 to 30 writing, 31 to 40 advanced grammar
+      ["spell", "Spelling", "Short and long vowels, dots, double letters, the forms of र"], ["joinup", "Good sentences", "Commas and quotation marks, short sentences joined into flowing ones"], ["message", "Messages and invitations", "Chat messages, a note, a notice, an invitation"], ["diary", "Diary and portraits", "One moment of your day, a person you love"], ["paint", "Places and pictures", "Describe with all senses, write a caption for a photo"],
+      ["letter", "Letters", "To a friend, and a formal application"], ["mail", "Email and complaints", "A clear work email, a complaint that works"], ["tale", "Writing stories", "How a story begins, dialogue and ending"], ["thought", "Opinion and essay", "One good paragraph, two sides of a question"], ["polish", "Polish and poetry", "Improve your own text, a small poem, your life in eight sentences"],
+      ["gender", "Gender and agreement", "Guess masculine or feminine, verbs with several subjects"], ["oblique", "Postpositions in depth", "Everything bends together, the many lives of को, से, पर"], ["perfect", "The past in depth", "गया, गया है, गया था, and ने without fear"], ["aspect", "Shades of time", "Going on and on, must be, might be"], ["compound", "Helper verbs in depth", "लेना, देना, जाना, and the sudden ones: उठना, पड़ना, बैठना"],
+      ["participle", "Verbs that describe", "A flowing river, while singing, as soon as"], ["relative", "Long sentences", "Who, whom, whose, so much that, just as"], ["voice", "Passive and causative", "It was built, I had it built"], ["emphasis", "Emphasis and word order", "ही, भी, तो, तक, turned sentences, doubled words"], ["words", "Word families and style", "Take long words apart, everyday and formal Hindi"],
+      // 41 to 44 long texts with translation (Hung, 27 Dec 2026)
+      ["longlife", "Long texts: life", "A morning in Varanasi, grandmother’s kitchen, a letter to yourself"], ["longnature", "Long texts: nature", "The river tells her story, waiting for a bird, the first rain"], ["longmind", "Long texts: ideas and news", "An essay, a newspaper report, a film review"], ["longheart", "Long texts: tale, speech, reflection", "Akbar and Birbal, a farewell speech, what silence is"],
+      // 45 to 71: academic Hindi, science, society, language, literature (Hung, 27 Dec 2026)
+      ["acwords", "Academic Hindi: words", "Take long words apart, define, name ideas, learned and everyday words"], ["acargue", "Academic Hindi: argument", "A claim and its reason, comparison, cause and effect, the other side"], ["acresearch", "Academic Hindi: research", "A good question, numbers, quoting, a short summary"], ["aclecture", "Lectures and interviews", "Open a lecture, follow the signposts, ask a question, a scholarship interview"], ["science1", "Science: water, light, birds", "The journey of a drop, the camera, migration, a seed"], ["science2", "Science: body, sky, numbers", "Sleep, the monsoon, a landing on the moon, zero"], ["science3", "Science: shapes, averages, machines", "Geometry, a dangerous average, thinking machines, a graph"], ["history1", "History", "A city of bricks, Ashoka, the walk for salt, India and Vietnam"], ["society1", "Society", "Village and city, the market, a school for girls, the many languages of India"], ["official", "Official Hindi", "An application, a notice, the office note, the words of the Constitution"], ["press", "The newspaper", "Headlines, an editorial, an interview, the portrait of a life"], ["thought1", "Philosophy: old wisdom", "How we know, work without grasping, the four truths, the chariot"], ["thought2", "Philosophy: modern voices", "Non-violence, a speech in Chicago, what time is, the use of doubt"], ["langhist", "The history of Hindi", "From Sanskrit to Hindi, Hindi and Urdu, Braj and Awadhi, borrowed words"], ["langform", "How the language works", "The silent a, joining sounds, compounds, one sentence five ways"], ["langlife", "The life of words", "Body idioms, proverbs, sound words, the art of politeness"], ["bhakti1", "Poets: Kabir, Rahim, Raidas", "Old couplets and songs, word by word"], ["bhakti2", "Poets: Tulsidas, Surdas, Meera", "The great singers of devotion"], ["riti", "Poets: from Bihari to modern Hindi", "A river in a cup, talking with the eyes, one’s own language, who were we"], ["ghazal", "Couplets: Mir, Ghalib, Nazir", "The heart of the Urdu couplet in Hindi letters"], ["poetics", "How poems are made", "Counting the doha, the chaupai, figures of speech, the nine moods"], ["oldtales", "Old tales", "The talking tortoise, the golden deer, the king and the ghost, the clever poet"], ["classics", "Classic stories", "Guleri, Premchand and Tagore, retold in easy words"], ["craft", "The craft of prose", "Who is telling, dialogue, description, irony"], ["forms", "Plays, diaries, journeys", "A scene from a play, a life told, a travel text, a letter"], ["critic", "Reading like a critic", "Read a poem closely, review a book, compare two poems, the critic’s words"], ["master", "Mastery", "Translate a poem, change the tone, a speech for students, the last letter"], ["cinema", "Cinema in Hindi", "The first film, on the set, arguing about a film, the man behind the light"], ["music", "Music and dance", "Ragas and their hours, the language of the drum, feet that tell stories, master and pupil"], ["festival", "Festivals of the year", "Diwali, Holi, the kites of January, seven steps of a wedding"], ["nature", "Nature and travellers", "The cranes of Khichan, women who held the trees, the tiger’s path, a river speaks"], ["digital", "Phones and machines", "Updates, artificial intelligence, a trick on the phone, a day without signal"], ["work", "Business Hindi", "A first meeting, a fair price, an honest apology, the last day of work"], ["dialects", "The Hindi of the street", "Mumbai Hindi, Bhojpuri, Hinglish, and the words of Urdu"], ["inner", "The inner life", "A quiet room inside, names of feelings, a letter to the child I was, a song of thanks"],
+    ].filter(([k]) => HP.adv[k]).map(([key, n, sub], i) => ({ key, as: "more", name: `${i + 9}. ${n}`, sub, list: HP.adv[key] })),
   ];
   // Two lessons only to speak, then all the letters, then small talk that can already be read (Hung, 25 Dec 2026).
   const PATH = "q1 q2 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 q3 q4 q5 q6".split(" ");
@@ -34,7 +49,7 @@
     let i = 0;
     return s.match(/^\s*/)[0] + v.replace(/#/g, () => nums[i++]) + s.match(/\s*$/)[0];
   };
-  const T = (s, ...a) => ((DICT && lookup(s)) || s).replace(/\{(\d)\}/g, (_, n) => a[n]); // interface text
+  const T = (s, ...a) => ((DICT && (DICT.ui[s] || lookup(s))) || s).replace(/\{(\d)\}/g, (_, n) => a[n]); // interface text
   const X = (s) => (DICT && DICT.text[s]) || s; // lesson text
   function translate(root) {
     if (!DICT) return;
@@ -66,12 +81,12 @@
       const o = l.raw || (l.raw = { ...l }), vi = isVi();
       l.track = t.as || t.key; l.sec = t.key; l.at = l.track === "start" ? HP.start.indexOf(l) + 1 : 0; l.no = i + 1;
       l.title = (vi && o.titleVi) || X(o.title); l.can = (vi && o.canVi) || X(o.can); l.tip = (vi && o.tipVi) || (o.tip && X(o.tip)); l.lineLabel = o.lineLabel && X(o.lineLabel);
-      l.intro = (o.intro || []).map(X);
+      l.intro = (o.intro || []).map(X); if (o.fill) l.fill = o.fill.map((f) => ({ ...f, q: X(f.q) })); if (o.task) l.task = { ...o.task, q: X(o.task.q), en: X(o.task.en), check: o.task.check.map(X) };
       l.words = (o.words || o.vocab || []).map(parseWord);
       l.lines = (o.dialogue || o.lines || []).map(parseLine);
       l.chat = (o.talk || []).map(parseLine);
       l.letters = (o.letters || []).map(([dev, rom, en, v]) => pair(dev, en, v, { rom }));
-      if (o.grammar) l.grammar = o.grammar.map((g) => ({ h: X(g.h), p: g.p && X(g.p), ex: g.ex.map((e) => { const [dev, en] = e.split("|"); return `${dev}|${X(en)}|${exVoice(en)}`; }) }));
+      if (o.grammar) l.grammar = o.grammar.map((g) => ({ h: X(g.h), p: g.p && X(g.p), ex: g.ex.map((e) => { const [dev, en, v] = e.split("|"); return `${dev}|${(vi && v) || X(en)}|${exVoice(en)}`; }) }));
       if (o.quiz) l.quiz = o.quiz.map((q) => ({ ...q, q: X(q.q), o: q.o.map(X), why: q.why && X(q.why) }));
       LESSONS.push(l);
       l.letters.forEach((x) => { INDEX["L:" + x.dev] = { dev: x.dev, en: x.rom + " · " + strip(x.en), alt: strip(x.alt), rom: x.rom }; });
@@ -108,15 +123,22 @@
   const nextIn = (list) => { const d = done(); return list.find((l) => !d.has(l.id)); };
   const scriptDone = () => { const d = done(); return HP.script.every((l) => d.has(l.id)); };
   const nextLesson = () => { const d = done(), id = PATH.find((x) => !d.has(x)); return id ? byId[id] : null; };
-  const nextUp = () => nextLesson() || nextIn(HP.script) || nextIn(HP.course) || nextIn(FURTHER.map((id) => byId[id])) || nextIn(HP.conv);
+  const nextUp = () => nextLesson() || nextIn(HP.script) || nextIn(HP.course) || nextIn(FURTHER.map((id) => byId[id])) || nextIn(TRACKS.slice(8).flatMap((t) => t.list)) || nextIn(HP.conv);
   const guest = () => !!(S.user && S.user.guest);
 
   const ACCOUNT = ["/signup", "/login", "/forgot", "/recover", "/reset", "/me"];
   async function api(path, body) {
     if (guest() && !ACCOUNT.includes(path)) { const j = HPGuest.call(path, body); if (!HPGuest.kept() && !api.warned) { api.warned = true; toast("This browser does not keep data. Your progress is lost when you close it."); } return j; }
+    if (HPOff.waiting() && !ACCOUNT.includes(path)) await HPOff.send(raw);
+    let j; try { j = await raw(path, body); } catch { return HPOff.call(path, body); }
+    if (j.status === 401 && j.error === "login_required") { S.user = null; location.hash = "#/"; }
+    HPOff.keep(path, j, raw);
+    return j;
+  }
+  async function raw(path, body) {
     const r = await fetch("/api" + path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({ ok: false, error: "Bad answer from the server." }));
-    if (r.status === 401 && j.error === "login_required") { S.user = null; location.hash = "#/"; }
+    if (!j.ok) j.status = r.status;
     return j;
   }
   async function refresh() {
@@ -148,7 +170,7 @@
     speak.last = text; speak.lastV = v;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     if (player) player.pause();
-    player = new Audio(`/audio/${v}/${c.id}.mp3`);
+    player = new Audio(HPOff.audio(`/audio/${v}/${c.id}.mp3`));
     player.preservesPitch = true; player.playbackRate = opt.slow ? 0.65 : 1;
     player.play().catch((e) => { if (e.name !== "AbortError" && e.name !== "NotAllowedError") speakDevice(text, opt.slow); });
   }
@@ -160,8 +182,48 @@
     speechSynthesis.speak(u);
     if (S.voicesChecked && !S.voice && !speak.warned) { speak.warned = true; toast("No Hindi voice found on this device. See About for how to add one."); }
   }
-  const sayBtn = (text, voice = "", slow = true) => `<span class="says"><button class="say" data-say="${esc(text)}" data-v="${voice}" aria-label="Listen">🔊</button>${slow ? `<button class="say slow" data-say="${esc(text)}" data-v="${voice}" data-slow="1" aria-label="Listen slowly">slow</button>` : ""}</span>`;
-  const WOMEN = ["Meena", "मीना", "अनु", "सीमा", "लान", "पत्नी", "नेहा", "दादी", "कविता", "रीना", "पूजा", "गीता", "बेटी", "माँ"];
+  const sayBtn = (text, voice = "", slow = true, mic = "") => `<span class="says"><button class="say" data-say="${esc(text)}" data-v="${voice}" aria-label="Listen">🔊</button>${slow ? `<button class="say slow" data-say="${esc(text)}" data-v="${voice}" data-slow="1" aria-label="Listen slowly">slow</button>` : ""}${mic}</span>`;
+  // ---------- speaking check (hear.js + /api/hear) ----------
+  const micBtn = (text) => (HPHear.can() ? `<button class="say mic" data-mic="${esc(text)}" aria-label="Say it and let the computer check">🎤</button>` : "");
+  const duoBtn = (text) => (HPHear.can() ? `<button class="say mic" data-mic="${esc(text)}" data-duo="1" aria-label="Record yourself and compare">🎤</button>` : "");
+  const voiceBtn = (text) => (HPHear.long(text) ? micBtn(text) : duoBtn(text));
+  const HEAR = { "breath+": "{0} in {1}: let out more air after it.", "breath-": "{0} in {1}: hold the air back.", curl: "{0} in {1}: curl the tip of the tongue up and back.", teeth: "{0} in {1}: put the tip of the tongue on the teeth.", long: "{0} in {1}: make it longer.", short: "{0} in {1}: make it shorter." };
+  let mineUrl = null, micRun = 0;
+  async function mic(btn) {
+    const text = btn.dataset.mic, duo = !!btn.dataset.duo, host = btn.closest(".line, tr, .lit, .talkrow, .row") || btn.parentElement, next = host.nextElementSibling;
+    let box = next && (next.classList.contains("heard") ? next : next.classList.contains("heardrow") ? $(".heard", next) : null);
+    if (HPHear.busy()) { const was = document.querySelector(".mic.on"); HPHear.stop(); if (was === btn) return; }
+    const run = ++micRun; document.querySelectorAll(".heard").forEach((e) => e !== box && (e.closest(".heardrow") || e).remove()); document.querySelectorAll(".mic.on").forEach((e) => e.classList.remove("on"));
+    if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (!box) { box = document.createElement("div"); box.className = "heard"; box.setAttribute("role", "status"); if (host.tagName === "TR") { const r = document.createElement("tr"), c = document.createElement("td"); r.className = "heardrow"; c.colSpan = 3; c.append(box); r.append(c); host.after(r); } else host.after(box); }
+    box._btn = btn;
+    let ok = false; try { ok = localStorage.getItem("hp-mic") === "1"; } catch {}
+    if (!ok && !duo) { box.innerHTML = `<p>Say it, and the computer writes down what it understood.</p><p class="small muted">Your recording goes to Cloudflare, where a speech program (Whisper) turns it into text. Hindi Path does not keep it.</p><button class="btn primary sm" data-micok="1">OK, use the microphone</button>`; return; }
+    box.innerHTML = `<p><b>Speak now.</b> <span>It stops by itself when you are silent.</span></p><div class="vu"><i></i></div>`; btn.classList.add("on");
+    let blob;
+    try { const bar = $(".vu i", box); blob = await HPHear.listen(12, (l) => { bar.style.width = Math.min(100, l * 450) + "%"; }); }
+    catch (e) { btn.classList.remove("on"); box.innerHTML = `<p>The microphone is closed. Allow it for this page in your browser. Inside Zalo or Facebook, open the page in Safari or Chrome first.</p>`; return; }
+    btn.classList.remove("on"); if (run !== micRun || !box.isConnected) return;
+    const again = `<button class="btn sm" data-mic="${esc(text)}" data-in="1">🎤 <span>Try again</span></button>`;
+    if (mineUrl) URL.revokeObjectURL(mineUrl); mineUrl = URL.createObjectURL(blob);
+    if (duo) {
+      const both = async () => { const a = new Audio(mineUrl); await new Promise((r) => { a.onended = r; a.onerror = r; a.play().catch(r); }); if (run === micRun && box.isConnected) setTimeout(() => speak(text), 250); };
+      box.innerHTML = `<p><b>First you, then the teacher.</b> <span>Do they sound the same? For one short sound your ear is a better judge than the computer.</span></p><div class="row"><button class="btn sm" data-both="1">▶ <span>Both again</span></button>${again.replace('data-in', 'data-duo="1" data-in')}</div>`; box._both = both; return both();
+    }
+    box.innerHTML = `<p>Listening to it …</p>`;
+    try {
+      const w = await HPHear.wav(await blob.arrayBuffer()); if (!w) { box.innerHTML = `<p>I could not hear a voice. Come closer to the microphone.</p>${again}`; return; }
+      const heard = await HPHear.ask(w); if (run !== micRun || !box.isConnected) return;
+      const r = HPHear.compare(text, heard), cls = (v) => (v >= 0.9 ? "good" : v >= 0.6 ? "near" : "miss"), top = r.score >= 0.93 && r.words.every((x) => x.score >= 0.9) ? "Very good. A Hindi speaker would understand you." : r.score >= 0.75 ? "Almost. Look at the coloured words." : r.score >= 0.4 ? "Partly understood. Listen once more, then say it slowly." : "Not understood yet. Listen first, then try again.";
+      box.innerHTML = `<p class="big"><b>${top}</b></p><p class="hw-words">${r.words.map((x) => `<span class="${cls(x.score)}"><span class="hi" lang="hi">${esc(x.t)}</span><span class="rom">${esc(roman(x.t))}</span></span>`).join(" ")}</p>
+        <p class="small"><span>The computer understood:</span> <span class="hi" lang="hi">${heard.trim() ? esc(heard) : "…"}</span></p>${r.score >= 0.4 && r.tips.length ? `<ul class="small">${r.tips.slice(0, 3).map(([k, ch, w2]) => `<li class="tx">${T(HEAR[k], `<b class="hi" lang="hi">${ch}</b>`, `<span class="hi" lang="hi">${esc(w2)}</span>`)}</li>`).join("")}</ul>` : ""}
+        <div class="row"><button class="btn sm" data-mymic="1">▶ <span>My voice</span></button><button class="btn sm" data-say="${esc(text)}" data-v="">🔊 <span>The teacher</span></button>${again}</div><p class="small muted">The computer guesses whole words, so it can miss a small mistake, or misunderstand a good sentence. Compare the two voices yourself too.</p>`;
+      api("/practice", { n: 1, correct: r.score >= 0.75 ? 1 : 0 });
+    } catch (e) {
+      box.innerHTML = `<p>${e.message === "day" ? "The free listening time for today is used up. It starts again tomorrow. You can still compare the two voices." : e.message === "slow" ? "That was a lot in a short time. Wait a few minutes." : "The check does not answer now. You can still compare the two voices."}</p><div class="row"><button class="btn sm" data-mymic="1">▶ <span>My voice</span></button><button class="btn sm" data-say="${esc(text)}" data-v="">🔊 <span>The teacher</span></button>${again}</div>`;
+    }
+  }
+  const WOMEN = ["Meena", "मीना", "अनु", "सीमा", "लान", "पत्नी", "नेहा", "दादी", "नानी", "आंटी", "चाची", "अनु", "कविता", "रीना", "पूजा", "गीता", "बेटी", "माँ"];
   const lineVoice = (who) => (!who ? "" : WOMEN.includes(who) ? "f" : "m");
   function exVoice(en) { return exV(en); }
   const exV = (en) => (/man \/ woman/.test(en) ? "m" : /\(woman|woman\)/.test(en) ? "f" : /\(man/.test(en) ? "m" : "");
@@ -180,9 +242,9 @@
     const link = (href, label, key, extra = "") => `<a href="${href}" ${active === key ? 'aria-current="page"' : ""}>${label}${extra}</a>`;
     $("#top").innerHTML = `<div class="wrap bar"><a class="brand" href="#/${S.user ? "home" : ""}"><b lang="hi">ह</b><span>Hindi Path</span></a>
       <nav aria-label="Main">${S.user
-        ? link("#/home", "Today", "home") + link("#/learn", isVi() ? "Bài" : "Lessons", "learn") + (FULL_ && FULL_.length ? link("#/videos", "Videos", "videos") : "") + link("#/talk", "Talk", "talk") + link("#/review", isVi() ? "Ôn" : "Review", "review", due ? `<span class="n">${due}</span>` : "") + link("#/sounds", "Sounds", "sounds") + link("#/write", `<span class="wr">Write</span>`, "write") + link("#/progress", "Progress", "progress") + link("#/settings", `<span class="full">Settings</span><span class="ico" role="img" aria-label="Settings">⚙</span>`, "settings")
+        ? link("#/home", "Today", "home") + link("#/learn", isVi() ? "Bài" : "Lessons", "learn") + (FULL_ && FULL_.length ? link("#/videos", "Videos", "videos") : "") + link("#/talk", "Talk", "talk") + link("#/review", isVi() ? "Ôn" : "Review", "review", due ? `<span class="n">${due}</span>` : "") + link("#/sounds", "Sounds", "sounds") + link("#/write", `<span class="wr">Write</span>`, "write") + link("#/test", `<span class="wr">Tests</span>`, "test") + link("#/progress", "Progress", "progress") + link("#/settings", `<span class="full">Settings</span><span class="ico" role="img" aria-label="Settings">⚙</span>`, "settings")
         : link("#/about", "About", "about") + `<a href="https://pureeye.art/" target="_blank" rel="noopener">pureeye.art ↗</a>`}</nav></div>`;
-    $("#foot").innerHTML = `<div class="wrap">Made by <a href="https://pureeye.art/" target="_blank" rel="noopener">Phùng Quang Hưng · pureeye.art</a>. Hindi Path is free and non-commercial. <a href="#/about">About, method, sources and credits</a></div>`;
+    $("#foot").innerHTML = `<div class="wrap">Made by <a href="https://pureeye.art/" target="_blank" rel="noopener">Phùng Quang Hưng · pureeye.art</a>. Hindi Path is free and non-commercial. <a href="#/about">About, method, sources and credits</a>${S.user ? ` · <a href="#/offline">Learn without internet</a>` : ""}</div>`;
   }
   const page = (html) => { $("#main").innerHTML = `<div class="wrap">${html}</div>`; tieLayout($("#main")); window.scrollTo(0, 0); };
 
@@ -226,9 +288,11 @@
           <li data-n="3">Seven lessons open the language of prayer, song and spiritual talks.</li>
           <li data-n="4">Twelve lessons go further: if and when, who and which, idioms and big numbers.</li>
           <li data-n="5">Six stories to read, with questions about what you understood.</li>
-          <li data-n="6">Twenty more conversations to act out: taxi, hotel, doctor, phone, temple.</li>
-          <li data-n="7">Recorded voices, and a trainer for the sounds learners mix up.</li>
-          <li data-n="8">Daily review brings each word back just before you would forget it.</li>
+          <li data-n="7">Twelve advanced sections let you talk freely: your life, opinions, work, nature, film, meditation, a speech.</li>
+          <li data-n="8">Ten sections teach you to write, from a message to a story, and ten more explain advanced grammar.</li>
+          <li data-n="11">Twelve long texts with full translations: a journey, a letter, a news report, a speech. You translate them in both directions.</li>
+          <li data-n="9">Recorded voices, and a trainer for the sounds learners mix up.</li>
+          <li data-n="10">Daily review brings each word back just before you would forget it.</li>
         </ul>
         <p class="small muted">Free. No ads. <a href="#/about">How it works and where the lessons come from</a></p>
       </div>
@@ -272,6 +336,7 @@
         <div class="todo ${lessonToday ? "done" : ""}"><div class="num">${lessonToday ? "✓" : "2"}</div><div class="grow"><b>${lessonToday ? "Lesson done today" : "New lesson"}</b><br><span class="muted">${nx ? `Next: <i class="tx">${esc(nx.title)}</i>` : "You have finished every lesson. Keep reviewing."}</span></div>${nx ? `<a class="btn ${s.due ? "" : "primary"}" href="#/lesson/${nx.id}">${lessonToday ? "One more" : "Start"}</a>` : ""}</div>
         <div class="todo"><div class="num">3</div><div class="grow"><b>Write by hand</b><br><span class="muted">Five minutes of tracing and writing from memory fixes the letters.</span></div><a class="btn" href="#/write">Write</a></div>
         <div class="todo"><div class="num">4</div><div class="grow"><b>Talk</b><br><span class="muted">Act out a conversation: in a taxi, at the doctor, on the phone.</span></div><a class="btn" href="#/talk">Talk</a></div>
+        <div class="todo"><div class="num">5</div><div class="grow"><b>Test yourself</b><br><span class="muted">Practice tests like the Aarambhika exam for a Hindi certificate from India.</span></div><a class="btn" href="#/test">Tests</a></div>
       </div>
       ${guest() ? `<div class="note"><b>You are learning without an account.</b> <span>Your progress is saved only in this browser, on this device.</span> <a href="#/signup">Create a free account</a> <span>to keep it safe. What you have learned so far comes along.</span></div>` : ""}
       ${S.user.has_code ? "" : `<div class="note"><b>Save a recovery code.</b> It lets you back in if you forget your password. <a href="#/settings">Make one in Settings</a></div>`}
@@ -283,16 +348,16 @@
   function learn() {
     shell("learn");
     const d = done(), nx = nextUp();
-    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”. First you try a few simple sentences, then you learn the characters, then everything else. A lesson counts as finished when you score ${PASS}% or more in its practice.</p>` + TRACKS.map((t) => {
+    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”. First you try a few simple sentences, then you learn the characters, then everything else. A lesson counts as finished when you score ${PASS}% or more in its practice.</p><p><a class="btn sm" href="#/offline">⤓ <span>Download for learning without internet</span></a></p>${[["Start here", 0, 8], ["Advanced talking", 8, 20], ["Writing", 20, 30], ["Advanced grammar", 30, 40], ["Long texts and translation", 40, 44], ["Academic Hindi and science", 44, 51], ["History, society, ideas", 51, 57], ["The Hindi language", 57, 60], ["Poetry", 60, 65], ["Stories and criticism", 65, 71], ["Life in India today", 71, 79]].map(([n, a, b]) => [n, a, Math.min(b, TRACKS.length)]).filter(([, a, b]) => b > a).map(([n, a, b]) => `<details class="jumps"><summary>${n} <span class="muted">${a + 1} – ${b}</span></summary><div class="jump">${TRACKS.slice(a, b).map((t) => `<button class="btn sm ghost" data-jump="${t.key}">${t.name}</button>`).join("")}</div></details>`).join("")}<p><a class="btn sm" href="#/test">Test yourself</a></p>` + TRACKS.map((t) => {
       const n = t.list.filter((l) => d.has(l.id)).length;
-      return `<section class="track card"><h2>${t.name} <small>${n} of ${t.list.length} finished</small></h2><p class="muted">${t.sub}</p><div class="meter" role="img" aria-label="${n} of ${t.list.length} finished"><i style="width:${(100 * n) / t.list.length}%"></i></div><div style="margin-top:14px">` +
-        t.list.map((l) => `<a class="lesson ${d.has(l.id) ? "done" : ""} ${nx && nx.id === l.id ? "next" : ""}" href="#/lesson/${l.id}"><span class="no">${l.no}</span><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : nx && nx.id === l.id ? "Next →" : "Open"}</span></a>`).join("") + `</div></section>`;
-    }).join(""));
+      return `<section class="track card" id="sec-${t.key}"><h2>${t.name} <small>${n} of ${t.list.length} finished</small></h2><p class="muted">${t.sub}</p><div class="meter" role="img" aria-label="${n} of ${t.list.length} finished"><i style="width:${(100 * n) / t.list.length}%"></i></div><div style="margin-top:14px">` +
+        t.list.map((l) => `<a class="lesson ${d.has(l.id) ? "done" : ""} ${nx && nx.id === l.id ? "next" : ""}" href="#/lesson/${l.id}"><span class="no">${l.no}</span><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : nx && nx.id === l.id ? "Next →" : "Open"}${HPOff.has(l.id) ? `<small class="ondev" title="On this device">⤓</small>` : ""}</span></a>`).join("") + `</div></section>`;
+    }).join("") + `<p class="center"><a href="#/videos">Video lessons</a> · <a href="${chLists}" target="_blank" rel="noopener">All playlists on YouTube</a></p>`);
   }
 
   // ---------- videos: the whole course as long, slow video lessons, for people who learn only by watching ----------
   let FULL_ = null; const fulls = fetch("/video/full.json").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : [])).then((j) => { FULL_ = j; if (j.length && shown !== null) shell(shown); }).catch(() => { FULL_ = []; });
-  const LEVELS = [["Beginner", (n) => n <= 20], ["Everyday Hindi", (n) => n > 20 && n <= 39], ["Going further", (n) => n > 39 && n <= 64], ["Conversations", (n) => n > 64]];
+  const LEVELS = [["Beginner", (n) => n <= 20], ["Everyday Hindi", (n) => n > 20 && n <= 39], ["Going further", (n) => n > 39 && n <= 64], ["Conversations", (n) => n > 64 && n <= 84], ["Academic Hindi and science", (n) => n > 84 && n <= 112], ["History, society, ideas", (n) => n > 112 && n <= 136], ["The Hindi language", (n) => n > 136 && n <= 148], ["Poetry", (n) => n > 148 && n <= 168], ["Stories and criticism", (n) => n > 168 && n <= 192], ["Life in India today", (n) => n > 192]];
   const seenV = (id) => { let l = []; try { l = JSON.parse(localStorage.getItem("hp_seen") || "[]"); } catch {} if (id && !l.includes(id)) { l.push(id); try { localStorage.setItem("hp_seen", JSON.stringify(l)); } catch {} } return l; };
   const mins = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
   async function videosPage(id) {
@@ -301,8 +366,8 @@
     const k = FULL_.findIndex((v) => v.id === id), v = FULL_[k];
     if (!v) {
       const next = FULL_.find((x) => !seen.includes(x.id)) || FULL_[0];
-      return page(`<h1>Video lessons</h1><p class="muted">Learn Hindi only by watching. The lessons are slow. Every sentence comes several times, and a circle shows when it is your turn to speak. Watch them in order.</p><p><a class="btn primary" href="#/videos/${next.id}">▶ <span>${seen.length ? "Continue" : "Start"}</span> → ${next.no}. ${esc(name(next))}</a></p>
-        ${LEVELS.map(([t, ok]) => { const l = FULL_.filter((x) => ok(x.no)); return l.length ? `<h2>${t}</h2><div class="vgrid">${l.map((x) => `<a class="vcard" href="#/videos/${x.id}"><img src="/video/${x.id}.jpg" alt="" loading="lazy" width="480" height="270"><b>${x.no}. ${esc(name(x))}</b><span class="small muted">${mins(x.dur)}${seen.includes(x.id) ? " · ✓" : ""}</span></a>`).join("")}</div>` : ""; }).join("")}`);
+      return page(`<h1>Video lessons</h1><p class="muted">Learn Hindi only by watching. The lessons are slow. Every sentence comes several times, and a circle shows when it is your turn to speak. Watch them in order.</p><p class="small"><a href="#/offline">⤓ <span>Download for learning without internet</span></a></p><p><a class="btn primary" href="#/videos/${next.id}">▶ <span>${seen.length ? "Continue" : "Start"}</span> → ${next.no}. ${esc(name(next))}</a></p>
+        ${LEVELS.map(([t, ok]) => { const l = FULL_.filter((x) => ok(x.no)); return l.length ? `<h2>${t}</h2><div class="vgrid">${l.map((x) => `<a class="vcard" href="#/videos/${x.id}"><img src="/video/${x.id}.jpg" alt="" loading="lazy" width="480" height="270"><b>${x.no}. ${esc(name(x))}</b><span class="small muted">${mins(x.dur)}${seen.includes(x.id) ? " · ✓" : ""}</span></a>`).join("")}</div>` : ""; }).join("")}${listCard(await ytLists)}`);
     }
     const nx = FULL_[k + 1], pv = FULL_[k - 1];
     page(`<p class="small muted"><a href="#/videos">← Videos</a> · <span>lesson ${v.no}</span></p><h1>${esc(name(v))}</h1>
@@ -318,7 +383,7 @@
     shell("talk");
     const d = done();
     const row = (l, note) => `<a class="lesson ${d.has(l.id) ? "done" : ""}" href="#/lesson/${l.id}"><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : note}</span></a>`;
-    const more = [["start", "Speak first"], ["small", "Small talk"], ["core", "Everyday Hindi"], ["more", "Going further"], ["read", "Stories to read"]].map(([k, n]) => [n, TRACKS.find((t) => t.key === k).list.filter((l) => k === "start" || k === "small" || twoSpeak(l))]).filter(([, a]) => a.length);
+    const more = [["start", "Speak first"], ["small", "Small talk"], ["core", "Everyday Hindi"], ["more", "Going further"], ["read", "Stories to read"], ...TRACKS.slice(8).filter((t) => t.list.some(twoSpeak)).map((t) => [t.key, t.name.replace(/^\d+\. /, "")])].map(([k, n]) => [n, TRACKS.find((t) => t.key === k).list.filter((l) => k === "start" || k === "small" || twoSpeak(l))]).filter(([, a]) => a.length);
     page(`<h1>Talk</h1><p class="muted">Pick a situation. Listen to the whole conversation, take a part and act it out, then swap parts. You can start with any of them.</p>
       <p><button class="btn primary" data-rand="1">Surprise me</button></p>` +
       PLACES.map(([k, n]) => `<section class="track card"><h2>${n}</h2>${HP.conv.filter((l) => l.s === k).map((l) => row(l, l.lv === 1 ? "Easy" : "A bit longer")).join("")}</section>`).join("") +
@@ -330,16 +395,16 @@
     const my = ++playing, l = L && L.l, btn = $("[data-playall]"); if (!l) return;
     btn.dataset.playall = "stop"; btn.textContent = "■ Stop";
     const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), here = () => my === playing && L && L.l === l && L.steps[L.step] === "read";
-    const rows = document.querySelectorAll(".line");
+    const rows = document.querySelectorAll(l.paras ? ".ltx .sen" : ".line"), label = btn.dataset.label || "▶ Play the whole conversation";
     for (let i = 0; i < l.lines.length && here(); i++) {
       const x = l.lines[i]; rows[i].classList.add("now"); rows[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
       speak(x.dev, { voice: lineVoice(x.who) }); const viaClip = !!clip(HP.sayText(x.dev)), t0 = Date.now(); await wait(400);
       while (here() && Date.now() - t0 < 15000 && (viaClip ? player && !player.ended && !player.error : "speechSynthesis" in window && speechSynthesis.speaking)) await wait(80);
       rows[i].classList.remove("now"); if (here()) await wait(350);
     }
-    if (my === playing && btn.isConnected) { btn.dataset.playall = "1"; btn.textContent = "▶ Play the whole conversation"; }
+    if (my === playing && btn.isConnected) { btn.dataset.playall = "1"; btn.textContent = label; }
   }
-  const stopAll = () => { playing++; if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); const b = $("[data-playall]"); if (b) { b.dataset.playall = "1"; b.textContent = "▶ Play the whole conversation"; } document.querySelectorAll(".line.now").forEach((e) => e.classList.remove("now")); };
+  const stopAll = () => { playing++; if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); const b = $("[data-playall]"); if (b) { b.dataset.playall = "1"; b.textContent = b.dataset.label || "▶ Play the whole conversation"; } document.querySelectorAll(".line.now,.sen.now").forEach((e) => e.classList.remove("now")); };
 
   // ---------- letters that people write in two ways: [css class, language form of the font] ----------
   const TWO = { "ख": ["old", "hi"], "झ": ["", "ne"], "ल": ["", "mr"], "श": ["", "mr"], "ऋ": ["old", "hi"], "१": ["old", "hi"], "५": ["old", "hi"], "८": ["old", "hi"], "९": ["old", "hi"] };
@@ -347,11 +412,13 @@
 
   // ---------- drawing pad ----------
   function pad(glyph, id = "pad") {
+    if (HPWrite.has(glyph)) return HPWrite.pad(glyph);
     return `<div class="pad" id="${id}"><div class="guide" lang="hi" style="font-size:${glyph.length > 1 ? 130 : 190}px">${esc(glyph)}</div><canvas aria-label="Trace the letter here"></canvas></div>
       <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-pad="clear">Clear</button><button class="btn sm" data-pad="guide">Hide the letter</button></div>`;
   }
   function initPad(root = document) {
-    const box = $(".pad", root); if (!box) return;
+    HPWrite.init(root);
+    const box = $(".pad", root); if (!box || box.closest(".hwpad")) return;
     const c = $("canvas", box), ctx = c.getContext("2d");
     const fit = () => { const r = box.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2; ctx.scale(2, 2); ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#251c14"; };
     fit();
@@ -436,19 +503,19 @@
     const l = byId[id]; C = null;
     if (!l) return learn();
     shell(l.track === "conv" ? "talk" : "learn");
-    const steps = l.track === "script" ? ["intro", "letters", "words", "practice"] : l.track === "start" ? ["say", "chat", "peek", "practice"] : ["read", "words", "grammar", "practice"];
+    const steps = l.track === "script" ? ["intro", "letters", "words", "practice"] : l.track === "start" ? ["say", "chat", "peek", "practice"] : ["read", "words", "grammar", ...(l.paras ? ["translate"] : []), ...(l.fill ? ["write"] : []), "practice"];
     L = { l, steps, step: 0, letter: 0, qs: null, qi: 0, firstRight: 0, asked: 0, retry: [], answered: false, pick: [] };
     drawLesson();
   }
   const altLang = () => (isVi() ? "en" : "vi");
   const toolbar = () => `<div class="tools"><button class="btn sm ghost" data-toggle="roman" aria-pressed="${S.roman}">${S.roman ? "✓" : "○"} Roman letters</button><button class="btn sm ghost" data-toggle="vi" aria-pressed="${S.vi}">${S.vi ? "✓" : "○"} <span lang="${altLang()}">${isVi() ? "English" : "Tiếng Việt"}</span></button>${L && ["read", "grammar"].includes(L.steps[L.step]) ? tieBtn() : ""}</div>`;
   function wordsTable(words) {
-    return `<table class="words">${words.map((w) => `<tr><td class="s">${sayBtn(w.dev)}</td><td>${hi(w.dev)}${S.roman ? `<br>${rom(w.dev)}` : ""}</td><td>${esc(w.en)}${S.vi && w.alt ? `<br><span class="muted small" lang="${altLang()}">${esc(w.alt)}</span>` : ""}</td></tr>`).join("")}</table>`;
+    return `<table class="words">${words.map((w) => `<tr><td class="s">${sayBtn(w.dev, "", true, voiceBtn(w.dev))}</td><td>${hi(w.dev)}${S.roman ? `<br>${rom(w.dev)}` : ""}</td><td>${esc(w.en)}${S.vi && w.alt ? `<br><span class="muted small" lang="${altLang()}">${esc(w.alt)}</span>` : ""}</td></tr>`).join("")}</table>`;
   }
   // ---------- introduction videos: /video/list.json says which lessons have one and which subtitles exist ----------
   let VID = null; const vids = fetch("/video/list.json").then((r) => r.json()).then((j) => { VID = j; }).catch(() => { VID = { langs: [], ids: {} }; });
   // iPhones refused every video (error 4) while the subtitle tracks stood in the page from the start. So the player begins without them and gets them when the film is known.
-  const film = (id, dom = "", more = "") => `<video ${dom ? `id="${dom}"` : ""} data-id="${id}" data-try="${more ? more.split("|")[0] : 1}" controls playsinline preload="${more ? "auto" : "metadata"}" ${more ? "" : `poster="/video/${id}.jpg"`} src="${more ? more.split("|")[1] : `/video/${id}.mp4?v=2`}"></video>`;
+  const film = (id, dom = "", more = "") => `<video ${dom ? `id="${dom}"` : ""} data-id="${id}" data-try="${more ? more.split("|")[0] : 1}" controls playsinline preload="${more ? "auto" : "metadata"}" ${more ? "" : `poster="/video/${id}.jpg"`} src="${more ? more.split("|")[1] : HPOff.film(id) || `/video/${id}.mp4?v=2`}"></video>`;
   // /oops/... leaves only the lesson and a number in the server count
   const oops = (id, what) => { fetch(`/oops/${id}/${what}`, { cache: "no-store" }).catch(() => {}); };
   const onFilm = (type, f) => document.addEventListener(type, (e) => { const v = e.target; if (v && v.tagName === "VIDEO" && v.dataset.id) f(v, v.dataset.id); }, true);
@@ -471,6 +538,8 @@
     const box = v.parentNode, n = Number(v.dataset.try), say = (t) => { let p = box.querySelector(".vnote"); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("p"); p.className = "small vnote"; p.setAttribute("role", "status"); (box.querySelector("video") || box.firstElementChild).after(p); } p.textContent = T(t); };
     oops(id, `error-${n}-${v.error ? v.error.code : 0}${v.dataset.meta ? "-late" : ""}`);
     const again = (src) => { const d = document.createElement("div"); d.innerHTML = film(id, v.id, `${n + 1}|${src}`); const w = d.firstElementChild; w.dataset.bare = "1"; v.replaceWith(w); return w; };
+    if (n === 1 && HPOff.film(id)) { const u = await HPOff.filmBlob(id).catch(() => ""); if (u && v.isConnected) return void again(u); }
+    if (!HPOff.online()) return say(HPOff.film(id) ? "This video does not play here. Please try another browser." : "This video is not on this device. You need internet to watch it.");
     if (n === 1) return void again(`/video/${id}.mp4?v=2&t=2`);
     if (n === 2) {
       say("Loading the whole video. One moment.");
@@ -486,10 +555,16 @@
   });
   const ytFrame = (id) => `<iframe class="ytf" title="YouTube" src="https://www.youtube-nocookie.com/embed/${esc(YT[id])}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=${S.lang === "vi" ? "vi" : "en"}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   // this device could not play our files a moment ago: the next lessons show the YouTube player at once
-  const viaYt = (id) => { try { return !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
+  const viaYt = (id) => { try { return HPOff.online() && !HPOff.film(id) && !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
   // the same videos on YouTube: /data/yt.json = { lesson: youtube id }, written by the uploader
-  let YT = {}; fetch("/data/yt.json").then((r) => r.json()).then((j) => { YT = j; const f = L && $(".film"); if (f && !f.querySelector(".ytl")) f.insertAdjacentHTML("beforeend", ytLink(L.l.id)); }).catch(() => {});
-  const ytLink = (id) => (YT[id] ? `<p class="small ytl"><a href="https://youtu.be/${esc(YT[id])}" target="_blank" rel="noopener">▶ <span>Watch on YouTube</span></a></p>` : "");
+  let YT = {}; const ytj = (f) => fetch("/data/" + f).then((r) => r.json()).catch(() => ({}));
+  // ytlater.json = { lesson: [youtube id, time] }: scheduled on YouTube, the link appears when the video is public (5 minutes later)
+  Promise.all([ytj("yt.json"), ytj("ytlater.json")]).then(([j, w]) => { YT = j; for (const k in w) if (!YT[k] && Date.now() > w[k][1] + 3e5) YT[k] = w[k][0]; const f = L && $(".film"); if (f && !f.querySelector(".ytl")) f.insertAdjacentHTML("beforeend", ytLink(L.l.id)); }).catch(() => {});
+  // the playlists of the channel: /data/playlists.json (id, name, about, and both in Vietnamese)
+  const ytLists = ytj("playlists.json").then((x) => (Array.isArray(x) ? x : []));
+  const listUrl = (id) => `https://www.youtube.com/playlist?list=${encodeURIComponent(id)}`, chLists = "https://www.youtube.com/@LearnHindi108/playlists";
+  const listCard = (P) => (P.length ? `<div class="card" id="yt-lists"><h2>Our playlists on YouTube</h2><p class="muted">The same videos, sorted into lists. Choose one, press play, and YouTube shows one lesson after another.</p><div class="ylists">${P.map((x) => `<a class="ylist" href="${listUrl(x.id)}" target="_blank" rel="noopener"><b>▶ <i class="tx">${esc(isVi() ? x.vi : x.name)}</i></b><span class="small muted tx">${esc(isVi() ? x.avi : x.about)}</span></a>`).join("")}</div><p class="small"><a href="${chLists}" target="_blank" rel="noopener">All playlists on YouTube</a></p></div>` : "");
+  const ytLink = (id) => (YT[id] ? `<p class="small ytl"><a href="https://youtu.be/${esc(YT[id])}" target="_blank" rel="noopener">▶ <span>Watch on YouTube</span></a> · <a href="${chLists}" target="_blank" rel="noopener">All playlists on YouTube</a></p>` : "");
   function intro(l) {
     if (!VID) { vids.then(() => { if (L && L.l === l && L.step === 0 && VID.ids[l.id]) drawLesson(); }); return ""; }
     const sec = VID.ids[l.id]; if (!sec) return "";
@@ -498,6 +573,13 @@
   // the sentence as it was recorded (with its commas and question mark) for one word-by-word row
   const bare = (t) => t.replace(/[।?!,]/g, " ").replace(/\s+/g, " ").trim();
   function whole(l, row) { const k = row.map((w) => w[0]).join(" "); for (const t of [...l.lines, ...(l.chat || [])].flatMap((x) => [x.dev, ...x.dev.split(/(?<=[।?!])\s+/)])) if (bare(t) === k) return t; return k; }
+  // long texts (sections 41 to 44): the whole text in paragraphs, its translation beside it on request
+  const paras = (l) => l.paras.map((a, i) => l.lines.slice(a, l.paras[i + 1]));
+  const longText = (l) => `<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p><h2>The whole text</h2><p class="small muted">First read or listen to all of it, without stopping at every new word. Press a sentence to hear it.</p>
+    <div class="row" style="margin-bottom:12px"><button class="btn primary" data-playall="1" data-label="▶ Listen to the whole text">▶ Listen to the whole text</button><button class="btn" data-longtr="1" aria-expanded="false">Show the translation</button></div>
+    <div class="ltx">${paras(l).map((p) => `<div class="lpar"><p class="lhi" lang="hi">${p.map((x) => `<span class="sen" role="button" tabindex="0" data-say="${esc(x.dev)}">${esc(x.dev)}</span>`).join(" ")}</p><p class="ltr" hidden>${p.map((x) => esc(x.en)).join(" ")}</p></div>`).join("")}</div></div>`;
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-longtr]"); if (!b) return; const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the translation" : "Show the translation"; document.querySelectorAll(".ltx").forEach((x) => x.classList.toggle("two", on)); document.querySelectorAll(".ltr").forEach((x) => { x.hidden = !on; }); });
+  document.addEventListener("keydown", (e) => { if (e.target.classList && e.target.classList.contains("sen") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); } });
   function drawLesson() {
     const { l, steps, step } = L, name = steps[step];
     const head = `<p class="small muted">${l.track === "conv" ? `<a href="#/talk">← Talk</a>` : `<a href="#/learn">← Lessons</a>`} · <span>${TRACKS.find((t) => t.key === l.sec).name}</span> · <span>lesson ${l.no}</span></p><h1>${esc(l.title)}</h1><div class="steps" aria-hidden="true">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
@@ -508,28 +590,32 @@
       body = `<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p>${l.intro.map((p) => `<p>${p}</p>`).join("")}${l.tip ? `<div class="note"><b>Tip.</b> ${l.tip}</div>` : ""}</div>${nav("Meet the letters")}`;
     } else if (name === "letters") {
       const x = l.letters[L.letter];
-      body = `${toolbar()}<div class="card"><p class="small muted">Letter ${L.letter + 1} of ${l.letters.length}</p><div class="letter-grid"><div class="center"><div class="glyph" lang="hi">${esc(x.dev)}</div><div class="row" style="justify-content:center">${sayBtn(x.dev)}<span class="rom" style="font-size:1.6rem">${esc(x.rom)}</span></div><p style="margin-top:12px">${x.en}</p>${S.vi && x.alt ? `<p class="muted" lang="${altLang()}">${x.alt}</p>` : ""}${also(x.dev)}</div><div>${pad(x.dev)}<p class="small muted center" style="margin-top:8px">Trace it three times, then hide it and write it from memory. Say the sound each time.</p></div></div></div>
+      body = `${toolbar()}<div class="card"><p class="small muted">Letter ${L.letter + 1} of ${l.letters.length}</p><div class="letter-grid"><div class="center">${HPWrite.has(x.dev) ? HPWrite.show(x.dev) : `<div class="glyph" lang="hi">${esc(x.dev)}</div>`}<div class="row" style="justify-content:center">${sayBtn(x.dev, "", true, duoBtn(x.dev))}<span class="rom" style="font-size:1.6rem">${esc(x.rom)}</span></div><p style="margin-top:12px">${x.en}</p>${S.vi && x.alt ? `<p class="muted" lang="${altLang()}">${x.alt}</p>` : ""}${also(x.dev)}</div><div>${pad(x.dev)}<p class="small muted center" style="margin-top:8px">${HPWrite.has(x.dev) ? "Write it three times: with arrows, without them, then from memory. Say the sound each time." : "Trace it three times, then hide it and write it from memory. Say the sound each time."}</p></div></div></div>
         <div class="row spread" style="margin-top:18px"><button class="btn" data-letter="-1">Back</button><button class="btn primary" data-letter="1">${L.letter + 1 < l.letters.length ? "Next letter" : "Read some words"}</button></div>`;
     } else if (name === "say") {
       body = `<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p>${l.sec === "start" ? `<div class="note"><b>Let’s just try to speak.</b> <span>Two short lessons with simple sentences, only by ear. After them we learn properly, starting with the characters.</span></div>` : ""}<p class="small muted">${l.sec === "start" ? "Press 🔊, then say it aloud three times. Do not worry about the letters yet." : "Press 🔊, then say it aloud three times."}</p><div class="tools">${tieBtn()}</div>
-        ${l.lines.map((x) => `<div class="line"><div class="body">${tie(x.dev, x.en, `<span class="rom big">${esc(roman(x.dev))}</span><div class="en">${esc(x.en)}</div>${hi(x.dev, "faint")}`, "first", true)}${S.vi && x.alt ? `<div class="en small" lang="${altLang()}">${esc(x.alt)}</div>` : ""}</div>${sayBtn(x.dev)}</div>`).join("")}</div>
-        <div class="card"><h2>Word by word</h2><p class="small muted">Every sentence of this lesson in Hindi order. Press a word to hear it.</p>${l.lit.map((sen) => `<div class="lit">${sayBtn(whole(l, sen), "", false)}${sen.map(([dev, en, vi]) => `<button class="litw" data-say="${esc(dev)}"><span class="rom">${esc(roman(dev))}</span><span>${esc(isVi() ? vi : en)}</span></button>`).join("")}</div>`).join("")}<div class="note"><b>Tip.</b> <i class="tx">${l.tip}</i></div></div>${nav("Try a conversation")}`;
+        ${l.lines.map((x) => `<div class="line"><div class="body">${tie(x.dev, x.en, `<span class="rom big">${esc(roman(x.dev))}</span><div class="en">${esc(x.en)}</div>${hi(x.dev, "faint")}`, "first", true)}${S.vi && x.alt ? `<div class="en small" lang="${altLang()}">${esc(x.alt)}</div>` : ""}</div>${sayBtn(x.dev, "", true, micBtn(x.dev))}</div>`).join("")}</div>
+        <div class="card"><h2>Word by word</h2><p class="small muted">Every sentence of this lesson in Hindi order. Press a word to hear it.</p>${l.lit.map((sen) => `<div class="lit">${sayBtn(whole(l, sen), "", false, voiceBtn(whole(l, sen)))}${sen.map(([dev, en, vi]) => `<button class="litw" data-say="${esc(dev)}"><span class="rom">${esc(roman(dev))}</span><span>${esc(isVi() ? vi : en)}</span></button>`).join("")}</div>`).join("")}<div class="note"><b>Tip.</b> <i class="tx">${l.tip}</i></div></div>${nav("Try a conversation")}`;
     } else if (name === "chat") {
       if (!C || C.id !== l.id) C = { id: l.id, lines: l.chat, me: "you", i: 0, shown: false };
       page(head + `<div id="chat"></div>` + nav("Now meet the letters")); drawChat(true); return;
     } else if (name === "peek") {
       const k = l.peek;
       body = `<div class="card center"><h2>Read a word you already say</h2><div class="peek">${k.parts.map(([d, rm]) => `<div><div class="hi" lang="hi">${esc(d)}</div><span class="rom">${esc(rm)}</span></div>`).join(`<div class="plus" aria-hidden="true">+</div>`)}</div>
-        <div class="glyph word" lang="hi">${esc(k.dev)}</div><div class="row" style="justify-content:center">${sayBtn(k.dev)}<span class="rom" style="font-size:1.6rem">${esc(roman(k.dev))}</span></div><p style="font-size:1.2rem">${esc(isVi() ? k.vi : k.en)}</p><p class="tx">${esc(isVi() ? k.noteVi : k.note)}</p></div>${nav("Practise")}`;
+        <div class="glyph word" lang="hi">${esc(k.dev)}</div><div class="row" style="justify-content:center">${sayBtn(k.dev, "", true, voiceBtn(k.dev))}<span class="rom" style="font-size:1.6rem">${esc(roman(k.dev))}</span></div><p style="font-size:1.2rem">${esc(isVi() ? k.vi : k.en)}</p><p class="tx">${esc(isVi() ? k.noteVi : k.note)}</p></div>${nav("Practise")}`;
     } else if (name === "read") {
-      body = `${toolbar()}<div class="card"><p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p><h2>${l.lineLabel || "Conversation"}</h2><p class="small muted">Listen to each line, then say it aloud. Understanding comes before grammar.</p>
+      body = `${toolbar()}${l.paras ? longText(l) : ""}<div class="card">${l.paras ? "" : `<p class="muted">After this lesson you will be able to <i class="tx">${esc(l.can)}</i>.</p>`}<h2>${l.lineLabel || "Conversation"}</h2><p class="small muted">Listen to each line, then say it aloud. Understanding comes before grammar.</p>
         ${["core", "more", "read", "conv"].includes(l.track) && twoSpeak(l) ? `<div class="row" style="margin-bottom:12px"><button class="btn" data-playall="1">▶ Play the whole conversation</button><button class="btn ${l.track === "conv" ? "primary" : ""}" data-act="1">Act it out: take a part</button></div>` : ""}
-        ${l.lines.map((x) => `<div class="line">${x.who ? `<div class="who" lang="hi">${esc(x.who)}</div>` : ""}<div class="body">${tie(x.dev, x.en, `${hi(x.dev)}${S.roman ? `<br>${rom(x.dev)}` : ""}<div class="en">${esc(x.en)}</div>`)}</div>${sayBtn(x.dev, lineVoice(x.who))}</div>`).join("")}
+        ${l.lines.map((x) => `<div class="line">${x.who ? `<div class="who" lang="hi">${esc(x.who)}</div>` : ""}<div class="body">${tie(x.dev, x.en, `${hi(x.dev)}${S.roman ? `<br>${rom(x.dev)}` : ""}<div class="en">${esc(x.en)}</div>`)}</div>${sayBtn(x.dev, lineVoice(x.who), true, micBtn(x.dev))}</div>`).join("")}
         </div><div id="chat"></div>${nav("See the words")}`;
     } else if (name === "words") {
       body = `${toolbar()}<div class="card"><h2>Words</h2><p class="small muted">Cover the right-hand side and test yourself before you move on.</p>${wordsTable(l.words)}${l.track === "script" && l.tip ? `<div class="note"><b>Tip.</b> ${l.tip}</div>` : ""}</div>${nav(l.track === "script" ? "Practise" : l.track === "conv" ? "Say more" : "How it works")}`;
     } else if (name === "grammar") {
-      body = `${toolbar()}<div class="card gram"><h2>${l.track === "conv" ? "Say more" : "How it works"}</h2>${l.grammar.map((g) => `<h3>${esc(g.h)}</h3>${g.p ? `<p>${g.p.replace(/([\u0900-\u097F][\u0900-\u097F\u200d ]*[\u0900-\u097F]|[\u0900-\u097F])/g, '<span class="hi" lang="hi">$1</span>')}</p>` : ""}${g.ex.map((e) => { const [dev, en, vc] = e.split("|"); return `<div class="ex"><div class="row">${sayBtn(dev, vc)}<div class="body">${tie(dev, en, `${hi(dev)}${S.roman ? ` ${rom(dev)}` : ""}<br><span class="muted">${esc(en)}</span>`)}</div></div></div>`; }).join("")}`).join("")}</div>${nav("Practise")}`;
+      body = `${toolbar()}<div class="card gram"><h2>${l.track === "conv" ? "Say more" : "How it works"}</h2>${l.grammar.map((g) => `<h3>${esc(g.h)}</h3>${g.p ? `<p>${g.p.replace(/([\u0900-\u097F][\u0900-\u097F\u200d ]*[\u0900-\u097F]|[\u0900-\u097F])/g, '<span class="hi" lang="hi">$1</span>')}</p>` : ""}${g.ex.map((e) => { const [dev, en, vc] = e.split("|"); return `<div class="ex"><div class="row">${sayBtn(dev, vc, true, voiceBtn(dev))}<div class="body">${tie(dev, en, `${hi(dev)}${S.roman ? ` ${rom(dev)}` : ""}<br><span class="muted">${esc(en)}</span>`)}</div></div></div>`; }).join("")}`).join("")}</div>${nav(l.paras ? "Translate it" : l.fill ? "Write it yourself" : "Practise")}`;
+    } else if (name === "translate") {
+      body = HPPen.showTr(l, paras(l)) + nav("Write it yourself");
+    } else if (name === "write") {
+      body = HPPen.show(l) + nav("Practise");
     } else if (name === "practice") {
       if (!L.qs) { L.qs = buildQuestions(l); L.total = L.qs.length; }
       return drawQuestion(head);
@@ -542,11 +628,11 @@
   function drawChat(auto) {
     const box = $("#chat"); if (!box || !C) return;
     const x = C.lines[C.i], end = !x, mine = x && x.who === C.me, sp = C.lines.map((l) => l.who);
-    const bubble = (l) => `<div class="bub ${l.who === C.me ? "me" : ""}"><div class="small muted">${l.who === C.me ? "You" : `<i class="tx" lang="hi">${esc(l.who)}</i>`}</div><div class="talkrow"><div class="body">${tie(l.dev, l.en, `<span class="rom">${esc(roman(l.dev))}</span><br>${hi(l.dev)}<div class="en">${esc(l.en)}</div>`, "", true)}</div>${sayBtn(l.dev, lineVoice(l.who), false)}</div></div>`;
+    const bubble = (l) => `<div class="bub ${l.who === C.me ? "me" : ""}"><div class="small muted">${l.who === C.me ? "You" : `<i class="tx" lang="hi">${esc(l.who)}</i>`}</div><div class="talkrow"><div class="body">${tie(l.dev, l.en, `<span class="rom">${esc(roman(l.dev))}</span><br>${hi(l.dev)}<div class="en">${esc(l.en)}</div>`, "", true)}</div>${sayBtn(l.dev, lineVoice(l.who), false, micBtn(l.dev))}</div></div>`;
     box.innerHTML = `<div class="card"><h2>Your turn to talk</h2>${C.i === 0 ? `<p class="small muted">Answer out loud when it is your turn. Then check yourself.</p>` : ""}
       ${C.lines.slice(0, C.i + (x && (!mine || C.shown) ? 1 : 0)).map(bubble).join("")}
       ${end ? `<p><b>That was a real conversation in Hindi.</b></p><div class="row"><button class="btn" data-chat="again">Again</button><button class="btn" data-chat="swap">Swap parts</button></div>`
-      : mine && !C.shown ? `<div class="bub me ask"><div class="small muted">Your turn. Say:</div><b class="tx" style="font-size:1.25rem">${esc(x.en)}</b></div><div class="row"><button class="btn primary" data-chat="show">I said it. Let me hear it</button></div>`
+      : mine && !C.shown ? `<div class="bub me ask"><div class="small muted">Your turn. Say:</div><b class="tx" style="font-size:1.25rem">${esc(x.en)}</b></div><div class="row">${HPHear.can() ? `<button class="btn primary mic" data-mic="${esc(x.dev)}">🎤 <span>Say it, the computer checks</span></button>` : ""}<button class="btn ${HPHear.can() ? "" : "primary"}" data-chat="show">I said it. Let me hear it</button></div>`
       : `<div class="row"><button class="btn primary" data-chat="next">Continue</button></div>`}</div>`;
     tieLayout(box);
     if (auto && x && !mine) speak(x.dev, { voice: lineVoice(x.who) });
@@ -581,7 +667,7 @@
     page(`<div class="card center"><p class="muted">Saving your result…</p></div>`);
     api("/practice", { n: total, correct: firstRight });
     let added = 0;
-    if (passed) { const r = await api("/lesson/complete", { id: l.id, score, title: l.title, can: l.can, cards: lessonCards(l) }); if (!r.ok) toast("Could not save. Check your connection and do the practice again."); added = r.added || 0; }
+    if (passed) { const r = await api("/lesson/complete", { id: l.id, score, title: l.title, can: l.can, cards: lessonCards(l) }); if (!r.ok) toast("Could not save. Check your connection and do the practice again."); added = r.added || 0; HPOff.fill(); }
     await refresh();
     if (location.hash !== here) return; // the learner has moved on; the result is saved
     shell("learn");
@@ -610,9 +696,9 @@
     if (!c) { refresh().then(() => { shell("review"); page(`<div class="card center"><h1>Review done</h1><p>${R.done} cards reviewed. ${S.sum.due ? `${S.sum.due} more are due.` : "That is all for today."}</p><div class="row" style="justify-content:center">${S.sum.due ? `<a class="btn primary" href="#/review" data-more="1">Continue</a>` : ""}<a class="btn" href="#/home">Today</a></div></div>`); }); return; }
     const info = INDEX[c.key] || { dev: c.front, en: c.back, alt: "" };
     const long = c.front.length > 10;
-    const front = c.rev ? `<div class="front plain">${esc(info.en)}</div><p class="muted">Say it in Hindi, then write it on paper.</p>` : `<div class="front ${long ? "long" : ""}" lang="hi">${esc(c.front)}</div>${c.kind !== "letter" && !scriptDone() ? `<p class="rom" style="font-size:1.3rem">${esc(roman(c.front))}</p>` : ""}<div>${sayBtn(c.front)}</div>`;
+    const front = c.rev ? `<div class="front plain">${esc(info.en)}</div><p class="muted">Say it in Hindi, then write it on paper.</p>` : `<div class="front ${long ? "long" : ""}" lang="hi">${esc(c.front)}</div>${c.kind !== "letter" && !scriptDone() ? `<p class="rom" style="font-size:1.3rem">${esc(roman(c.front))}</p>` : ""}<div>${sayBtn(c.front, "", true, voiceBtn(c.front))}</div>`;
     const back = c.rev
-      ? `<div class="front ${long ? "long" : ""}" lang="hi">${esc(c.front)}</div><div class="row" style="justify-content:center">${sayBtn(c.front)}<span class="rom">${esc(roman(c.front))}</span></div>`
+      ? `<div class="front ${long ? "long" : ""}" lang="hi">${esc(c.front)}</div><div class="row" style="justify-content:center">${sayBtn(c.front, "", true, voiceBtn(c.front))}<span class="rom">${esc(roman(c.front))}</span></div>`
       : `<p style="font-size:1.3rem;margin:10px 0 2px">${esc(info.en)}</p>${c.kind !== "letter" && scriptDone() ? `<p class="rom">${esc(roman(c.front))}</p>` : ""}${S.vi && info.alt ? `<p class="muted" lang="${altLang()}">${esc(info.alt)}</p>` : ""}`;
     page(`<div class="row spread"><h1 style="margin:0">Review</h1><span class="muted">${R.done} done · ${R.queue.length} left</span></div>
       <div class="meter" style="margin:12px 0 16px"><i style="width:${(100 * R.done) / (R.done + R.queue.length)}%"></i></div>
@@ -638,7 +724,7 @@
     W.pool = pool; W.i = W.i % pool.length;
     const x = pool[W.i];
     page(`<h1>Write by hand</h1><p class="muted">${all ? "These are the first four letters. Letters from each script lesson you finish are added here." : `${pool.length} letters from the lessons you have finished.`} Writing by hand makes letters stick better than looking or typing does.</p>
-      <div class="card"><div class="letter-grid"><div class="center"><div class="row" style="justify-content:center">${sayBtn(x.dev)}<span class="rom" style="font-size:2rem">${esc(x.rom)}</span></div><p>${x.en}</p>${S.vi && x.alt ? `<p class="muted" lang="${altLang()}">${x.alt}</p>` : ""}<p class="small muted">1. Trace over the grey letter. 2. Press “Hide the letter” and write it from memory. 3. Then write it five times on paper.</p>${also(x.dev)}</div><div>${pad(x.dev)}</div></div></div>
+      <div class="card"><div class="letter-grid"><div class="center"><div class="row" style="justify-content:center">${sayBtn(x.dev, "", true, duoBtn(x.dev))}<span class="rom" style="font-size:2rem">${esc(x.rom)}</span></div><p>${x.en}</p>${S.vi && x.alt ? `<p class="muted" lang="${altLang()}">${x.alt}</p>` : ""}${HPWrite.has(x.dev) ? HPWrite.show(x.dev) : ""}<p class="small muted">Write it three times on the screen, then five times on paper.</p>${also(x.dev)}</div><div>${pad(x.dev)}</div></div></div>
       <div class="row spread"><button class="btn" data-w="-1">Back</button><button class="btn" data-w="r">Random</button><button class="btn primary" data-w="1">Next letter</button></div>`);
     initPad();
   }
@@ -715,6 +801,7 @@
   }
 
   // ---------- settings ----------
+  const offCard = () => `<div class="card offcard"><h2>Learn without internet</h2><p>Download lessons to this device, with or without videos.</p><a class="btn" href="#/offline">Choose lessons</a></div>`;
   function settings() {
     shell("settings");
     const u = S.user;
@@ -726,7 +813,7 @@
         <label class="check"><input id="s-roman" type="checkbox" ${u.show_roman ? "checked" : ""}><span>Show roman letters under Hindi. Switch this off after the script lessons.</span></label>
         <label class="check"><input id="s-vi" type="checkbox" ${u.show_vi ? "checked" : ""}><span>${isVi() ? "Also show the English meanings" : "Also show Vietnamese meanings and sound hints (Tiếng Việt)"}</span></label>
         <div class="row" style="margin-top:16px"><button class="btn primary">Save</button></div></form>
-      <div class="card"><h2>Account</h2><p>You are learning without an account. If you clear this browser or change device, your progress is gone. An account is free, keeps it safe and can send reminders.</p>
+      ${offCard()}<div class="card"><h2>Account</h2><p>You are learning without an account. If you clear this browser or change device, your progress is gone. An account is free, keeps it safe and can send reminders.</p>
         <div class="row"><a class="btn primary" href="#/signup">Create a free account</a><a class="btn" href="#/login">Log in</a><button class="btn ghost" data-gclear="1">Delete my progress on this device</button></div></div>`);
     const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === u.remind_hour ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("");
     page(`<h1>Settings</h1>
@@ -747,7 +834,7 @@
       </form>
       <form class="card" id="pwform"><h2>Change password</h2><label for="p-old">Current password</label><input id="p-old" type="password" autocomplete="current-password"><label for="p-new">New password</label><input id="p-new" type="password" autocomplete="new-password" minlength="8"><div id="pwerr"></div><p style="margin-top:14px"><button class="btn">Change password</button></p></form>
       <form class="card" id="codeform"><h2>Recovery code</h2><p class="muted">${u.has_code ? "You have a recovery code. If you lost it, make a new one; the old one stops working." : "You have no recovery code yet. Make one now, so you can get back in if you forget your password."}</p><label for="c-pw">Current password</label><input id="c-pw" type="password" autocomplete="current-password"><div id="codeerr"></div><p style="margin-top:14px"><button class="btn">Make a new code</button></p></form>
-      <div class="card"><h2>Account</h2><div class="row"><button class="btn" data-logout="1">Log out</button><button class="btn ghost" data-delete="1">Delete my account and all progress</button></div></div>`);
+      ${offCard()}<div class="card"><h2>Account</h2><div class="row"><button class="btn" data-logout="1">Log out</button><button class="btn ghost" data-delete="1">Delete my account and all progress</button></div></div>`);
   }
 
   // ---------- about ----------
@@ -762,7 +849,7 @@
       <div class="card"><h2>The method</h2>
         <p><b>Try to speak first.</b> Two short lessons let you say some simple sentences, only by ear, with a small chat in each. That is enough to get the taste of it.</p>
         <p><b>Then learn properly, starting with the characters.</b> Devanagari is regular: one letter, one sound. Roman spelling hides the differences that matter most, such as the two kinds of t. The script lessons take two to three weeks. After them come four easy chats that you can already read.</p>
-        <p><b>Write by hand.</b> Studies of adults learning a new script found that writing letters by hand led to faster and more lasting recognition than typing or only looking. Every letter has a tracing pad, and the Write page repeats them.</p>
+        <p><b>Write by hand.</b> Studies of adults learning a new script found that writing letters by hand led to faster and more lasting recognition than typing or only looking. Every letter writes itself stroke by stroke, and a pad checks the order and direction of your own strokes. The order follows the Hindi Praveshika. Some people begin क with the upright line, and that is fine too.</p>
         <p><b>Recall, do not reread.</b> Trying to remember an answer before seeing it builds memory far better than reading it again. Lessons end with questions, and missed questions come back once.</p>
         <p><b>Spaced review.</b> Each letter and word returns after 1 day, then 3, then about a week, then longer, and sooner if you forget it. Ten minutes a day is enough.</p>
         <p><b>Meaning before rules.</b> Each lesson starts with real sentences to hear and say. The grammar note comes after, as a map of what you just met.</p>
@@ -770,7 +857,7 @@
       <div class="card"><h2>Listening</h2><p>${MAN ? "Almost every letter, word and sentence has a recorded voice, a woman, a man or both. Press 🔊 again to hear the other voice, or <b>slow</b> to hear it stretched out. Where no recording was good enough, you hear the Hindi voice of your phone or browser." : "The 🔊 buttons use the Hindi voice of your phone or browser."}</p>
         ${MAN && MAN.credits.length ? `<p>For ${MAN.credits.length} common words you first hear a real Hindi speaker, recorded by volunteers of Wikimedia Commons.</p>` : ""}
         ${MAN ? `<p>The two course voices are made by a computer (OmniVoice). They are invented voices, not copies of a real person. Several takes were made of each clip, a speech recogniser listened to all of them, and the clearest was kept. No native teacher has checked them one by one, so also listen to real speakers every day: talks, films, bhajans and a tutor.</p>` : ""}
-        <p>The <b>Sounds</b> page trains the pairs learners mix up, such as क and ख, and lets you record yourself and compare.</p></div>
+        <p>The <b>Sounds</b> page trains the pairs learners mix up, such as क and ख, and lets you record yourself and compare.</p><p><b>Let the computer listen.</b> Press 🎤 beside a sentence and say it. The recording goes to Cloudflare, where a speech program (Whisper) turns it into text, and the page shows which words it understood. Hindi Path does not keep the recording. It costs you nothing. The program guesses whole words, so it cannot judge every small sound.</p></div>
       <div class="card"><h2>In your language</h2><p>The whole site, lessons included, is in English and in Vietnamese. Choose yours when you sign up or in Settings. <b lang="vi">Trang này có đầy đủ tiếng Việt.</b></p></div>
       <div class="card"><h2>With or without an account</h2><p>Every lesson is open to everyone. Without an account your progress stays only in your browser and nothing about it is sent to the site. With a free account it is saved on the site, works on all your devices, and reminders become possible. You can start without one and take your progress along later.</p></div>
       <div class="card"><h2>Sources and credits</h2>
@@ -788,14 +875,15 @@
 
   // ---------- router ----------
   async function route() {
-    const [, name = "", arg] = location.hash.split("/");
+    const [, name = "", arg, sub] = location.hash.split("/");
+    if (name !== "test") HPTest.leave();
     if (playing) stopAll();
     if (L && name !== "lesson") L = null;
     if (name !== "lesson") C = null;
     if (name === "reset") return resetPage(arg);
     if ((!S.user || guest()) && ["signup", "login", "forgot", "recover"].includes(name)) return landing(name);
     // a link straight to a lesson opens for everyone
-    if (!S.user && ["learn", "lesson", "talk", "videos", "sounds", "write"].includes(name)) await beGuest();
+    if (!S.user && ["learn", "lesson", "talk", "videos", "sounds", "write", "test", "offline"].includes(name)) await beGuest();
     if (!S.user) { if (name === "about") return about(); return landing("signup"); }
     if (!S.user.lang) return chooseLang();
     if (["", "signup", "login", "forgot", "recover"].includes(name)) return (location.hash = "#/home");
@@ -803,15 +891,27 @@
     if (name === "learn") return learn();
     if (name === "videos") return videosPage(arg);
     if (name === "talk") return talk();
+    if (name === "test") return HPTest.show(arg, sub);
     if (name === "lesson") return lesson(arg);
     if (name === "review") return review(false);
     if (name === "write") return write();
     if (name === "sounds") return sounds();
     if (name === "progress") { const h = location.hash; await refresh(); if (location.hash !== h) return; return S.user ? progress() : landing("login"); }
     if (name === "settings") return settings();
+    if (name === "offline") return HPOff.show();
     if (name === "about") return about();
     location.hash = "#/home";
   }
+  const sayWait = async (text, voice) => { // says one line and waits until it is finished
+    speak(text, { voice }); const mine = player, t0 = Date.now(), nap = (ms) => new Promise((r) => setTimeout(r, ms)); await nap(400);
+    if (clip(HP.sayText(text))) while (player === mine && !mine.ended && !mine.paused && Date.now() - t0 < 15000) await nap(80); else while (window.speechSynthesis && speechSynthesis.speaking && Date.now() - t0 < 15000) await nap(80);
+    await nap(450);
+  };
+  HPPen.init({ esc, hi, roman, T, sayBtn, speak: (t) => speakDevice(t), stop: () => { if (player) player.pause(); }, api });
+  HPTest.init({ shell, page, esc, hi, X, T, api, sayBtn, sayWait, lineVoice, byId, roman, hush: () => { if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } });
+  // the order in which lessons are downloaded: the same as "Next", or section by section from a chosen one ("*" = all sections)
+  const inOrder = (from) => { const flat = TRACKS.flatMap((t) => t.list), k = TRACKS.findIndex((t) => t.key === from); return from === "*" ? flat.map((l) => l.id) : k > -1 ? TRACKS.slice(k).flatMap((t) => t.list).map((l) => l.id) : [...new Set([...PATH, ...[...HP.script, ...HP.course].map((l) => l.id), ...FURTHER, ...TRACKS.slice(8).flatMap((t) => t.list).map((l) => l.id), ...HP.conv.map((l) => l.id), ...flat.map((l) => l.id)])]; };
+  HPOff.init({ shell, page, esc, T, done, order: inOrder, title: (id) => (byId[id] ? byId[id].title : ""), refresh, sections: () => TRACKS.map((t) => [t.key, T(t.name)]), sync: async () => { if (await HPOff.send(raw)) { await refresh(); toast("Your progress is saved in your account."); } } });
   async function beGuest() { S.user = HPGuest.start(S.lang); await refresh(); }
   // after signing up or logging in: what was learned without an account moves into the account
   async function bringAlong(isNew) {
@@ -828,12 +928,17 @@
   // ---------- events ----------
   // a video that does not start: say so, and give a way that always works
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-say],[data-auth],[data-step],[data-letter],[data-opt],[data-tile],[data-check],[data-reset],[data-nextq],[data-toggle],[data-arrows],[data-seek],[data-pad],[data-show],[data-grade],[data-extra],[data-more],[data-again],[data-w],[data-mail],[data-logout],[data-delete],[data-pair],[data-hear],[data-hearnext],[data-rec],[data-mine],[data-model],[data-act],[data-chat],[data-copy],[data-lang],[data-guest],[data-gclear],[data-playall],[data-rand]");
+    const t = e.target.closest("[data-jump],[data-both],[data-mic],[data-micok],[data-mymic],[data-say],[data-auth],[data-step],[data-letter],[data-opt],[data-tile],[data-check],[data-reset],[data-nextq],[data-toggle],[data-arrows],[data-seek],[data-pad],[data-show],[data-grade],[data-extra],[data-more],[data-again],[data-w],[data-mail],[data-logout],[data-delete],[data-pair],[data-hear],[data-hearnext],[data-rec],[data-mine],[data-model],[data-act],[data-chat],[data-copy],[data-lang],[data-guest],[data-gclear],[data-playall],[data-rand]");
     if (!t) return;
     const d = t.dataset, y = window.scrollY;
     if (d.pair) { newPair(d.pair); mine = null; return sounds(); }
     if (d.hearnext) { newPair(P.id); sounds(); window.scrollTo(0, y); return speak(P.word.dev, { voice: P.voice }); }
     if (d.hear !== undefined && P && P.picked === null) { P.picked = Number(d.hear); P.n++; const ok = P.opts[P.picked].dev === P.word.dev; if (ok) P.ok++; api("/practice", { n: 1, correct: ok ? 1 : 0 }); sounds(); window.scrollTo(0, y); return; }
+    if (d.mic) return mic(d.in ? t.closest(".heard")._btn : t);
+    if (d.micok) { try { localStorage.setItem("hp-mic", "1"); } catch {} return mic(t.closest(".heard")._btn); }
+    if (d.jump) return $("#sec-" + d.jump).scrollIntoView({ behavior: "smooth" });
+    if (d.both) return t.closest(".heard")._both();
+    if (d.mymic) { if (player) player.pause(); return void new Audio(mineUrl).play(); }
     if (d.rec) return record();
     if (d.mine) return void new Audio(mine).play();
     if (d.model) { const ws = [...new Set(HP.pairs.find((x) => x.id === P.id).pairs.flat().map((w) => parseWord(w).dev))]; for (const w of ws) { speak(w, { voice: "f" }); await new Promise((r) => { if (!player || !clip(w)) return setTimeout(r, 1300); player.onended = () => setTimeout(r, 350); setTimeout(r, 3500); }); } return; }
@@ -938,6 +1043,6 @@
     await setLang((me.ok && me.user && me.user.lang) || first || (/^vi/i.test(navigator.language) ? "vi" : "en"));
     if (me.ok && me.user) { S.user = me.user; if (HPGuest.pending()) await bringAlong(true); await refresh(); }
     else if (HPGuest.exists()) { S.user = HPGuest.user(); await refresh(); }
-    route();
+    await HPOff.ready; route(); HPOff.fill();
   })();
 })();

@@ -1,6 +1,7 @@
 //! Hindi Easy: the lessons of hindi.pureeye.art as an app that works without the internet.
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 mod apple;
+mod content;
 mod data;
 mod net;
 mod remind;
@@ -8,6 +9,7 @@ mod secure;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod serve;
+mod update;
 mod videos;
 
 use serde_json::{json, Value};
@@ -15,12 +17,14 @@ use std::{path::PathBuf, sync::{Arc, OnceLock}};
 use tauri::{AppHandle, Manager, State, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
-pub struct App { pub dir: PathBuf, data: data::Data, videos: OnceLock<Arc<videos::Videos>> }
+pub struct App { pub dir: PathBuf, data: data::Data, videos: OnceLock<Arc<videos::Videos>>, content: OnceLock<Arc<content::Content>> }
 type R<T> = Result<T, String>;
 
 /// slow work must not hold up the window
 async fn aside<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> R<T> { tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string()) }
 fn vids(app: &AppHandle) -> Arc<videos::Videos> { app.state::<App>().videos.get().unwrap().clone() }
+
+fn lessons(app: &AppHandle) -> Arc<content::Content> { app.state::<App>().content.get().unwrap().clone() }
 
 #[tauri::command]
 fn save(state: State<'_, App>, data: Value) -> R<()> { state.data.save(&data) }
@@ -45,6 +49,21 @@ async fn videos_delete(app: AppHandle, ids: Vec<String>) -> R<()> { aside(move |
 #[tauri::command]
 async fn videos_check(app: AppHandle) -> R<Value> { aside(move || vids(&app).check()).await }
 #[tauri::command]
+fn lessons_state(app: AppHandle) -> Value { lessons(&app).state() }
+#[tauri::command]
+async fn lessons_look(app: AppHandle, mobile: bool) -> R<Value> { aside(move || { let r = lessons(&app).look(mobile); vids(&app).news(); r }).await }
+#[tauri::command]
+async fn lessons_apply(app: AppHandle) -> R<bool> { aside(move || lessons(&app).apply()).await }
+#[tauri::command]
+fn lessons_ok(app: AppHandle) { lessons(&app).ok() }
+#[tauri::command]
+fn lessons_bad(app: AppHandle) { lessons(&app).take_back() }
+#[tauri::command]
+fn lessons_auto(app: AppHandle, on: bool) { lessons(&app).auto(on) }
+/// "install the new version now": the app closes and comes back as the new one
+#[tauri::command]
+fn update_now(app: AppHandle) -> bool { let y = lessons(&app).install(true); if y { app.exit(0); } y }
+#[tauri::command]
 async fn remind(app: AppHandle, notes: Vec<remind::Note>, ask: bool) -> R<bool> {
     aside(move || {
         if notes.is_empty() { return remind::plan(&app, &[]).map(|_| true); }
@@ -61,7 +80,7 @@ fn open_link(app: AppHandle, url: String) -> R<()> {
 }
 /// a folder "Hindi Easy data" beside the program makes it portable: everything stays in that folder
 #[cfg(desktop)]
-fn portable() -> Option<PathBuf> { let d = std::env::current_exe().ok()?.parent()?.join("Hindi Easy data"); d.is_dir().then_some(d) }
+pub(crate) fn portable() -> Option<PathBuf> { let d = std::env::current_exe().ok()?.parent()?.join("Hindi Easy data"); d.is_dir().then_some(d) }
 
 fn ours(u: &Url) -> bool { u.scheme() == "hindi" || (matches!(u.scheme(), "http" | "https") && u.host_str() == Some("hindi.localhost")) || u.scheme() == "about" }
 
@@ -78,7 +97,7 @@ pub fn run() {
     #[cfg(target_os = "android")]
     { b = b.plugin(secure::plugin()); }
     b = b.invoke_handler(tauri::generate_handler![
-        save, api, forget_login, metered, videos_state, videos_refresh, videos_start, videos_pause, videos_later, videos_delete, videos_check, remind, open_link,
+        save, api, forget_login, metered, videos_state, videos_refresh, videos_start, videos_pause, videos_later, videos_delete, videos_check, lessons_state, lessons_look, lessons_apply, lessons_ok, lessons_bad, lessons_auto, update_now, remind, open_link,
         #[cfg(feature = "selftest")] selftest::report,
         #[cfg(feature = "selftest")] selftest::control
     ]);
@@ -88,7 +107,7 @@ pub fn run() {
             #[cfg(feature = "selftest")]
             if let Some(r) = selftest::page(&req) { return answer.respond(r); }
             let (site, videos) = app.state::<App>().videos.get().map(|v| v.dirs()).unwrap_or_default();
-            if let Some(n) = req.uri().path().strip_prefix("/video/").filter(|n| (n.ends_with(".jpg") || n.ends_with(".vtt")) && serve::packed(&format!("/video/{n}")).is_none() && !site.join(n).exists()) { if let Some(v) = app.state::<App>().videos.get() { v.small_file(n); } }
+            if let Some(n) = req.uri().path().strip_prefix("/video/").filter(|n| (n.ends_with(".jpg") || n.ends_with(".vtt")) && !content::has(&format!("/video/{n}")) && !site.join(n).exists()) { if let Some(v) = app.state::<App>().videos.get() { v.small_file(n); } }
             answer.respond(serve::serve(&req, &site, &videos));
         });
     })
@@ -107,7 +126,8 @@ pub fn run() {
         let boot = json!({ "saved": data.load(), "platform": std::env::consts::OS, "version": env!("CARGO_PKG_VERSION"), "test": cfg!(feature = "selftest") });
         #[cfg(feature = "selftest")]
         let boot = selftest::boot(boot);
-        app.manage(App { dir: dir.clone(), data, videos: OnceLock::new() });
+        app.manage(App { dir: dir.clone(), data, videos: OnceLock::new(), content: OnceLock::new() });
+        let _ = app.state::<App>().content.set(content::Content::open(h.clone(), &dir)); // first: the lists of the videos are in it
         let v = videos::Videos::new(h.clone(), &dir);
         let first = v.state();
         let _ = app.state::<App>().videos.set(v);
@@ -129,6 +149,7 @@ pub fn run() {
         w.build()?;
         Ok(())
     })
-    .run(tauri::generate_context!())
-    .expect("Hindi Easy could not start");
+    .build(tauri::generate_context!())
+    .expect("Hindi Easy could not start")
+    .run(|app, e| if let tauri::RunEvent::Exit = e { if let Some(c) = app.state::<App>().content.get() { c.install(false); } }); // a new version that is ready is put in place now
 }

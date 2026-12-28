@@ -10,8 +10,9 @@ fn var(n: &str) -> Option<String> {
     { static _K: OnceLock<()> = OnceLock::new(); std::env::var(n).ok().filter(|v| !v.is_empty()) }
 }
 pub fn site() -> Option<String> { var("HE_SITE") }
+pub fn lessons() -> Option<String> { var("HE_LESSONS") }
 pub fn dir() -> Option<PathBuf> { var("HE_DIR").map(PathBuf::from) }
-pub fn boot(mut b: Value) -> Value { b["plan"] = var("HE_PLAN").into(); b["site"] = var("HE_SITE").is_some().into(); b["stay"] = var("HE_STAY").is_some().into(); b["quiet"] = var("HE_QUIET").is_some().into(); b }
+pub fn boot(mut b: Value) -> Value { b["plan"] = var("HE_PLAN").into(); b["site"] = var("HE_SITE").is_some().into(); b["stay"] = var("HE_STAY").is_some().into(); b["quiet"] = var("HE_QUIET").is_some().into(); b["lessons"] = var("HE_LESSONS").is_some().into(); b }
 #[cfg(desktop)]
 pub fn size() -> Option<(f64, f64)> { let s = var("HE_SIZE")?; let (a, b) = s.split_once('x')?; Some((a.parse().ok()?, b.parse().ok()?)) }
 static SLOW: AtomicU64 = AtomicU64::new(0); // bytes per second, 0 = full speed
@@ -46,6 +47,7 @@ pub async fn control(app: AppHandle, what: String, value: Value) -> Result<Value
         #[cfg(any(target_os = "macos", target_os = "ios"))]
         "notes" => { let (planned, shown) = crate::apple::notify_counts(); return Ok(serde_json::json!({ "planned": planned, "shown": shown })); }
         "get" => { let t = crate::net::agent().get(format!("{}{}", crate::net::site(), value.as_str().unwrap_or(""))).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?; return serde_json::from_str(&t).map_err(|e| e.to_string()); }
+        "lessons" => return Ok(std::fs::read_dir(dir.join("lessons")).map(|d| d.flatten().map(|e| serde_json::json!([e.file_name().to_string_lossy(), e.metadata().map_or(0, |m| m.len())])).collect()).unwrap_or_default()),
         "ack" => return Ok(std::fs::read_to_string(dir.join("ack")).unwrap_or_default().into()),
         "exit" => app.exit(value.as_i64().unwrap_or(0) as i32),
         _ => return Err("?".into()),

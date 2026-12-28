@@ -1,0 +1,45 @@
+# Makes a tested version of the app public: the files of the last successful builds, together with the Android file that was signed on Hung's PC and waits in a draft.
+# From then on every installed app (from version 1.1) hears about it.
+name: release
+on:
+  workflow_dispatch:
+    inputs: { what: { description: "version, for example 1.1.0", required: true } }
+permissions: { contents: write, actions: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", V: "${{ inputs.what }}" }
+    steps:
+      - name: which builds belong together
+        id: b
+        run: |
+          pick() { gh api "repos/$GH_REPO/actions/artifacts?name=$1&per_page=1" --jq '.artifacts[0] | "\(.workflow_run.id) \(.workflow_run.head_sha) \(.expired)"'; }
+          set -- $(pick windows-release) $(pick mac-release) $(pick android-release); echo "$@"; [ "$2" = "$5" ] && [ "$2" = "$8" ] && [ "$3$6$9" = falsefalsefalse ]
+          echo "win=$1" >> $GITHUB_OUTPUT; echo "mac=$4" >> $GITHUB_OUTPUT; echo "sha=$2" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with: { ref: "${{ steps.b.outputs.sha }}" }
+      - run: |
+          grep -q "\"version\": \"$V\"" src-tauri/tauri.conf.json; pip install --break-system-packages blake3
+          gh run download ${{ steps.b.outputs.win }} -n windows-release -D win; gh run download ${{ steps.b.outputs.mac }} -n mac-release -D mac; mkdir up
+          mv "win/Hindi Easy Setup.exe" up/Hindi-Easy-Setup.exe; mv "win/Hindi Easy portable.zip" up/Hindi-Easy-portable.zip; mv "mac/Hindi Easy.dmg" up/Hindi-Easy.dmg; mv "mac/Hindi Easy.zip" up/Hindi-Easy-mac.zip
+          gh release download "v$V" -p Hindi-Easy.apk -D up
+          B=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1); $B/aapt2 dump badging up/Hindi-Easy.apk | head -1 | grep "versionName='$V'"; $B/apksigner verify --print-certs up/Hindi-Easy.apk | head -3
+          python3 - <<'P'
+          import json, os
+          from blake3 import blake3
+          v = os.environ['V']; u = f"https://github.com/{os.environ['GH_REPO']}/releases/"; one = lambda f: dict(url=f'{u}download/v{v}/{f}', size=os.path.getsize('up/' + f), b3=blake3(open('up/' + f, 'rb').read()).hexdigest())
+          json.dump(dict(version=v, page=u + 'latest', windows=one('Hindi-Easy-Setup.exe'), mac=one('Hindi-Easy-mac.zip'), android=one('Hindi-Easy.apk')), open('up/app.json', 'w'), indent=1); print(open('up/app.json').read())
+          P
+      - name: the lessons inside this version, so that lesson packs hold only what is newer
+        run: |
+          cargo build --release --quiet --manifest-path tools/lessons/Cargo.toml; T=tools/lessons/target/release/lessons; mkdir les; $T built . "les/built-$V.json"
+          if ! gh release view lessons > /dev/null 2>&1; then
+            read N D < <(python3 -c "import json; j = json.load(open('lessons.json')); print(j['n'], j['day'])"); $T pack . les "$N" "$D" - "les/built-$V.json"; ls -la les
+            gh release create lessons --prerelease --latest=false --target "${{ steps.b.outputs.sha }}" --title "New lessons (the app loads these by itself)" --notes "These files are for the app Hindi Easy. It looks here for new lessons by itself. To install the app, take the newest version instead."
+            gh release upload lessons les/lessons-*.json "les/built-$V.json"; gh release upload lessons les/latest.json
+          else gh release upload lessons "les/built-$V.json" --clobber; fi
+      - run: |
+          gh release upload "v$V" up/Hindi-Easy-Setup.exe up/Hindi-Easy-portable.zip up/Hindi-Easy.dmg up/Hindi-Easy-mac.zip up/app.json --clobber
+          gh release edit "v$V" --title "Hindi Easy $V" --notes-file tools/release-notes.md --target "${{ steps.b.outputs.sha }}" --draft=false --prerelease=false --latest; gh release view "v$V"
+          sleep 5; gh workflow run lessons.yml

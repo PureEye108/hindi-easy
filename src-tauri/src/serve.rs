@@ -1,14 +1,8 @@
 //! The app's pages, lessons, voices and downloaded videos under one address (hindi://localhost), so the website code runs unchanged.
+use crate::content;
 use std::{fs, io::{Read, Seek, SeekFrom}, path::Path};
 use tauri::http::{header::*, Request, Response, StatusCode};
 
-static PACK: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/pack.bin"));
-static INDEX: &[(&str, usize, usize)] = include!(concat!(env!("OUT_DIR"), "/index.rs"));
-
-pub fn packed(path: &str) -> Option<&'static [u8]> {
-    let i = INDEX.binary_search_by(|e| e.0.cmp(path)).ok()?;
-    Some(&PACK[INDEX[i].1..INDEX[i].1 + INDEX[i].2])
-}
 fn mime(path: &str) -> &'static str {
     match path.rsplit('.').next().unwrap_or("") {
         "html" => "text/html; charset=utf-8", "js" => "text/javascript; charset=utf-8", "css" => "text/css; charset=utf-8", "json" => "application/json; charset=utf-8",
@@ -22,7 +16,7 @@ pub fn range(h: &str, size: u64) -> Option<(u64, u64)> {
     let (a, b) = match (a.parse::<u64>().ok(), b.parse::<u64>().ok()) { (Some(a), Some(b)) => (a, b.min(size - 1)), (Some(a), None) => (a, size - 1), (None, Some(n)) if n > 0 => (size.saturating_sub(n), size - 1), _ => return None };
     (a <= b && a < size).then_some((a, b))
 }
-const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://hindi.pureeye.art; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'";
+const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://hindi.pureeye.art https://hindi-learning.pureeyephotography.workers.dev; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'";
 
 fn answer(status: StatusCode, path: &str, body: Vec<u8>, extra: &[(HeaderName, String)]) -> Response<Vec<u8>> {
     let mut r = Response::builder().status(status).header(CONTENT_TYPE, mime(path)).header(CONTENT_LENGTH, body.len()).header(ACCEPT_RANGES, "bytes").header(CACHE_CONTROL, "no-store").header(X_CONTENT_TYPE_OPTIONS, "nosniff");
@@ -52,8 +46,10 @@ pub fn serve(req: &Request<Vec<u8>>, site: &Path, videos: &Path) -> Response<Vec
             }
         }
     }
-    match packed(&path) {
-        Some(d) => part(req, &path, d.len() as u64, |at, n| Ok(d[at as usize..(at + n) as usize].to_vec())),
+    match content::size(&path) {
+        #[cfg(feature = "selftest")]
+        Some(_) if path == "/app.js" => { let t = String::from_utf8(content::read(&path).unwrap()).unwrap(); let d = t.replace("let L = null; // running lesson", "let L = null; window.HE_L = () => L;"); assert!(d != t); answer(StatusCode::OK, &path, d.into_bytes(), &[]) } // the test must see the running lesson
+        Some(n) => part(req, &path, n, |at, n| content::part(&path, at, n)),
         None => answer(StatusCode::NOT_FOUND, &path, b"Not found".to_vec(), &[]),
     }
 }

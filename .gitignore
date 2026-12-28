@@ -13,3 +13,8 @@ src-tauri/gen/apple/
 src-tauri/gen/schemas/
 .DS_Store
 tools/test/allow/Allow.xcodeproj/
+src-tauri/gen/pack/
+src-tauri/gen/android/app/src/main/assets/lessons.pack
+tools/lessons/target/
+/pub/
+/target-test/

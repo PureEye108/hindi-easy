@@ -16,7 +16,7 @@ jobs:
     if: inputs.what == 'all' || inputs.what == 'mac'
     needs: site
     runs-on: macos-15-intel
-    timeout-minutes: 110
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -31,7 +31,7 @@ jobs:
         run: tauri build --target universal-apple-darwin --bundles app --features selftest && mkdir -p ../testapp && ditto "target/universal-apple-darwin/release/bundle/macos/Hindi Easy.app" "../testapp/Hindi Easy.app" && cd ../testapp && ditto -c -k --keepParent "Hindi Easy.app" test.zip
       - name: release build
         working-directory: src-tauri
-        run: (for i in 1 2 3 4; do tauri build --target universal-apple-darwin --bundles dmg && exit 0; sleep 30; done; exit 1) && mkdir -p ../release && cp target/universal-apple-darwin/release/bundle/dmg/*.dmg "../release/Hindi Easy.dmg" && lipo -archs target/universal-apple-darwin/release/hindi-easy && ls -la ../release
+        run: (for i in 1 2 3 4; do tauri build --target universal-apple-darwin --bundles app,dmg && exit 0; sleep 30; done; exit 1) && mkdir -p ../release && cp target/universal-apple-darwin/release/bundle/dmg/*.dmg "../release/Hindi Easy.dmg" && ditto -c -k --keepParent "target/universal-apple-darwin/release/bundle/macos/Hindi Easy.app" "../release/Hindi Easy.zip" && lipo -archs target/universal-apple-darwin/release/hindi-easy && ls -la ../release
       - uses: actions/upload-artifact@v4
         with: { name: mac-release, path: release, retention-days: 7 }
       - uses: actions/upload-artifact@v4
@@ -39,8 +39,13 @@ jobs:
       - name: use the app like a person
         run: |
           defaults write com.apple.CrashReporter DialogType none; defaults write art.pureeye.hindieasy ApplePersistenceIgnoreState YES
-          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=420
-          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review pages links faults crash revive,kept longvideo
+          (nohup python3 tools/test/server.py testsite 8788 > /dev/null 2>&1 &); sleep 2; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=1500
+          python3 tools/test/desktop.py "testapp/Hindi Easy.app/Contents/MacOS/hindi-easy" shots first lessons sound,video review tests,hear pages links faults crash revive,kept longvideo update updated
+      - name: the app brings itself up to date
+        run: |
+          python3 tools/test/app_news.py testsite "release/Hindi Easy.zip" mac; export HE_SITE=http://127.0.0.1:8788 HE_LIMIT=300 HE_DIR=$PWD/updata; B="testapp/Hindi Easy.app/Contents/MacOS/hindi-easy"
+          grep -c "HE-TEST" "$B"; python3 tools/test/desktop.py "$B" shots first updateapp; sleep 25; pgrep -fl hindi-easy; screencapture -x shots/updated-by-itself.png
+          if grep -q "HE-TEST" "$B"; then echo "the old app is still there"; exit 1; fi; pgrep hindi-easy; pkill hindi-easy
       - name: open the finished disk image
         if: always()
         run: |

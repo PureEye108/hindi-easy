@@ -5,7 +5,7 @@
     <!-- the daily reminder, also after the phone was switched off -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- only for "record yourself" on the Sounds page; the voice stays on the phone -->
+    <!-- to record yourself, compare with the teacher, and let the computer check your speaking -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />

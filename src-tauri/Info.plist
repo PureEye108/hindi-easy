@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>NSMicrophoneUsageDescription</key><string>Only for "Record yourself" on the Sounds page. Your voice stays on this device.</string>
+  <key>NSMicrophoneUsageDescription</key><string>To record yourself, compare your voice with the teacher, and let the computer check your speaking when you ask for it.</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>vi</string></array>
   <key>ITSAppUsesNonExemptEncryption</key><false/>

@@ -1,5 +1,5 @@
 //! Lesson videos: the list from the website, and a downloader that can pause, go on after a lost connection and check every file.
-use crate::{data::write_safe, net, serve::packed};
+use crate::{content, data::write_safe, net};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -93,11 +93,11 @@ impl Videos {
         fs4::available_space(&self.dir).unwrap_or(0)
     }
     fn save(&self, g: &Inner) { if let Ok(b) = serde_json::to_vec(&g.kept) { let _ = write_safe(&self.dir.join("videos.json"), &b); } }
-    fn text(&self, name: &str) -> Vec<u8> { fs::read(self.site.join(name)).ok().or_else(|| packed(&format!("/video/{name}")).map(|b| b.to_vec())).unwrap_or_default() }
+    fn text(&self, name: &str) -> Vec<u8> { fs::read(self.site.join(name)).ok().or_else(|| content::read(&format!("/video/{name}"))).unwrap_or_default() }
 
     /// reads the lists: the newest from the website if there is one, else those packed in the app
     fn list(&self) {
-        let (short, long, sizes) = (json_of(&self.text("list.json")), json_of(&self.text("full.json")), json_of(packed("/video/sizes.json").unwrap_or(b"{}")));
+        let (short, long, sizes) = (json_of(&self.text("list.json")), json_of(&self.text("full.json")), json_of(&content::read("/video/sizes.json").unwrap_or_default()));
         let mut g = self.inner.lock().unwrap();
         let mut items = vec![];
         let mut add = |id: &str, dur: f64, long: bool, rate: f64| {
@@ -122,6 +122,12 @@ impl Videos {
         if !self.extras.swap(true, Ordering::SeqCst) { std::thread::spawn(move || { me.small_files(); me.extras.store(false, Ordering::SeqCst); }); } // the videos need not wait for these
         Ok(())
     }
+    /// from time to time while the app stays open: new videos on the website come by themselves, if all videos were wanted
+    pub fn news(self: &Arc<Self>) {
+        if self.refresh().is_err() { return; }
+        let (auto, mobile) = { let mut g = self.inner.lock().unwrap(); self.tell(&mut g); (g.kept.auto && !g.kept.paused && !g.stop && g.queue.is_empty(), g.kept.mobile) };
+        if auto { self.start(&[], mobile, false); }
+    }
     /// covers and subtitles of lessons that are newer than this app
     fn small_files(&self) {
         let langs: Vec<String> = json_of(&self.text("list.json"))["langs"].as_array().map(|a| a.iter().filter_map(|l| l[0].as_str().map(String::from)).filter(|l| name_ok(l)).collect()).unwrap_or_default();
@@ -130,7 +136,7 @@ impl Videos {
         for id in ids {
             let mut names = vec![format!("{id}.jpg")];
             names.extend(langs.iter().map(|l| format!("{id}.{l}.vtt")));
-            for n in names { if packed(&format!("/video/{n}")).is_none() && !self.site.join(&n).exists() && !self.small_file(&n) { missed += 1; if missed > 9 { return; } } } // no internet: next time
+            for n in names { if !content::has(&format!("/video/{n}")) && !self.site.join(&n).exists() && !self.small_file(&n) { missed += 1; if missed > 9 { return; } } } // no internet: next time
         }
     }
     /// one cover or subtitle file; also used when a page asks for one that has not come yet
@@ -211,7 +217,7 @@ impl Videos {
         let have: Vec<(String, Have)> = { let g = self.inner.lock().unwrap(); if secs().saturating_sub(g.kept.compared) < WEEK { return; } g.kept.have.iter().map(|(k, v)| (k.clone(), v.clone())).collect() };
         let mut newer = vec![];
         for (f, h) in have {
-            let Ok(r) = net::agent().get(format!("{}/video/{f}", net::site())).header("range", "bytes=0-0").call() else { return };
+            let Ok(r) = net::file(&format!("/video/{f}"), "bytes=0-0", "video/") else { return };
             let tag = etag(r.headers());
             if r.status().as_u16() == 206 && tag.len() == 32 && tag != h.tag { newer.push(f); }
         }
@@ -280,7 +286,7 @@ impl Videos {
         let mut at = fs::metadata(&part).map_or(0, |m| m.len());
         let old = fs::read_to_string(&note).unwrap_or_default();
         if at > 0 && old.is_empty() { at = 0; }
-        let ask = |at: u64| { let mut q = net::agent().get(format!("{}/video/{file}", net::site())); if at > 0 { q = q.header("range", format!("bytes={at}-")); } q.call().map_err(|e| Trouble::Offline(e.to_string())) };
+        let ask = |at: u64| net::file(&format!("/video/{file}"), &if at > 0 { format!("bytes={at}-") } else { String::new() }, "video/").map_err(Trouble::Offline);
         let mut r = ask(at)?;
         let mut tag = etag(r.headers());
         let bad_part = at > 0 && (r.status().as_u16() == 416 || (r.status().as_u16() == 206 && tag != old));

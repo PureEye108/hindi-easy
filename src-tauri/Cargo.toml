@@ -1,6 +1,6 @@
 [package]
 name = "hindi-easy"
-version = "1.0.5"
+version = "1.1.0"
 edition = "2021"
 description = "Hindi Easy: learn Hindi offline, in English and Vietnamese"
 authors = ["Phùng Quang Hưng"]
@@ -16,6 +16,7 @@ selftest = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+blake3 = { version = "1", default-features = false, features = ["std", "pure"] }
 
 [dependencies]
 tauri = { version = "2", features = [] }

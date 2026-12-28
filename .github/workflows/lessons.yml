@@ -1,0 +1,50 @@
+# New lessons for every app, without a new version of the app.
+# Several times a day: has the website something new? Then the app is tested with it, and a small pack is published, which every app loads by itself.
+name: lessons
+on:
+  schedule: [{ cron: "23 1,5,9,13,17,21 * * *" }]
+  release: { types: [published] }
+  workflow_dispatch:
+    inputs: { what: { default: "look", description: "look, all (compare every recording and picture) or first (only bring the lessons into the project)" } }
+permissions: { contents: write, issues: write }
+concurrency: { group: lessons }
+jobs:
+  lessons:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --break-system-packages blake3
+      - id: look
+        run: python3 tools/publish.py ${{ inputs.what == 'first' && 'first' || inputs.what == 'all' && 'look --all' || 'look' }}
+      - if: steps.look.outputs.todo == 'test'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -yq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev xvfb imagemagick ffmpeg gstreamer1.0-plugins-good gstreamer1.0-libav > /dev/null
+          python3 tools/test/make_site.py "$RUNNER_TEMP/testsite" --videos; mkdir -p "$RUNNER_TEMP/testsite/lessons"; cp pub/new/* "$RUNNER_TEMP/testsite/lessons/"; cp pub/new/latest.json "$RUNNER_TEMP/testsite/lessons/latest-1.json"
+          for p in $(python3 -c "import json; print(*[p['name'] for p in json.load(open('$(ls pub/new/lessons-*.json)'))['packs']])"); do [ -f "$RUNNER_TEMP/testsite/lessons/$p" ] || gh release download lessons -p "$p" -D "$RUNNER_TEMP/testsite/lessons"; done
+      - if: steps.look.outputs.todo == 'test'
+        uses: Swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri -> ../target-test", key: lessons }
+      - if: steps.look.outputs.todo == 'test'
+        name: the app with the old lessons takes the new ones and is used like a person would
+        run: |
+          (cd "$RUNNER_TEMP/old/src-tauri" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-test" cargo build --features selftest)
+          (HE_LES=1 nohup python3 tools/test/server.py "$RUNNER_TEMP/testsite" 8788 > server.log 2>&1 &); sleep 2
+          export HE_SITE=http://127.0.0.1:8788 HE_SIZE=1180x860 HE_LIMIT=1500 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11
+          xvfb-run -a -s "-screen 0 1180x860x24" python3 tools/test/desktop.py target-test/debug/hindi-easy shots first updatetake lessons sound review tests,hear pages shots
+      - if: always() && steps.look.outputs.todo == 'test'
+        run: pip install --break-system-packages pillow; python3 tools/test/sheet.py shots || true
+      - if: always() && steps.look.outputs.todo == 'test'
+        uses: actions/upload-artifact@v4
+        with: { name: lessons-shots, path: "shots/*.*", retention-days: 10 }
+      - if: steps.look.outputs.todo == 'test' || steps.look.outputs.todo == 'app'
+        run: python3 tools/publish.py done
+      - if: failure()
+        name: tell Hung
+        run: |
+          T="New lessons could not go into the app"; gh label create lessons 2>/dev/null || true
+          [ -n "$(gh issue list --state open --search "$T in:title" --json number --jq '.[].number')" ] || gh issue create --title "$T" --label lessons --body "The website has something new, but the test of the app found a problem, so nothing was published. All apps go on working with the lessons they have. Please send this link to Claude: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - if: success() && steps.look.outputs.todo != ''
+        run: for n in $(gh issue list --state open --label lessons --json number --jq '.[].number'); do gh issue close $n --comment "It works again."; done || true

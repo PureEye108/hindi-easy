@@ -15,7 +15,7 @@ jobs:
   windows:
     needs: site
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -47,14 +47,14 @@ jobs:
         run: |
           Set-DisplayResolution -Width 1280 -Height 960 -Force
           Start-Process python -ArgumentList 'tools/test/server.py testsite 8788' -WindowStyle Hidden; Start-Sleep 3
-          $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_LIMIT = '420'
-          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review pages reminder,links,soon faults crash revive,kept longvideo
+          $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_LIMIT = '1500'
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first lessons sound,video review tests,hear pages reminder,links,soon faults crash revive,kept longvideo update updated
           $a = $LASTEXITCODE; Stop-Process -Name hindi-easy-test -ErrorAction SilentlyContinue
           # the internet completely off for the app: Windows blocks it, and the real website is its address
           New-NetFirewallRule -DisplayName off1 -Direction Outbound -Program (Resolve-Path testexe/hindi-easy-test.exe) -Action Block | Out-Null
           Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Recurse -Filter msedgewebview2.exe | ForEach-Object { New-NetFirewallRule -DisplayName off2 -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
           Remove-Item Env:HE_SITE; $env:HE_TAG = 'offline-'; $env:HE_DIR = "$pwd\offdata"
-          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first,lessons,sound review,pages
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first,lessons,sound review,tests,pages
           if ($a -or $LASTEXITCODE) { exit 1 }
       - name: install, start, update without losing progress, remove
         if: always()
@@ -64,14 +64,23 @@ jobs:
           function Shot($n) { Add-Type -A System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\shots\$n.png") }
           $d = "$env:LOCALAPPDATA\art.pureeye.hindieasy"; New-Item -ItemType Directory $d -Force | Out-Null
           Copy-Item shots\data\progress.json $d\progress.json # progress of an earlier version
+          function Lessons($f) { ((Get-Content $f -Raw | ConvertFrom-Json).ls.hp_guest | ConvertFrom-Json).lessons.PSObject.Properties.Name.Count }
+          $want = Lessons $d\progress.json; "lessons before: $want"
           Start-Process "release\Hindi Easy Setup.exe" -ArgumentList '/S' -Wait
           $exe = (Get-ChildItem "$env:LOCALAPPDATA\Hindi Easy", "$env:LOCALAPPDATA\Programs\Hindi Easy" -Filter *.exe -ErrorAction SilentlyContinue | Where-Object Name -notmatch 'uninstall' | Select-Object -First 1).FullName; "installed: $exe"
           Start-Process $exe; Start-Sleep 14; Shot 'installed'; Get-Process hindi-easy -ErrorAction SilentlyContinue | Format-Table Name, WS
           Stop-Process -Name hindi-easy; Start-Sleep 2
           Start-Process "release\Hindi Easy Setup.exe" -ArgumentList '/S' -Wait; Start-Process $exe; Start-Sleep 12; Shot 'after-update'; Stop-Process -Name hindi-easy; Start-Sleep 2
-          $n = ((Get-Content $d\progress.json -Raw | ConvertFrom-Json).ls.hp_guest | ConvertFrom-Json).lessons.PSObject.Properties.Name.Count; "lessons after the update: $n"
+          $n = Lessons $d\progress.json; "lessons after the update: $n"
           Expand-Archive "release\Hindi Easy portable.zip" portable; Copy-Item shots\data\progress.json "portable\Hindi Easy portable\Hindi Easy data\progress.json"; Start-Process "portable\Hindi Easy portable\Hindi Easy.exe"; Start-Sleep 12; Shot 'portable'; Stop-Process -Name 'Hindi Easy'; Get-ChildItem "portable\Hindi Easy portable\Hindi Easy data"
-          if ($n -ne 84) { exit 1 }
+          # the app brings itself up to date: a test copy that thinks it is old loads this installer and starts it
+          Start-Process "$env:LOCALAPPDATA\Hindi Easy\uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 5; "after removing: $(Test-Path $exe)"
+          python tools/test/app_news.py testsite "release/Hindi Easy Setup.exe" windows
+          $env:HE_SITE = 'http://127.0.0.1:8788'; $env:HE_DIR = "$pwd\updata"; $env:HE_LIMIT = '300'
+          python tools/test/desktop.py testexe/hindi-easy-test.exe shots first updateapp; $u = $LASTEXITCODE
+          for ($i = 0; $i -lt 40 -and -not (Get-Process hindi-easy -ErrorAction SilentlyContinue); $i++) { Start-Sleep 3 }
+          Start-Sleep 8; Shot 'updated-by-itself'; $p = Get-Process hindi-easy -ErrorAction SilentlyContinue; "running after the update: $($p.Path)"
+          if ($n -ne $want -or $u -or -not $p) { exit 1 }
       - run: pip install pillow; python tools/test/sheet.py shots
         if: always()
       - uses: actions/upload-artifact@v4

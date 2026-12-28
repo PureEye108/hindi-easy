@@ -1,4 +1,4 @@
-//! The only way out to the internet: https://hindi.pureeye.art, for the account and the videos.
+//! The only ways out to the internet: https://hindi.pureeye.art for the account, the speaking check and the videos, and GitHub for new lessons and new versions.
 use crate::secure;
 use serde_json::{json, Value};
 use std::{sync::OnceLock, time::Duration};
@@ -8,6 +8,31 @@ pub fn site() -> String {
     #[cfg(feature = "selftest")]
     if let Some(s) = crate::selftest::site() { return s; }
     "https://hindi.pureeye.art".into()
+}
+/// the same website at its host's own address. Files from here do not use up the free daily limit that the website and its log-in share.
+const FILES: &str = "https://hindi-learning.pureeyephotography.workers.dev";
+/// where the job on GitHub puts new lessons. None in tests that did not ask for it.
+pub fn lessons() -> Option<String> {
+    #[cfg(feature = "selftest")]
+    return crate::selftest::lessons();
+    #[allow(unreachable_code)]
+    Some("https://github.com/PureEye108/hindi-easy/releases/download/lessons".into())
+}
+type Answer = tauri::http::Response<ureq::Body>;
+/// asks for a file, from byte `at` on
+pub fn open(url: &str, at: u64) -> Result<Answer, String> { let mut q = agent().get(url); if at > 0 { q = q.header("range", format!("bytes={at}-")); } q.call().map_err(|e| e.to_string()) }
+pub fn get(url: &str, limit: u64) -> Result<Vec<u8>, String> {
+    let mut r = agent().get(url).config().timeout_global(Some(Duration::from_secs(120))).build().call().map_err(|e| e.to_string())?;
+    if r.status().as_u16() != 200 { return Err(format!("answer {}: {url}", r.status())); }
+    r.body_mut().with_config().limit(limit).read_to_vec().map_err(|e| e.to_string())
+}
+/// a file of the website; if the first address does not have it, the public one is asked
+pub fn file(path: &str, range: &str, kind: &str) -> Result<Answer, String> {
+    let ask = |base: &str| { let mut q = agent().get(format!("{base}{path}")); if !range.is_empty() { q = q.header("range", range); } q.call().map_err(|e| e.to_string()) };
+    let good = |r: &Answer| matches!(r.status().as_u16(), 200 | 206 | 416) && (r.status().as_u16() == 416 || r.headers().get("content-type").and_then(|v| v.to_str().ok()).is_some_and(|t| t.contains(kind)));
+    let site = site();
+    if site == "https://hindi.pureeye.art" { if let Ok(r) = ask(FILES) { if good(&r) { return Ok(r); } } }
+    ask(&site)
 }
 pub fn agent() -> &'static ureq::Agent {
     static A: OnceLock<ureq::Agent> = OnceLock::new();
@@ -39,7 +64,7 @@ pub fn api(app: &AppHandle, path: &str, body: Option<Value>) -> Result<Value, St
 }
 /// a small file of the website, only if it is what it should be (the site answers missing files with its front page)
 pub fn small(path: &str, kind: &str) -> Result<Vec<u8>, String> {
-    let mut r = agent().get(format!("{}{path}", site())).config().timeout_global(Some(Duration::from_secs(60))).build().call().map_err(|e| e.to_string())?;
+    let mut r = file(path, "", kind)?;
     let ok = r.status().as_u16() == 200 && r.headers().get("content-type").and_then(|v| v.to_str().ok()).is_some_and(|t| t.contains(kind));
     if !ok { return Err(format!("not there: {path}")); }
     r.body_mut().with_config().limit(20_000_000).read_to_vec().map_err(|e| e.to_string())
