@@ -6,6 +6,11 @@
   const size = (n) => { const mb = n / 1e6; const f = (x, d) => x.toLocaleString(vi() ? "vi-VN" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); return !n ? "0 MB" : mb >= 1000 ? f(mb / 1000, 1) + " GB" : mb >= 10 ? f(mb, 0) + " MB" : f(mb, 1) + " MB"; };
   document.documentElement.classList.add("he", "he-" + (HE.boot.platform || "web")); document.body.classList.add("inapp"); // "inapp": the website hides its own "learn without internet" page
 
+  if (HE.boot.platform === "ios") { // an iPhone that lies on its side when the app starts keeps the free edges of the upright one, and the camera hole stands on the text; asking anew puts it right
+    const m = $("meta[name=viewport]"), full = m.content; let side = innerWidth > innerHeight; const anew = () => { m.content = full.replace(", viewport-fit=cover", ""); setTimeout(() => { m.content = full; }, 60); };
+    if (side) setTimeout(anew, 600); addEventListener("resize", () => setTimeout(() => { const s = innerWidth > innerHeight; if (s !== side) { side = s; anew(); } }, 400));
+  }
+
   // ---------- questions in the app's own style (the systems' boxes are missing on Apple) ----------
   let yes = null, typed = null, pressed = null; // yes: what the person has already answered
   addEventListener("click", (e) => { pressed = e.target; }, true);
