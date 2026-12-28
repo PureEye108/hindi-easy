@@ -231,7 +231,7 @@
   addEventListener("online", () => sync()); setInterval(sync, 5 * 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   if (A) setTimeout(sync, 1500);
   // the pages that show numbers are drawn again when news come from the account
-  HE.redraw = () => { if (/^#\/(home|progress|learn|talk)$/.test(location.hash)) dispatchEvent(new HashChangeEvent("hashchange")); };
+  HE.redraw = () => { if (/^#\/(home|progress|learn(\/\d+)?|talk)$/.test(location.hash)) dispatchEvent(new HashChangeEvent("hashchange")); };
   HE.account = () => A; HE.accountSummary = () => summary();
 
   // ---------- 3. videos ----------

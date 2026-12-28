@@ -202,7 +202,7 @@
   addEventListener("change", (e) => { if (e.target.id === "he-lesauto") { HE.les.auto = e.target.checked; call("lessons_auto", { on: e.target.checked }); } }, true);
   // the change to new lessons happens between two things, never inside a lesson, a test or a review
   let touched = performance.now(), changing = false; for (const k of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
-  const calm = () => /^(#\/(home|learn|talk|videos|progress|about|settings|app\/\w+)?)?$/.test(location.hash) && !$("#he-welcome") && !$(".he-ask") && !document.hidden && ![...document.querySelectorAll("video,audio")].some((m) => !m.paused) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+  const calm = () => /^(#\/(home|learn(\/\d+)?|talk|videos|progress|about|settings|app\/\w+)?)?$/.test(location.hash) && !$("#he-welcome") && !$(".he-ask") && !document.hidden && ![...document.querySelectorAll("video,audio")].some((m) => !m.paused) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
   async function change() { if (changing || HE.les.state !== "ready" && !HE.les.ready || !calm()) return; changing = true; await HE.saveNow(); if (await call("lessons_apply")) location.reload(); else changing = false; }
   HE.change = change; addEventListener("hashchange", () => setTimeout(change, 50)); setInterval(() => { if (performance.now() - touched > 5000) change(); }, 5000);
   addEventListener("online", () => setTimeout(async () => { if (HE.les.auto && HE.les.state === "offline") { const s = await call("lessons_look", { mobile: false }); if (s) HE.onLessons(s); } }, 4000));
