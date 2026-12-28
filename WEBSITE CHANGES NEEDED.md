@@ -55,4 +55,4 @@ A line on the front page and on About with a link to the download page: https://
 
 ## 8. What the app needs the website to keep
 
-The app takes new lessons by itself four to six times a day (job "lessons" on GitHub). It understands new lessons, new sections, new recordings, new pictures and new videos without any help. When the code of the website changes in one of the places the app holds on to (they are listed in `tools/sync.py` and `src-tauri/pack.rs`), nothing breaks: the apps keep the lessons they have, and GitHub sends a mail "New lessons could not go into the app". Then ask Claude.
+The app takes new lessons by itself four to six times a day (job "lessons" on GitHub). It understands new lessons, new sections, new recordings, new pictures and new videos without any help. When the code of the website changes in one of the places the app holds on to (they are listed in `tools/sync.py` and `src-tauri/pack.rs`), nothing breaks: the apps keep the lessons they have, and GitHub normally sends a mail "New lessons could not go into the app". Then ask Claude.

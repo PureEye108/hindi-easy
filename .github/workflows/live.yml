@@ -7,10 +7,20 @@ permissions: { contents: read, actions: read }
 jobs:
   live:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
+      - name: the app from the download page takes the newest lessons from GitHub by itself
+        run: |
+          gh release download -R $env:GITHUB_REPOSITORY -p Hindi-Easy-portable.zip -D page; Expand-Archive page\Hindi-Easy-portable.zip page; New-Item -ItemType Directory shots -Force | Out-Null
+          $want = (Invoke-RestMethod "https://github.com/$env:GITHUB_REPOSITORY/releases/download/lessons/latest.json?$(Get-Random)").n; $d = "page\Hindi Easy portable\Hindi Easy data"; $t = Get-Date
+          [IO.File]::WriteAllText("$pwd\$d\progress.json", '{"rev":5,"ls":{"he_welcomed":"1","hp_lang":"en"}}') # somebody who has used the app before, so no first page
+          Start-Process "page\Hindi Easy portable\Hindi Easy.exe"; $j = $null
+          while (((Get-Date) - $t).TotalSeconds -lt 120) { Start-Sleep 2; if (Test-Path "$d\lessons\lessons.json") { $j = Get-Content "$d\lessons\lessons.json" -Raw | ConvertFrom-Json; if ($j.active -eq $want -and $j.ok) { break } } }
+          Add-Type -A System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\shots\live-lessons.png")
+          Stop-Process -Name 'Hindi Easy' -Force; Start-Sleep 2; Get-ChildItem "$d\lessons" | Format-Table Name, Length; $j | ConvertTo-Json -Depth 5; "wanted $want, in use $($j.active), running well: $($j.ok), after $([int]((Get-Date) - $t).TotalSeconds) s"
+          if ($j.active -ne $want -or -not $j.ok) { exit 1 }
       - run: |
           $id = gh run list --workflow windows.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'; "from build $id"
           gh run download $id -n windows-release -D release; Expand-Archive "release\Hindi Easy portable.zip" app; New-Item -ItemType Directory shots -Force | Out-Null

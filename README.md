@@ -7,7 +7,7 @@ The lessons of https://hindi.pureeye.art as an app. Free, no ads, no payments, n
 |---|---|
 | `Windows` | `Hindi Easy Setup.exe` (installer) and `Hindi Easy portable.zip` (runs from a USB stick) |
 | `Android` | `Hindi Easy.apk` (copy to the phone and open it) and `Hindi Easy for Google Play.aab` (only for the store) |
-| `macOS` | `Hindi Easy.dmg`, for Macs with Apple and with Intel chips |
+| `macOS` | `Hindi Easy.dmg`, for Macs with Apple and with Intel chips. (`Hindi Easy.zip` is only for the app, when it updates itself) |
 | `iPhone` | the app for the simulator and the unsigned app for TestFlight. Neither can be opened on a real iPhone |
 | `Store` | texts, privacy page, forms, icons, banner and pictures for the stores, EN and VI |
 | `keys` | **the signing key of the Android app. Copy this folder to a USB stick.** Without it the Android app can never be updated |
@@ -30,7 +30,7 @@ Nobody has to do anything:
 1. You publish something new on hindi.pureeye.art.
 2. A job on GitHub looks at the website six times a day. If there is something new, it puts it into a test app and uses the app like a person: every lesson from start to result, every page, every recording.
 3. Only if everything works, it publishes a small lesson pack. Every installed app (from version 1.1) loads it the next time it has internet, and shows the new lessons when no lesson is open. On mobile data it asks before it loads more than 1.5 MB.
-4. If the test finds a problem, nothing is published. All apps go on with the lessons they have, and GitHub sends you a mail: "New lessons could not go into the app". Send me the link in it.
+4. If the test finds a problem, nothing is published. All apps go on with the lessons they have, and GitHub normally sends you a mail: "New lessons could not go into the app". Send Claude the link in it.
 
 New **videos** need no pack: the app reads the list from the website and downloads them from there.
 
