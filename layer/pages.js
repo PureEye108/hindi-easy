@@ -6,9 +6,12 @@
   const size = (n) => { const mb = n / 1e6; const f = (x, d) => x.toLocaleString(vi() ? "vi-VN" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }); return !n ? "0 MB" : mb >= 1000 ? f(mb / 1000, 1) + " GB" : mb >= 10 ? f(mb, 0) + " MB" : f(mb, 1) + " MB"; };
   document.documentElement.classList.add("he", "he-" + (HE.boot.platform || "web")); document.body.classList.add("inapp"); // "inapp": the website hides its own "learn without internet" page
 
-  if (HE.boot.platform === "ios") { // an iPhone that lies on its side when the app starts keeps the free edges of the upright one, and the camera hole stands on the text; asking anew puts it right
-    const m = $("meta[name=viewport]"), full = m.content; let side = innerWidth > innerHeight; const anew = () => { m.content = full.replace(", viewport-fit=cover", ""); setTimeout(() => { m.content = full; }, 60); };
-    if (side) setTimeout(anew, 600); addEventListener("resize", () => setTimeout(() => { const s = innerWidth > innerHeight; if (s !== side) { side = s; anew(); } }, 400));
+  if (HE.boot.platform === "ios") { // an iPhone that is turned, or lies on its side when the app starts, sometimes goes on telling the free edges of the other position; then the camera hole stands on the text. So they are put right here.
+    const root = document.documentElement, probe = document.createElement("div"); probe.style.cssText = "position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; document.body.append(probe);
+    const edges = () => { const c = getComputedStyle(probe), [o, r, u, l] = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].map((k) => parseFloat(c[k]) || 0), flat = innerWidth > innerHeight, big = Math.max(o, l, r); let e = null;
+      const phone = Math.min(innerWidth, innerHeight) < 500; if (phone && big > 30 && flat && o > 30 && !l && !r) e = [0, big, 21, big]; else if (phone && big > 30 && !flat && (l > 30 || r > 30)) e = [big, 0, 34, 0]; // told for the other position
+      ["--et", "--er", "--eb", "--el"].forEach((n, i) => (e ? root.style.setProperty(n, e[i] + "px") : root.style.removeProperty(n))); };
+    edges(); for (const ms of [500, 1500, 4000]) setTimeout(edges, ms); addEventListener("resize", () => { edges(); setTimeout(edges, 400); setTimeout(edges, 1500); });
   }
 
   // ---------- questions in the app's own style (the systems' boxes are missing on Apple) ----------
@@ -78,7 +81,7 @@
     m.innerHTML = `<div class="wrap he-page"><p class="small muted"><a href="#/settings">← ${t("settings")}</a></p><h1>${t("manage")}</h1><div class="card" data-box></div>
       <div class="card"><h2>${t("groups")}</h2><div data-groups></div></div>
       <div class="card"><div class="row">${`<button class="btn" data-v="look">${t("look")}</button><button class="btn" data-v="check">${t("check")}</button>`}</div><p class="he-line" data-msg role="status"></p></div></div>`;
-    paint(); scrollTo(0, 0); call("videos_state").then((s) => s && HE.onVideos({ ...s, seq: Math.max(s.seq, V.seq) }));
+    paint(); scrollTo(0, 0); call("videos_state").then((s) => s && HE.onVideos(s));
   }
   function groups() {
     return GROUPS.map(([k, en, v]) => { const l = HE.videos.items.filter((x) => groupOf(x) === k); if (!l.length) return ""; const s = sums(l), q = l.some((x) => x.queued || (HE.videos.now && HE.videos.now.file === x.file));
@@ -102,7 +105,7 @@
     if (a === "online") { const f = b.closest(".film"), v = $("video", f); $(".he-novid", f).remove(); v.hidden = false; v.src = "https://hindi.pureeye.art/video/" + b.dataset.id + ".mp4"; return v.play().catch(() => {}); }
     if (a === "del") { const l = HE.videos.items.filter((v) => groupOf(v) === b.dataset.g && v.have), s = sums(l); if (await ask(t("delAsk", s.have, size(s.got)), { ok: t("del") })) call("videos_delete", { ids: ids() }); return; }
     b.disabled = true;
-    if (a === "look") { const n = HE.videos.items.length, s = await call("videos_refresh"); if (s) { HE.onVideos({ ...s, seq: HE.videos.seq }); const k = s.items.length - n; msg.textContent = s.offline ? t("offline") : k > 0 ? t("newOnes", k) : t("looked"); if (k > 0 && s.auto) begin([], true); } }
+    if (a === "look") { const n = HE.videos.items.length, s = await call("videos_refresh"); if (s) { HE.onVideos(s); const k = s.items.length - n; msg.textContent = s.offline ? t("offline") : k > 0 ? t("newOnes", k) : t("looked"); if (k > 0 && s.auto) begin([], true); } }
     if (a === "check") { msg.textContent = t("checking"); const r = await call("videos_check"); if (r) msg.textContent = r.bad.length ? t("repaired", r.bad.length) : t("checked", r.checked); }
     b.disabled = false;
   }, true);
@@ -255,9 +258,9 @@
   if (HE.boot.test) { const s = document.createElement("script"); s.src = "/_test/run.js"; addEventListener("load", () => document.head.append(s)); } // only in test builds
   if (location.hash.startsWith("#/app/")) history.replaceState(null, "", "#/home");
   addEventListener("load", async () => {
-    started(); call("videos_state").then((s) => s && HE.onVideos({ ...s, seq: Math.max(s.seq, HE.videos.seq || 0) }));
+    started(); call("videos_state").then((s) => s && HE.onVideos(s));
     if (!HE.get("he_welcomed", 0)) { // the page comes at once; the slow answers only renew it, and only while it is still open
-      const again = () => { if ($("#he-welcome")) welcome(); }; welcome(); await metered(); again(); const s = await call("videos_refresh"); if (s) { HE.onVideos({ ...s, seq: HE.videos.seq }); again(); } if (!HE.boot.quiet) await call("videos_start", { ids: [], mobile: false }); }
+      const again = () => { if ($("#he-welcome")) welcome(); }; welcome(); await metered(); again(); const s = await call("videos_refresh"); if (s) { HE.onVideos(s); again(); } if (!HE.boot.quiet) await call("videos_start", { ids: [], mobile: false }); }
     else pill();
   });
 })();
