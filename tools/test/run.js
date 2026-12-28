@@ -109,6 +109,7 @@
     async store() { // pictures for the stores, in both languages, after two weeks of learning
       if (await until(() => $("[data-go]"), 4000)) await begin(); // the iPhone shows the welcome page a moment later
       const ids = "q1 q2 s01 s02 q3 s03 s04 q4 s05 s06 s07 q5 c01 c02".split(" "); for (let i = 0; i < ids.length; i++) { travel(i - ids.length); await lesson(ids[i], { wrong: i % 3 ? 1 : 0 }); } travel(0);
+      await until(() => HE.videos.state === "idle" && !$("#he-pill"), 120000); // the last videos and the note about them
       for (const lg of ["en", "vi"]) {
         await go("#/settings", () => $("#lang")); $("#lang").value = lg; $("#prefs").requestSubmit(); await until(() => document.documentElement.lang === lg); await sleep(500); const s = (n) => shot(`store-${lg}-${n}`), down = async (q) => { const e = $(q); if (e) { e.scrollIntoView({ block: "start", behavior: "instant" }); scrollBy({ top: -90, behavior: "instant" }); } await sleep(2600); };
         await go("#/home"); await sleep(2600); await s("1-today"); await go("#/lesson/c03", () => $(".line")); await down(".line"); await s("2-arrows"); await go("#/lesson/s05", () => $("[data-step='1']")); click("[data-step='1']"); await sleep(300); scrollTo(0, 0); await sleep(2300); await s("3-letters");

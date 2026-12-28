@@ -28,6 +28,8 @@ const WORDS: [(&str, &str, &str, &str); 8] = [
     ("The microphone is closed. Allow it for this page in your browser. Inside Zalo or Facebook, open the page in Safari or Chrome first.", "The microphone is closed. Allow it for Hindi Easy in the settings of your device.", "Micro đang tắt. Hãy cho phép trang này dùng micro trong trình duyệt. Nếu đang mở trong Zalo hoặc Facebook, hãy mở trang bằng Safari hoặc Chrome trước.", "Micro đang tắt. Hãy cho phép Hindi Easy dùng micro trong phần cài đặt của máy."),
     ("The check does not answer now. You can still compare the two voices.", "The check does not answer now. It needs the internet. You can still compare the two voices.", "Phần kiểm tra hiện không trả lời. Bạn vẫn có thể tự so sánh hai giọng.", "Phần kiểm tra hiện không trả lời. Phần này cần có mạng. Bạn vẫn có thể tự so sánh hai giọng."),
 ];
+// buttons and notes of the website that have no Vietnamese yet. They stand before the website's own list, so its own words win as soon as it has them.
+const MORE: &str = r#""ui":{"Say it, the computer checks":"Nói và để máy kiểm tra","Create a free account to use this.":"Hãy tạo tài khoản miễn phí để dùng phần này.","#;
 fn change(name: &str, data: Vec<u8>) -> Vec<u8> {
     if !(name == "/index.html" || name == "/data/vi.json" || (name.ends_with(".js") && name.matches('/').count() == 1)) { return data; }
     let mut t = String::from_utf8(data).unwrap_or_else(|_| panic!("{name} is not text"));
@@ -36,6 +38,7 @@ fn change(name: &str, data: Vec<u8>) -> Vec<u8> {
         if name == "/app.js" || (name == "/data/vi.json" && i != 5) { t = swap(&t, en, en2, name); } else if name.ends_with(".js") { t = t.replace(en, en2); }
         if name == "/data/vi.json" { t = swap(&t, vi, vi2, name); }
     }
+    if name == "/data/vi.json" { t = t.replacen(r#""ui":{"#, MORE, 1); }
     if name == "/index.html" {
         t = swap(&t, "width=device-width, initial-scale=1", "width=device-width, initial-scale=1, viewport-fit=cover", name);
         t = swap(&t, r#"<link rel="stylesheet" href="/app.css">"#, r#"<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/_app/app.css">"#, name);
