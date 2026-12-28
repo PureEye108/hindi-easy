@@ -40,3 +40,6 @@ button { color: inherit; } /* the iPhone makes them blue */
 body.nonet::before { display: none !important; }
 .he-news .todo + .todo { margin-top: 14px; }
 .he-les h3 { margin-top: 18px; }
+
+/* contact: numbers and addresses can be marked and copied, and break on narrow phones */
+.he-copy { user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }

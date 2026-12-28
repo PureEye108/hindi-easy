@@ -143,14 +143,26 @@
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
   function nav() {
     const o = $("#foot a[href='#/offline']"); if (o) { if (o.previousSibling) o.previousSibling.remove(); o.remove(); } // the app has its own page for that
+    const f = $("#foot .wrap"); if (f && !$(".he-ct", f)) { const s = document.createElement("span"); s.className = "he-ct"; s.innerHTML = ` · <a href="#/app/contact">${t("contact")}</a>`; f.append(s); }
     const n = $("#top nav"); if (!n || n.dataset.he) return; const links = $$("a[href^='#/']", n); if (links.length < 4) return; n.dataset.he = "1";
     links.forEach((a) => { const k = a.getAttribute("href").slice(2); if (["home", "learn", "videos", "talk", "review"].includes(k)) { a.classList.add("he-tab"); const s = document.createElement("span"); s.className = "he-i"; s.innerHTML = svg(k); a.prepend(s); } });
     const m = document.createElement("a"); m.href = "#/app/more"; m.className = "he-tab he-more"; m.innerHTML = `<span class="he-i">${svg("more")}</span>${t("more")}`; if (/^#\/(app|sounds|write|test|progress|settings|about)/.test(location.hash)) m.setAttribute("aria-current", "page"); n.append(m);
   }
   function more() {
     const row = (h, k, note = "") => `<a class="lesson" href="${h}"><span class="t"><b>${t(k)}</b>${note ? `<span>${esc(note)}</span>` : ""}</span><span class="st">→</span></a>`, x = status();
-    $("#main").innerHTML = `<div class="wrap he-page"><h1>${t("more")}</h1><div class="card">${row("#/sounds", "sounds")}${row("#/write", "write")}${row("#/test", "tests")}${row("#/progress", "progress")}${row("#/app/videos", "manage", x.line)}${row("#/settings", "settings")}${row("#/about", "about")}</div></div>`; scrollTo(0, 0);
+    $("#main").innerHTML = `<div class="wrap he-page"><h1>${t("more")}</h1><div class="card">${row("#/sounds", "sounds")}${row("#/write", "write")}${row("#/test", "tests")}${row("#/progress", "progress")}${row("#/app/videos", "manage", x.line)}${row("#/settings", "settings")}${row("#/about", "about")}${row("#/app/contact", "contact", t("contactSub"))}</div></div>`; scrollTo(0, 0);
   }
+  // how to reach the maker, and the links of the app. The address stands in two parts, so that programs that collect addresses do not find it in the code.
+  const MAIL = ["Hung108Phung", "gmail.com"].join("@"), pageLink = () => "https://pureeye.art/software/hindi-easy" + (vi() ? "-vi" : "");
+  const contactCard = () => card("he-set he-contact", `<h2>${t("contact")}</h2><p>${esc(t("contactText"))}<br><span class="muted">Phùng Quang Hưng</span></p><p>WhatsApp: <b class="he-copy">+84 948 546 920</b><br>Email: <b class="he-copy">${MAIL}</b></p><div class="row"><a class="btn primary" href="https://wa.me/84948546920?text=${encodeURIComponent(`Hindi Easy ${HE.boot.version} (${HE.boot.platform}): `)}">${t("whats")}</a><button class="btn" data-copy="mail">${t("copyMail")}</button></div>`);
+  const linkCard = () => card("he-set", `<h2>${t("links")}</h2><p>${t("appPage")}:<br><a class="he-copy" href="${pageLink()}">${pageLink().slice(8)}</a></p><div class="row"><button class="btn" data-copy="page">${t("copyLink")}</button><a class="btn" href="https://hindi.pureeye.art/">${t("site")}</a><a class="btn" href="https://pureeye.art/">${t("pure")}</a></div>`);
+  function contact() { $("#main").innerHTML = `<div class="wrap he-page"><h1>${t("contact")}</h1></div>`; const c = contactCard(); $("h2", c).remove(); $("#main .wrap").append(c, linkCard()); scrollTo(0, 0); }
+  addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return; const s = b.dataset.copy === "mail" ? MAIL : pageLink(), old = b.textContent; let ok = false;
+    try { await navigator.clipboard.writeText(s); ok = true; } catch (_) { const x = document.createElement("textarea"); x.value = s; x.setAttribute("readonly", ""); x.style.cssText = "position:fixed;top:0;opacity:0;-webkit-user-select:text;user-select:text"; document.body.append(x); x.select(); try { ok = document.execCommand("copy"); } catch (_) {} x.remove(); b.focus({ preventScroll: true }); }
+    if (ok) { b.textContent = "✓ " + t("copied"); setTimeout(() => { b.textContent = old; }, 2000); }
+    else { const c = b.closest(".card"), w = $$(".he-copy", c).pop(); getSelection().selectAllChildren(w); } // not allowed here: the text is marked, so that it can be copied by hand
+  });
   const card = (cls, html) => { const d = document.createElement("div"); d.className = "card " + cls; d.innerHTML = html; return d; };
   function additions() {
     const m = $("#main .wrap"), h = location.hash; if (!m) return;
@@ -161,8 +173,8 @@
     if ($("#remind") && $("#remind").checked) $("#remind").checked = false;
     const tm = $("[data-mail='daily']", m); if (tm) tm.hidden = true;
     if ($("#s-remind")) { const e = $("#s-remind").closest("form"); $$("h2", e).forEach((x) => { if (/^(Emails|Thư|Email)/.test(x.textContent)) x.hidden = true; }); }
-    if (h.startsWith("#/settings") && !$(".he-set", m)) { m.children[0].after(remCard(), lesCard(), vidCard()); const s = syncCard(); if (s) m.children[0].after(s); m.append(appCard()); }
-    if (h.startsWith("#/about") && !$(".he-set", m)) m.children[0].after(appCard(), lesCard());
+    if (h.startsWith("#/settings") && !$(".he-set", m)) { m.children[0].after(remCard(), lesCard(), vidCard()); const s = syncCard(); if (s) m.children[0].after(s); m.append(contactCard(), appCard()); }
+    if (h.startsWith("#/about") && !$(".he-set", m)) m.children[0].after(appCard(), contactCard(), lesCard());
     if (h === "#/home" && !$(".he-news", m)) { const d = newsCard(); if (d) m.children[0].after(d); }
     if (h.startsWith("#/videos") && !$(".he-link", m)) { const p = document.createElement("p"); p.className = "he-link small"; p.innerHTML = `<a href="#/app/videos">${t("manage")}</a>`; m.append(p); }
     if (h === "#/home" && !$(".he-hint", m)) { const s = syncNote(); if (s) m.append(s); const r = HE.get("he_rem", null), sum = HE.sum(); if (!r && sum && sum.lessons.length) { const d = card("he-hint he-set", `<div class="todo"><div class="grow"><b>${t("remTitle")}</b><br><span class="muted">${t("remText")}</span></div><div class="row"><button class="btn" data-rem="no">${vi() ? "Không" : "No, thanks"}</button><button class="btn primary" data-rem="yes">${t("remOn")}</button></div></div>`); m.append(d); } }
@@ -246,7 +258,7 @@
   new MutationObserver(() => { if ($("#he-welcome")) welcome(); planned = ""; }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
   // ---------- pages of the app come before the website's router ----------
-  addEventListener("hashchange", (e) => { const p = location.hash; if (p.startsWith("#/offline")) { e.stopImmediatePropagation(); return location.replace("#/app/videos"); } if (!p.startsWith("#/app/")) return pill(); e.stopImmediatePropagation(); const x = $("#top nav a[aria-current]"); if (x) x.removeAttribute("aria-current"); const mm = $(".he-more"); if (mm) mm.setAttribute("aria-current", "page"); (p === "#/app/videos" ? manage : more)(); pill(); });
+  addEventListener("hashchange", (e) => { const p = location.hash; if (p.startsWith("#/offline")) { e.stopImmediatePropagation(); return location.replace("#/app/videos"); } if (!p.startsWith("#/app/")) return pill(); e.stopImmediatePropagation(); const x = $("#top nav a[aria-current]"); if (x) x.removeAttribute("aria-current"); const mm = $(".he-more"); if (mm) mm.setAttribute("aria-current", "page"); (p === "#/app/videos" ? manage : p === "#/app/contact" ? contact : more)(); pill(); });
   HE.listeners.push((what, ids) => {
     if (what === "videos") { paint(); const l = $("[data-vline]"); if (l) l.textContent = status().line; $$(".film video").forEach((v) => film(v)); }
     if (what === "lessons") { const o = $(".he-les"), f = document.activeElement, a = o && o.contains(f) && f.dataset.les; if (o) { o.innerHTML = lesInner(); if (a) { const b = $("[data-les]", o); if (b) b.focus({ preventScroll: true }); } } if (location.hash === "#/home" && !$(".he-news")) additions(); }
