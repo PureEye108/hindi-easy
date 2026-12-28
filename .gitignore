@@ -18,3 +18,6 @@ src-tauri/gen/android/app/src/main/assets/lessons.pack
 tools/lessons/target/
 /pub/
 /target-test/
+# the website copy: it lives in the branch "content", because a job on GitHub renews it (see tools/content.sh)
+/web/
+/lessons.json

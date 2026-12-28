@@ -13,6 +13,7 @@ jobs:
     steps:
       - { id: go, run: "echo started=1 >> $GITHUB_OUTPUT" }
       - uses: actions/checkout@v4
+      - { run: sh tools/content.sh, shell: bash }
       - uses: actions/download-artifact@v4
         with: { name: testsite, path: testsite }
       - uses: Swatinem/rust-cache@v2

@@ -19,6 +19,7 @@ jobs:
           echo "win=$1" >> $GITHUB_OUTPUT; echo "mac=$4" >> $GITHUB_OUTPUT; echo "sha=$2" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
         with: { ref: "${{ steps.b.outputs.sha }}" }
+      - run: sh tools/content.sh
       - run: |
           grep -q "\"version\": \"$V\"" src-tauri/tauri.conf.json; pip install --break-system-packages blake3
           gh run download ${{ steps.b.outputs.win }} -n windows-release -D win; gh run download ${{ steps.b.outputs.mac }} -n mac-release -D mac; mkdir up

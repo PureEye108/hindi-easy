@@ -9,6 +9,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - { run: sh tools/content.sh, shell: bash }
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && python3 tools/test/make_site.py testsite
       - uses: actions/upload-artifact@v4
         with: { name: testsite, path: testsite, retention-days: 1 }
@@ -19,6 +20,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - { run: sh tools/content.sh, shell: bash }
       - uses: actions/download-artifact@v4
         with: { name: testsite, path: testsite }
       - uses: Swatinem/rust-cache@v2

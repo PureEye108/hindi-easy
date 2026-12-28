@@ -21,6 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         for k, v in extra: self.send_header(k, v)
         self.end_headers(); self.wfile.write(body)
     def do_GET(self): self.go(None)
+    do_HEAD = do_GET
     def do_POST(self): self.go(self.rfile.read(int(self.headers.get('content-length') or 0)))
     def go(self, body):
         u = urllib.parse.urlparse(self.path)
@@ -39,11 +40,11 @@ class H(http.server.BaseHTTPRequestHandler):
             data = r.read()
             if F.get('lost') and body is not None: F['lost'] = 0; return self.drop()
             return self.send(r.status if hasattr(r, 'status') else r.code, data, r.headers.get('content-type'), [(k, v) for k, v in r.headers.items() if k.lower() == 'set-cookie'])
-        p = os.path.join(ROOT, u.path.lstrip('/'))
+        p = os.path.join(ROOT, u.path.lstrip('/') or 'index.html')
         if not os.path.isfile(p):
             if u.path.startswith('/video/') and u.path.endswith('.mp4'): return self.send(404, b'Not found', 'text/plain')
             return self.send(200, b'<!doctype html><title>front page</title>', 'text/html')
-        data = open(p, 'rb').read(); kind = {'mp4': 'video/mp4', 'json': 'application/json', 'jpg': 'image/jpeg', 'vtt': 'text/vtt', 'pack': 'application/octet-stream'}.get(p.rsplit('.', 1)[-1], 'text/plain')
+        data = open(p, 'rb').read(); kind = {'mp4': 'video/mp4', 'json': 'application/json', 'jpg': 'image/jpeg', 'vtt': 'text/vtt', 'pack': 'application/octet-stream', 'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css', 'mp3': 'audio/mpeg', 'woff2': 'font/woff2'}.get(p.rsplit('.', 1)[-1], 'text/plain')
         a, code, extra = 0, 200, [('etag', '"%s"' % tag(p)), ('accept-ranges', 'bytes')]; b = len(data) - 1; r = self.headers.get('range')
         if r and kind in BIG:
             x, y = r[6:].split('-'); a = int(x); b = min(int(y), b) if y else b
@@ -53,7 +54,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if kind in BIG and F.get('corrupt') and len(out) > 1000: F['corrupt'] -= 1; out = out[:500] + bytes(200) + out[700:]
         self.send_response(code); self.send_header('content-type', kind); self.send_header('content-length', str(len(out)))
         for k, v in extra: self.send_header(k, v)
-        self.end_headers(); cut = F.get('cut') if kind in BIG and len(out) > 1000 else 0
+        self.end_headers()
+        if self.command == 'HEAD': return
+        cut = F.get('cut') if kind in BIG and len(out) > 1000 else 0
         if cut: F['cut'] = 0; out = out[:cut]
         for i in range(0, len(out), 65536):
             if F.get('down'): return self.drop()

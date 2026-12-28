@@ -6,7 +6,7 @@ on:
   release: { types: [published] }
   workflow_dispatch:
     inputs: { what: { default: "look", description: "look, all (compare every recording and picture) or first (only bring the lessons into the project)" } }
-permissions: { contents: write, issues: write }
+permissions: { contents: write, issues: write, actions: write }
 concurrency: { group: lessons }
 jobs:
   lessons:
@@ -16,7 +16,7 @@ jobs:
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --break-system-packages blake3
+      - run: pip install --break-system-packages blake3; gh workflow enable lessons.yml || true
       - id: look
         run: python3 tools/publish.py ${{ inputs.what == 'first' && 'first' || inputs.what == 'all' && 'look --all' || 'look' }}
       - if: steps.look.outputs.todo == 'test'
