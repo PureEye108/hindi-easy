@@ -345,10 +345,13 @@
   }
 
   // ---------- course map ----------
-  function learn() {
+  // the parts of the course: [name, first section, end]; each one is a tab of the page
+  const GROUPS = [["Start here", 0, 8], ["Advanced talking", 8, 20], ["Writing", 20, 30], ["Advanced grammar", 30, 40], ["Long texts and translation", 40, 44], ["Academic Hindi and science", 44, 51], ["History, society, ideas", 51, 57], ["The Hindi language", 57, 60], ["Poetry", 60, 65], ["Stories and criticism", 65, 71], ["Life in India today", 71, 79]];
+  const partOf = (sec) => Math.max(0, GROUPS.findIndex(([, a, b]) => { const k = TRACKS.findIndex((t) => t.key === sec); return k >= a && k < b; }));
+  function learn(tab) {
     shell("learn");
-    const d = done(), nx = nextUp();
-    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”. First you try a few simple sentences, then you learn the characters, then everything else. A lesson counts as finished when you score ${PASS}% or more in its practice.</p><p><a class="btn sm" href="#/offline">⤓ <span>Download for learning without internet</span></a></p>${[["Start here", 0, 8], ["Advanced talking", 8, 20], ["Writing", 20, 30], ["Advanced grammar", 30, 40], ["Long texts and translation", 40, 44], ["Academic Hindi and science", 44, 51], ["History, society, ideas", 51, 57], ["The Hindi language", 57, 60], ["Poetry", 60, 65], ["Stories and criticism", 65, 71], ["Life in India today", 71, 79]].map(([n, a, b]) => [n, a, Math.min(b, TRACKS.length)]).filter(([, a, b]) => b > a).map(([n, a, b]) => `<details class="jumps"><summary>${n} <span class="muted">${a + 1} – ${b}</span></summary><div class="jump">${TRACKS.slice(a, b).map((t) => `<button class="btn sm ghost" data-jump="${t.key}">${t.name}</button>`).join("")}</div></details>`).join("")}<p><a class="btn sm" href="#/test">Test yourself</a></p>` + TRACKS.map((t) => {
+    const d = done(), nx = nextUp(), g = GROUPS[tab - 1] ? tab - 1 : nx ? partOf(nx.sec) : 0;
+    page(`<h1>Lessons</h1><p class="muted">Follow the lesson marked “Next”. First you try a few simple sentences, then you learn the characters, then everything else. A lesson counts as finished when you score ${PASS}% or more in its practice.</p><p class="row" style="gap:8px"><a class="btn sm" href="#/offline">⤓ <span>Download for learning without internet</span></a> <a class="btn sm" href="#/test">Test yourself</a></p><div class="parts-nav" role="navigation" aria-label="Parts of the course">${GROUPS.map(([n], i) => `<a href="#/learn/${i + 1}" ${i === g ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</div><h2 class="part">${GROUPS[g][0]}</h2>` + TRACKS.slice(GROUPS[g][1], GROUPS[g][2]).map((t) => {
       const n = t.list.filter((l) => d.has(l.id)).length;
       return `<section class="track card" id="sec-${t.key}"><h2>${t.name} <small>${n} of ${t.list.length} finished</small></h2><p class="muted">${t.sub}</p><div class="meter" role="img" aria-label="${n} of ${t.list.length} finished"><i style="width:${(100 * n) / t.list.length}%"></i></div><div style="margin-top:14px">` +
         t.list.map((l) => `<a class="lesson ${d.has(l.id) ? "done" : ""} ${nx && nx.id === l.id ? "next" : ""}" href="#/lesson/${l.id}"><span class="no">${l.no}</span><span class="t"><b>${esc(l.title)}</b><span>You will be able to <i class="tx">${esc(l.can)}</i></span></span><span class="st">${d.has(l.id) ? "✓ Finished" : nx && nx.id === l.id ? "Next →" : "Open"}${HPOff.has(l.id) ? `<small class="ondev" title="On this device">⤓</small>` : ""}</span></a>`).join("") + `</div></section>`;
@@ -499,12 +502,13 @@
 
   // ---------- lesson ----------
   let L = null; // running lesson
-  function lesson(id) {
+  function lesson(id, test) { // test: straight to the questions
     const l = byId[id]; C = null;
     if (!l) return learn();
     shell(l.track === "conv" ? "talk" : "learn");
     const steps = l.track === "script" ? ["intro", "letters", "words", "practice"] : l.track === "start" ? ["say", "chat", "peek", "practice"] : ["read", "words", "grammar", ...(l.paras ? ["translate"] : []), ...(l.fill ? ["write"] : []), "practice"];
     L = { l, steps, step: 0, letter: 0, qs: null, qi: 0, firstRight: 0, asked: 0, retry: [], answered: false, pick: [] };
+    if (test) L.step = steps.length - 1;
     drawLesson();
   }
   const altLang = () => (isVi() ? "en" : "vi");
@@ -582,7 +586,7 @@
   document.addEventListener("keydown", (e) => { if (e.target.classList && e.target.classList.contains("sen") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); } });
   function drawLesson() {
     const { l, steps, step } = L, name = steps[step];
-    const head = `<p class="small muted">${l.track === "conv" ? `<a href="#/talk">← Talk</a>` : `<a href="#/learn">← Lessons</a>`} · <span>${TRACKS.find((t) => t.key === l.sec).name}</span> · <span>lesson ${l.no}</span></p><h1>${esc(l.title)}</h1><div class="steps" aria-hidden="true">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    const head = `<p class="small muted">${l.track === "conv" ? `<a href="#/talk">← Talk</a>` : `<a href="#/learn/${partOf(l.sec) + 1}">← Lessons</a>`} · <span>${TRACKS.find((t) => t.key === l.sec).name}</span> · <span>lesson ${l.no}</span></p><h1>${esc(l.title)}</h1><div class="steps" aria-hidden="true">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
     const film = step === 0 ? intro(l) : "";
     const nav = (nextLabel = "Continue") => `<div class="row spread" style="margin-top:18px">${step > 0 ? `<button class="btn" data-step="-1">Back</button>` : "<span></span>"}<button class="btn primary" data-step="1">${nextLabel}</button></div>`;
     let body = "";
@@ -673,8 +677,8 @@
     shell("learn");
     const nx = l.track === "conv" ? nextIn(HP.conv) || nextUp() : nextUp();
     page(`<div class="card center"><h1>${passed ? "Lesson finished" : "Almost there"}</h1><p class="stat"><span class="v">${score}%</span></p><p>${firstRight} of ${total} right on the first try.</p>
-      ${passed ? `<p><b>You can now <i class="tx">${esc(l.can)}</i>.</b></p><p class="muted">${added ? `${added} new cards will come up for review from tomorrow.` : "Its cards are already in your review deck."}</p>` : `<p>You need ${PASS}% to finish the lesson. Read it once more and try again; the second time is much easier.</p>`}
-      <div class="row" style="justify-content:center;margin-top:16px">${passed && nx ? `<a class="btn primary" href="#/lesson/${nx.id}">Next lesson</a>` : ""}<a class="btn ${passed ? "" : "primary"}" href="#/lesson/${l.id}" data-again="1">${passed ? "Do it again" : "Try again"}</a><a class="btn" href="#/home">Today</a></div></div>`);
+      ${passed ? `<p><b>You can now <i class="tx">${esc(l.can)}</i>.</b></p><p class="muted">${added ? `${added} new cards will come up for review from tomorrow.` : "Its cards are already in your review deck."}</p>` : `<p>You need ${PASS}% to finish the lesson. Try the questions again, or read the lesson once more first.</p>`}
+      <div class="row" style="justify-content:center;margin-top:16px">${passed && nx ? `<a class="btn primary" href="#/lesson/${nx.id}">Next lesson</a>` : ""}${passed ? "" : `<a class="btn primary" href="#/lesson/${l.id}" data-again="test">Try again</a>`}<a class="btn" href="#/lesson/${l.id}" data-again="1">${passed ? "Do it again" : "Read the lesson again"}</a><a class="btn" href="#/home">Today</a></div></div>`);
     L = null;
   }
 
@@ -888,7 +892,7 @@
     if (!S.user.lang) return chooseLang();
     if (["", "signup", "login", "forgot", "recover"].includes(name)) return (location.hash = "#/home");
     if (name === "home") { const h = location.hash; await refresh(); if (location.hash !== h) return; return S.user ? home() : landing("login"); }
-    if (name === "learn") return learn();
+    if (name === "learn") return learn(Number(arg));
     if (name === "videos") return videosPage(arg);
     if (name === "talk") return talk();
     if (name === "test") return HPTest.show(arg, sub);
@@ -972,7 +976,7 @@
     if (d.reset && L) { document.querySelectorAll("#ans .tile").forEach((b) => $("#bank").appendChild(b)); return; }
     if (d.check && L) { const q = L.qs[L.qi]; const got = [...document.querySelectorAll("#ans .tile")].map((b) => b.textContent).join(" "); if (!got) return toast("Tap the words in order first."); const ok = got === q.answer; return answer(ok, `${hi(q.full)} <span class="rom">${esc(roman(q.full))}</span>${ok ? "" : "<br>Spoken Hindi can move words around; this is the normal order to learn first."}`, q.full); }
     if (d.nextq && L) { L.qi++; return drawQuestion(); }
-    if (d.again) { e.preventDefault(); return lesson(location.hash.split("/")[2]); }
+    if (d.again) { e.preventDefault(); return lesson(location.hash.split("/")[2], d.again === "test"); }
     if (d.show && R) { R.shown = true; drawCard(); if (!R.queue[0].rev) return; return speak(R.queue[0].front); }
     if (d.grade !== undefined && R) return grade(Number(d.grade));
     if (d.extra) return review(true);

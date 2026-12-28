@@ -226,3 +226,11 @@ details { margin: 10px 0; } summary { cursor: pointer; padding: 6px 0; }
 body.inapp [href="#/offline"], body.inapp .offcard { display: none; }
 body.nonet::before { content: "No internet"; display: block; background: var(--ink); color: var(--paper); text-align: center; font-size: .85rem; padding: 4px; } html[lang="vi"] body.inapp [href="#/offline"], body.inapp .offcard { display: none; }
 body.nonet::before { content: "Không có mạng"; }
+
+/* the parts of the course as tabs on the Lessons page */
+.parts-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; padding-bottom: 16px; border-bottom: 2px solid var(--line); }
+.parts-nav a { text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 15px; font-size: .95rem; font-weight: 700; } .parts-nav a:hover { border-color: var(--ink); }
+.parts-nav a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+h2.part { font-size: 1.7rem; margin-bottom: 14px; }
+@media (max-width: 640px) { .parts-nav { gap: 6px; } .parts-nav a { padding: 7px 12px; font-size: .86rem; } }
+.card.center .stat { justify-content: center; text-align: center; }
