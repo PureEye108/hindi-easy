@@ -235,6 +235,9 @@
   const rom = (text) => (S.roman ? `<span class="rom">${esc(roman(text))}</span>` : "");
 
   // ---------- shell ----------
+  // the app Hindi Easy has its own page; the link is hidden inside the app, and on iPhone and iPad, where there is no app
+  const appPage = () => `https://pureeye.art/software/hindi-easy${isVi() ? "-vi" : ""}`;
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1)) document.body.classList.add("noapp");
   let shown = null; // the menu again when the list of long videos has arrived
   function shell(active) {
     shown = active;
@@ -244,7 +247,7 @@
       <nav aria-label="Main">${S.user
         ? link("#/home", "Today", "home") + link("#/learn", isVi() ? "Bài" : "Lessons", "learn") + (FULL_ && FULL_.length ? link("#/videos", "Videos", "videos") : "") + link("#/talk", "Talk", "talk") + link("#/review", isVi() ? "Ôn" : "Review", "review", due ? `<span class="n">${due}</span>` : "") + link("#/sounds", "Sounds", "sounds") + link("#/write", `<span class="wr">Write</span>`, "write") + link("#/test", `<span class="wr">Tests</span>`, "test") + link("#/progress", "Progress", "progress") + link("#/settings", `<span class="full">Settings</span><span class="ico" role="img" aria-label="Settings">⚙</span>`, "settings")
         : link("#/about", "About", "about") + `<a href="https://pureeye.art/" target="_blank" rel="noopener">pureeye.art ↗</a>`}</nav></div>`;
-    $("#foot").innerHTML = `<div class="wrap">Made by <a href="https://pureeye.art/" target="_blank" rel="noopener">Phùng Quang Hưng · pureeye.art</a>. Hindi Path is free and non-commercial. <a href="#/about">About, method, sources and credits</a>${S.user ? ` · <a href="#/offline">Learn without internet</a>` : ""}</div>`;
+    $("#foot").innerHTML = `<div class="wrap">Made by <a href="https://pureeye.art/" target="_blank" rel="noopener">Phùng Quang Hưng · pureeye.art</a>. Hindi Path is free and non-commercial. <a href="#/about">About, method, sources and credits</a>${S.user ? ` · <a href="#/offline">Learn without internet</a>` : ""}<span class="getapp"> · <a href="${appPage()}" target="_blank" rel="noopener">Get the app</a></span></div>`;
   }
   const page = (html) => { $("#main").innerHTML = `<div class="wrap">${html}</div>`; tieLayout($("#main")); window.scrollTo(0, 0); };
 
@@ -281,7 +284,7 @@
         <p class="big" lang="hi">हिंदी</p>
         <h1>Learn Hindi, one small step a day</h1>
         <p>Say your first Hindi sentences in the first five minutes. Then learn the letters, build everyday conversation, and follow talks and bhajans.</p>
-        <div class="free"><button class="btn primary big-btn" data-guest="1">${guest() ? "Continue without an account" : "Start now, no account needed"}</button><p class="small muted">All lessons are open. Your progress is saved on this device. You can create an account later and keep it.</p></div>
+        <div class="free"><button class="btn primary big-btn" data-guest="1">${guest() ? "Continue without an account" : "Start now, no account needed"}</button><p class="small muted">All lessons are open. Your progress is saved on this device. You can create an account later and keep it.</p><p class="small getapp">Also as an app, for learning without internet: <a href="${appPage()}" target="_blank" rel="noopener">Hindi Easy for Windows, Android and Mac</a></p></div>
         <ul class="points">
           <li data-n="1">Two quick lessons to try some simple sentences, then fourteen short ones that teach you to read and write properly.</li>
           <li data-n="2">Four easy chats and nineteen lessons build real sentences, up to the past and the future.</li>
@@ -915,7 +918,7 @@
   HPTest.init({ shell, page, esc, hi, X, T, api, sayBtn, sayWait, lineVoice, byId, roman, hush: () => { if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } });
   // the order in which lessons are downloaded: the same as "Next", or section by section from a chosen one ("*" = all sections)
   const inOrder = (from) => { const flat = TRACKS.flatMap((t) => t.list), k = TRACKS.findIndex((t) => t.key === from); return from === "*" ? flat.map((l) => l.id) : k > -1 ? TRACKS.slice(k).flatMap((t) => t.list).map((l) => l.id) : [...new Set([...PATH, ...[...HP.script, ...HP.course].map((l) => l.id), ...FURTHER, ...TRACKS.slice(8).flatMap((t) => t.list).map((l) => l.id), ...HP.conv.map((l) => l.id), ...flat.map((l) => l.id)])]; };
-  HPOff.init({ shell, page, esc, T, done, order: inOrder, title: (id) => (byId[id] ? byId[id].title : ""), refresh, sections: () => TRACKS.map((t) => [t.key, T(t.name)]), sync: async () => { if (await HPOff.send(raw)) { await refresh(); toast("Your progress is saved in your account."); } } });
+  HPOff.init({ appPage, shell, page, esc, T, done, order: inOrder, title: (id) => (byId[id] ? byId[id].title : ""), refresh, sections: () => TRACKS.map((t) => [t.key, T(t.name)]), sync: async () => { if (await HPOff.send(raw)) { await refresh(); toast("Your progress is saved in your account."); } } });
   async function beGuest() { S.user = HPGuest.start(S.lang); await refresh(); }
   // after signing up or logging in: what was learned without an account moves into the account
   async function bringAlong(isNew) {
