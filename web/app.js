@@ -367,18 +367,18 @@
   const seenV = (id) => { let l = []; try { l = JSON.parse(localStorage.getItem("hp_seen") || "[]"); } catch {} if (id && !l.includes(id)) { l.push(id); try { localStorage.setItem("hp_seen", JSON.stringify(l)); } catch {} } return l; };
   const mins = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
   async function videosPage(id) {
-    await fulls; shell("videos"); const seen = seenV(), name = (v) => (isVi() ? v.vi : v.title);
+    await fulls; await vivs; shell("videos"); const seen = seenV(), name = (v) => (isVi() ? v.vi : v.title);
     if (!FULL_.length) return page(`<h1>Video lessons</h1><div class="card"><p>The first long video lessons are being made. Please come back soon.</p></div>`);
     const k = FULL_.findIndex((v) => v.id === id), v = FULL_[k];
     if (!v) {
       const next = FULL_.find((x) => !seen.includes(x.id)) || FULL_[0];
       return page(`<h1>Video lessons</h1><p class="muted">Learn Hindi only by watching. The lessons are slow. Every sentence comes several times, and a circle shows when it is your turn to speak. Watch them in order.</p><p class="small"><a href="#/offline">⤓ <span>Download for learning without internet</span></a></p><p><a class="btn primary" href="#/videos/${next.id}">▶ <span>${seen.length ? "Continue" : "Start"}</span> → ${next.no}. ${esc(name(next))}</a></p>
-        ${LEVELS.map(([t, ok]) => { const l = FULL_.filter((x) => ok(x.no)); return l.length ? `<h2>${t}</h2><div class="vgrid">${l.map((x) => `<a class="vcard" href="#/videos/${x.id}"><img src="/video/${x.id}.jpg" alt="" loading="lazy" width="480" height="270"><b>${x.no}. ${esc(name(x))}</b><span class="small muted">${mins(x.dur)}${seen.includes(x.id) ? " · ✓" : ""}</span></a>`).join("")}</div>` : ""; }).join("")}${listCard(await ytLists)}`);
+        ${LEVELS.map(([t, ok]) => { const l = FULL_.filter((x) => ok(x.no)); return l.length ? `<h2>${t}</h2><div class="vgrid">${l.map((x) => `<a class="vcard" href="#/videos/${x.id}"><img src="/video/${fid(x.id)}.jpg" alt="" loading="lazy" width="480" height="270"><b>${x.no}. ${esc(name(x))}</b><span class="small muted">${mins(fdur(x))}${seen.includes(x.id) ? " · ✓" : ""}</span></a>`).join("")}</div>` : ""; }).join("")}${listCard(await ytLists)}`);
     }
     const nx = FULL_[k + 1], pv = FULL_[k - 1];
     page(`<p class="small muted"><a href="#/videos">← Videos</a> · <span>lesson ${v.no}</span></p><h1>${esc(name(v))}</h1>
       <div class="card film long">${film(v.id, "longv")}
-      <div class="parts">${v.parts.map(([t, n, w]) => `<button class="btn sm ghost" data-seek="${t}">${mins(t)} ${esc(isVi() ? w : n)}</button>`).join("")}</div>${ytLink(v.id)}</div>
+      <div class="parts">${v.parts.map(([, n, w], i) => [fat(v, i), n, w]).map(([t, n, w]) => `<button class="btn sm ghost" data-seek="${t}">${mins(t)} ${esc(isVi() ? w : n)}</button>`).join("")}</div>${ytLink(v.id)}</div>
       <div class="row spread" style="margin-top:18px">${pv ? `<a class="btn" href="#/videos/${pv.id}">Back</a>` : "<span></span>"}${nx ? `<a class="btn primary" href="#/videos/${nx.id}"><span>Next</span> → ${nx.no}. ${esc(name(nx))}</a>` : ""}</div>
       <p class="small" style="margin-top:18px"><a href="#/lesson/${v.src}">Practise this lesson with letters, words and questions</a></p>`);
   }
@@ -521,37 +521,40 @@
   }
   // ---------- introduction videos: /video/list.json says which lessons have one and which subtitles exist ----------
   let VID = null; const vids = fetch("/video/list.json").then((r) => r.json()).then((j) => { VID = j; }).catch(() => { VID = { langs: [], ids: {} }; });
+  // video/vi.json = { lesson: [seconds, [start of each part]] }: the same films spoken in Vietnamese (files v<lesson>.*). Who reads the site in Vietnamese gets these.
+  let VIV = {}; const vivs = fetch("/video/vi.json").then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : {})).then((j) => { VIV = j; }).catch(() => {});
+  const viFilm = (id) => isVi() && !!VIV[id] && (HPOff.online() || !!HPOff.film("v" + id) || !HPOff.film(id)), fid = (id) => (viFilm(id) ? "v" + id : id), fdur = (v) => (viFilm(v.id) ? VIV[v.id][0] : v.dur), fat = (v, i) => (viFilm(v.id) && VIV[v.id][1] ? VIV[v.id][1][i] : v.parts[i][0]);
   // iPhones refused every video (error 4) while the subtitle tracks stood in the page from the start. So the player begins without them and gets them when the film is known.
-  const film = (id, dom = "", more = "") => `<video ${dom ? `id="${dom}"` : ""} data-id="${id}" data-try="${more ? more.split("|")[0] : 1}" controls playsinline preload="${more ? "auto" : "metadata"}" ${more ? "" : `poster="/video/${id}.jpg"`} src="${more ? more.split("|")[1] : HPOff.film(id) || `/video/${id}.mp4?v=2`}"></video>`;
+  const film = (id, dom = "", more = "") => `<video ${dom ? `id="${dom}"` : ""} data-id="${id}" data-file="${fid(id)}" data-try="${more ? more.split("|")[0] : 1}" controls playsinline preload="${more ? "auto" : "metadata"}" ${more ? "" : `poster="/video/${fid(id)}.jpg"`} src="${more ? more.split("|")[1] : HPOff.film(fid(id)) || `/video/${fid(id)}.mp4?v=2`}"></video>`;
   // /oops/... leaves only the lesson and a number in the server count
   const oops = (id, what) => { fetch(`/oops/${id}/${what}`, { cache: "no-store" }).catch(() => {}); };
   const onFilm = (type, f) => document.addEventListener(type, (e) => { const v = e.target; if (v && v.tagName === "VIDEO" && v.dataset.id) f(v, v.dataset.id); }, true);
   const longKey = (id) => "hp_at_" + id;
   onFilm("loadedmetadata", (v, id) => {
     if (v.dataset.meta) return; v.dataset.meta = "1"; if (v.dataset.try !== "1") oops(id, `loads-${v.dataset.try}`);
-    if (v.id === "longv") { let at = 0; try { at = Number(localStorage.getItem(longKey(id))) || 0; } catch {} if (at > 5 && at < v.duration - 15) v.currentTime = at; } // go on where you stopped
+    if (v.id === "longv") { let at = 0; try { at = Number(localStorage.getItem(longKey(v.dataset.file))) || 0; } catch {} if (at > 5 && at < v.duration - 15) v.currentTime = at; } // go on where you stopped
     if (v.dataset.bare) return;
-    vids.then(() => VID.langs.forEach(([k, n]) => { const t = document.createElement("track"); t.kind = "subtitles"; t.srclang = k; t.label = n; t.src = `/video/${id}.${k}.vtt`; v.append(t); }) || [60, 600].forEach((ms) => setTimeout(() => { if (!v.dataset.subs) [...v.textTracks].forEach((t) => { t.mode = t.language === S.lang && S.lang !== "en" ? "showing" : "disabled"; }); if (ms > 99) v.dataset.subs = "1"; }, ms)));
+    vids.then(() => VID.langs.forEach(([k, n]) => { const t = document.createElement("track"); t.kind = "subtitles"; t.srclang = k; t.label = n; t.src = `/video/${v.dataset.file}.${k}.vtt`; v.append(t); }) || [60, 600].forEach((ms) => setTimeout(() => { if (!v.dataset.subs) [...v.textTracks].forEach((t) => { t.mode = t.language === S.lang && S.lang !== "en" && v.dataset.file === id ? "showing" : "disabled"; }); if (ms > 99) v.dataset.subs = "1"; }, ms)));
   });
   onFilm("timeupdate", (v, id) => {
     if (!v.dataset.ran && v.currentTime > 1 && !v.paused) { v.dataset.ran = "1"; if (/iPhone|iPad/.test(navigator.userAgent)) oops(id, `plays-${v.dataset.try}`); }
     if (v.id !== "longv") return; const at = v.currentTime;
-    if (Math.abs(at - (Number(v.dataset.at) || 0)) > 4) { v.dataset.at = at; try { localStorage.setItem(longKey(id), Math.round(at)); } catch {} }
+    if (Math.abs(at - (Number(v.dataset.at) || 0)) > 4) { v.dataset.at = at; try { localStorage.setItem(longKey(v.dataset.file), Math.round(at)); } catch {} }
     if (at > v.duration * 0.9) seenV(id);
   });
   // A video that will not play gets a new player: plain, then with the whole file at once, then the same video from YouTube inside the page.
   onFilm("error", async (v, id) => {
     if (!v.isConnected || v.dataset.gone) return; v.dataset.gone = "1";
-    const box = v.parentNode, n = Number(v.dataset.try), say = (t) => { let p = box.querySelector(".vnote"); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("p"); p.className = "small vnote"; p.setAttribute("role", "status"); (box.querySelector("video") || box.firstElementChild).after(p); } p.textContent = T(t); };
+    const file = v.dataset.file, box = v.parentNode, n = Number(v.dataset.try), say = (t) => { let p = box.querySelector(".vnote"); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("p"); p.className = "small vnote"; p.setAttribute("role", "status"); (box.querySelector("video") || box.firstElementChild).after(p); } p.textContent = T(t); };
     oops(id, `error-${n}-${v.error ? v.error.code : 0}${v.dataset.meta ? "-late" : ""}`);
     const again = (src) => { const d = document.createElement("div"); d.innerHTML = film(id, v.id, `${n + 1}|${src}`); const w = d.firstElementChild; w.dataset.bare = "1"; v.replaceWith(w); return w; };
-    if (n === 1 && HPOff.film(id)) { const u = await HPOff.filmBlob(id).catch(() => ""); if (u && v.isConnected) return void again(u); }
-    if (!HPOff.online()) return say(HPOff.film(id) ? "This video does not play here. Please try another browser." : "This video is not on this device. You need internet to watch it.");
-    if (n === 1) return void again(`/video/${id}.mp4?v=2&t=2`);
+    if (n === 1 && HPOff.film(file)) { const u = await HPOff.filmBlob(file).catch(() => ""); if (u && v.isConnected) return void again(u); }
+    if (!HPOff.online()) return say(HPOff.film(file) ? "This video does not play here. Please try another browser." : "This video is not on this device. You need internet to watch it.");
+    if (n === 1) return void again(`/video/${file}.mp4?v=2&t=2`);
     if (n === 2) {
       say("Loading the whole video. One moment.");
       try {
-        const r = await fetch(`/video/${id}.mp4?v=2&all=1`); if (!r.ok) throw r.status;
+        const r = await fetch(`/video/${file}.mp4?v=2&all=1`); if (!r.ok) throw r.status;
         const b = new Blob([await r.arrayBuffer()], { type: "video/mp4" }); if (!v.isConnected) return;
         again(URL.createObjectURL(b)); return say("The video is ready. Press play.");
       } catch (x) { oops(id, `file-${+x || 0}`); }
@@ -562,7 +565,7 @@
   });
   const ytFrame = (id) => `<iframe class="ytf" title="YouTube" src="https://www.youtube-nocookie.com/embed/${esc(YT[id])}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=${S.lang === "vi" ? "vi" : "en"}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   // this device could not play our files a moment ago: the next lessons show the YouTube player at once
-  const viaYt = (id) => { try { return HPOff.online() && !HPOff.film(id) && !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
+  const viaYt = (id) => { try { return HPOff.online() && !HPOff.film(fid(id)) && !!YT[id] && sessionStorage.getItem("hp-yt") === "1"; } catch { return false; } };
   // the same videos on YouTube: /data/yt.json = { lesson: youtube id }, written by the uploader
   let YT = {}; const ytj = (f) => fetch("/data/" + f).then((r) => r.json()).catch(() => ({}));
   // ytlater.json = { lesson: [youtube id, time] }: scheduled on YouTube, the link appears when the video is public (5 minutes later)
@@ -573,7 +576,7 @@
   const listCard = (P) => (P.length ? `<div class="card" id="yt-lists"><h2>Our playlists on YouTube</h2><p class="muted">The same videos, sorted into lists. Choose one, press play, and YouTube shows one lesson after another.</p><div class="ylists">${P.map((x) => `<a class="ylist" href="${listUrl(x.id)}" target="_blank" rel="noopener"><b>▶ <i class="tx">${esc(isVi() ? x.vi : x.name)}</i></b><span class="small muted tx">${esc(isVi() ? x.avi : x.about)}</span></a>`).join("")}</div><p class="small"><a href="${chLists}" target="_blank" rel="noopener">All playlists on YouTube</a></p></div>` : "");
   const ytLink = (id) => (YT[id] ? `<p class="small ytl"><a href="https://youtu.be/${esc(YT[id])}" target="_blank" rel="noopener">▶ <span>Watch on YouTube</span></a> · <a href="${chLists}" target="_blank" rel="noopener">All playlists on YouTube</a></p>` : "");
   function intro(l) {
-    if (!VID) { vids.then(() => { if (L && L.l === l && L.step === 0 && VID.ids[l.id]) drawLesson(); }); return ""; }
+    if (!VID) { Promise.all([vids, vivs]).then(() => { if (L && L.l === l && L.step === 0 && VID.ids[l.id]) drawLesson(); }); return ""; }
     const sec = VID.ids[l.id]; if (!sec) return "";
     return `<div class="card film"><h2>Watch first</h2>${viaYt(l.id) ? ytFrame(l.id) : film(l.id)}<p class="small muted">A short introduction. You can switch the subtitles on, off or to another language with the button in the player.</p>${ytLink(l.id)}</div>`;
   }
@@ -918,7 +921,7 @@
   HPTest.init({ shell, page, esc, hi, X, T, api, sayBtn, sayWait, lineVoice, byId, roman, hush: () => { if (player) player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } });
   // the order in which lessons are downloaded: the same as "Next", or section by section from a chosen one ("*" = all sections)
   const inOrder = (from) => { const flat = TRACKS.flatMap((t) => t.list), k = TRACKS.findIndex((t) => t.key === from); return from === "*" ? flat.map((l) => l.id) : k > -1 ? TRACKS.slice(k).flatMap((t) => t.list).map((l) => l.id) : [...new Set([...PATH, ...[...HP.script, ...HP.course].map((l) => l.id), ...FURTHER, ...TRACKS.slice(8).flatMap((t) => t.list).map((l) => l.id), ...HP.conv.map((l) => l.id), ...flat.map((l) => l.id)])]; };
-  HPOff.init({ appPage, shell, page, esc, T, done, order: inOrder, title: (id) => (byId[id] ? byId[id].title : ""), refresh, sections: () => TRACKS.map((t) => [t.key, T(t.name)]), sync: async () => { if (await HPOff.send(raw)) { await refresh(); toast("Your progress is saved in your account."); } } });
+  HPOff.init({ appPage, shell, page, esc, T, done, order: inOrder, vi: isVi, title: (id) => (byId[id] ? byId[id].title : ""), refresh, sections: () => TRACKS.map((t) => [t.key, T(t.name)]), sync: async () => { if (await HPOff.send(raw)) { await refresh(); toast("Your progress is saved in your account."); } } });
   async function beGuest() { S.user = HPGuest.start(S.lang); await refresh(); }
   // after signing up or logging in: what was learned without an account moves into the account
   async function bringAlong(isNew) {

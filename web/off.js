@@ -27,7 +27,7 @@ window.HPOff = (() => {
     try { const [p, f] = await Promise.all([get("/data/packs.json"), get("/video/full.json").catch(() => FULL)]); P = p; FULL = f; } catch {}
     return P;
   };
-  const films = (id, v = SET.v) => (!P || !v ? [] : [id, ...(v > 1 ? FULL.filter((x) => x.src === id).map((x) => x.id) : [])].filter((x) => P.v[x]));
+  const films = (id, v = SET.v) => (!P || !v ? [] : [id, ...(v > 1 ? FULL.filter((x) => x.src === id).map((x) => x.id) : [])].map((x) => (H.vi() && P.v["v" + x] ? "v" + x : x)).filter((x) => P.v[x]));   // v<lesson> = spoken in Vietnamese
   const wanted = (n = SET.n) => { const all = H.order(SET.from).filter((id) => P.l[id]); if (!n) return all; const d = H.done(); return all.filter((id) => !d.has(id)).slice(0, n); };
   // the pieces that are missing or have become newer: [kind, id, bytes]
   function todo(n = SET.n, v = SET.v) {
@@ -63,7 +63,7 @@ window.HPOff = (() => {
   }
   async function shellIn() { // the site itself, in both languages
     const c = await caches.open(SHELL), css = await fetch("/app.css", { cache: "no-cache" }).then((r) => r.text());
-    const l = ["/", "/app.css", "/app.webmanifest", ...[...document.querySelectorAll("script[src^='/']")].map((s) => s.getAttribute("src")), "/data/vi.json", "/data/yt.json", "/data/ytlater.json", "/data/playlists.json", "/data/packs.json", "/audio/manifest.json", "/video/list.json", "/video/full.json", ...new Set([...css.matchAll(/url\((\/fonts\/[^)]+)\)/g)].map((m) => m[1]))];
+    const l = ["/", "/app.css", "/app.webmanifest", ...[...document.querySelectorAll("script[src^='/']")].map((s) => s.getAttribute("src")), "/data/vi.json", "/data/yt.json", "/data/ytlater.json", "/data/playlists.json", "/data/packs.json", "/audio/manifest.json", "/video/list.json", "/video/vi.json", "/video/full.json", ...new Set([...css.matchAll(/url\((\/fonts\/[^)]+)\)/g)].map((m) => m[1]))];
     await Promise.all(l.map(async (p) => { const r = await fetch(p, { cache: "no-cache" }); if (r.ok) await c.put(p, r); else if (p === "/" || p.endsWith(".js")) throw new Error(p); }));
   }
   const onMobileData = () => { const c = navigator.connection; return !!(c && c.type === "cellular"); };
@@ -82,7 +82,7 @@ window.HPOff = (() => {
         for (;;) {
           const j = jobs.shift(); if (!j || ctl.signal.aborted) return; const [kind, id, size] = j; prog.i++; prog.name = kind === "base" ? "" : H.title(kind === "film" ? (FULL.find((x) => x.id === id) || { src: id }).src : id); paint();
           const blob = await load(kind === "film" ? `/video/${id}.mp4?v=2&all=1` : `/pack/${id}.bin?h=${kind === "base" ? P.base[1] : P.l[id][1]}`, size, bytes, ctl.signal);
-          if (kind === "film") { await (await caches.open(FILES)).put(`/off/video/${id}.mp4`, new Response(blob, { headers: { "content-type": "video/mp4" } })); have.v[id] = size; }
+          if (kind === "film") { await (await caches.open(FILES)).put(`/off/video/${id}.mp4`, new Response(blob, { headers: { "content-type": "video/mp4" } })); have.v[id] = size; const o = id[0] === "v" ? id.slice(1) : "v" + id; if (have.v[o]) { await (await caches.open(FILES)).delete(`/off/video/${o}.mp4`); delete have.v[o]; } }
           else { const c = await unpack(blob), x = { h: kind === "base" ? P.base[1] : P.l[id][1], b: size, c }; if (kind === "base") have.base = x; else have.l[id] = x; }
           await saveHave(); paint();
         }
@@ -109,7 +109,7 @@ window.HPOff = (() => {
   // removing: a voice that another lesson on this device also needs stays
   async function drop(ids) {
     const c = await caches.open(FILES), gone = ids.map((id) => have.l[id]).filter(Boolean);
-    for (const id of ids) { for (const f of [id, ...FULL.filter((x) => x.src === id).map((x) => x.id)]) { if (have.v[f]) await c.delete(`/off/video/${f}.mp4`); delete have.v[f]; for (const e of ["jpg", "en.vtt", "vi.vtt"]) await c.delete(`/video/${f}.${e}`); } delete have.l[id]; }
+    for (const id of ids) { for (const f of [id, ...FULL.filter((x) => x.src === id).map((x) => x.id)].flatMap((x) => [x, "v" + x])) { if (have.v[f]) await c.delete(`/off/video/${f}.mp4`); delete have.v[f]; for (const e of ["jpg", "en.vtt", "vi.vtt"]) await c.delete(`/video/${f}.${e}`); } delete have.l[id]; }
     recount(); const dead = [...new Set(gone.flatMap((x) => x.c))].filter((p) => !clips.has(p));
     for (let i = 0; i < dead.length; i += 40) await Promise.all(dead.slice(i, i + 40).map((p) => c.delete("/off" + p)));
     full = false; await saveHave();
@@ -192,8 +192,8 @@ window.HPOff = (() => {
   }
   function mine() {
     const el = document.getElementById("offmine"); if (!el) return; const ids = Object.keys(have.l), d = H.done(), fin = ids.filter((id) => d.has(id)), open = el.querySelector("details")?.open;
-    const size = (id) => have.l[id].b + [id, ...FULL.filter((x) => x.src === id).map((x) => x.id)].reduce((a, f) => a + (have.v[f] || 0), 0);
-    el.innerHTML = ids.length ? `<div class="card"><h2>On this device</h2><details ${open ? "open" : ""}><summary><b>Show the lessons</b></summary>${H.order("*").filter((id) => have.l[id]).map((id) => `<div class="offrow"><a href="#/lesson/${id}">${H.esc(H.title(id))}</a><span class="small muted">${films(id, 2).some((f) => have.v[f]) ? "▶ " : ""}${mb(size(id))}${d.has(id) ? " · ✓" : ""}</span><button class="btn sm ghost" data-off="drop" data-id="${id}" aria-label="Remove">✕</button></div>`).join("")}</details>
+    const size = (id) => have.l[id].b + [id, ...FULL.filter((x) => x.src === id).map((x) => x.id)].reduce((a, f) => a + (have.v[f] || 0) + (have.v["v" + f] || 0), 0);
+    el.innerHTML = ids.length ? `<div class="card"><h2>On this device</h2><details ${open ? "open" : ""}><summary><b>Show the lessons</b></summary>${H.order("*").filter((id) => have.l[id]).map((id) => `<div class="offrow"><a href="#/lesson/${id}">${H.esc(H.title(id))}</a><span class="small muted">${films(id, 2).some((f) => have.v[f] || have.v[f.replace(/^v/, "")]) ? "▶ " : ""}${mb(size(id))}${d.has(id) ? " · ✓" : ""}</span><button class="btn sm ghost" data-off="drop" data-id="${id}" aria-label="Remove">✕</button></div>`).join("")}</details>
       <div class="row" style="margin-top:14px">${fin.length ? `<button class="btn" data-off="fin">Remove finished lessons</button>` : ""}<button class="btn ghost" data-off="clear">Remove everything</button></div></div>` : "";
   }
   async function show() {
